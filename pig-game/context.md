@@ -31,7 +31,7 @@ everything else is in a folder.
 | Path | Role |
 |---|---|
 | `index.html` | Everything: markup, inline CSS, inline JS (player, tabs, install, offline library, close) |
-| `service-worker.js` | Shell network-first (4 s timeout) → cache; audio cache-first with Range support; precaches the sound effects. Must stay in the root: a worker only controls pages at or below its own folder. |
+| `service-worker.js` | Shell network-first (4 s timeout) → cache; audio cache-first with Range support (suffix ranges, clamped ends); stores audio on the way through only up to 8 MB, never an hour-long track (the tee buffered it in memory); precaches the sound effects. Must stay in the root: a worker only controls pages at or below its own folder. |
 | `manifest.webmanifest` | Install metadata; `id` is `/pig-game/` |
 | `context.md` | This brief (every app folder in the repo has one in its root) |
 | `js/version.js` | `APP_VERSION` (`YY.MM.DD`), read by the page and `importScripts`'d by the worker. **Bump on every change.** |
@@ -120,6 +120,24 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   seek bar (thin track, played part filled via `--p`) between elapsed and total time.
 - The loaded track keeps a rainbow ring (`.is-current`), spinning while it plays
   (`.is-playing`), via an `@property --pig-angle` conic gradient.
+- **Self-healing playback** (26.12.02a; the music went silent a few minutes into the
+  hour-long `shop` track on Android + a Bluetooth speaker while the notification still said
+  "playing"). A watchdog (`watchPlayback()`, 1 s) checks that `currentTime` advances while
+  the user wants music. A stall (6 s without progress, 15 s for a fresh load), an `error`
+  (a network error does not set `paused`, which is why everything still claimed "playing")
+  or an OS pause starts a bounded recovery: `play()` where the data is there, otherwise
+  `loadSource(lastPos)` reloads the track at the last good position. Stalls and errors
+  retry for ~5 minutes (`RETRY_DELAYS`), with "Reconnecting…" on the player; OS pauses
+  (calls, another app) get 3 tries (`INTERRUPT_DELAYS`) instead of the old endless
+  400 ms ping-pong, then stay paused until a play. Giving up pauses for real, so the
+  player and the lock screen never show "playing" over silence. `online`, a return to
+  the foreground and `resume` (unfrozen) retry at once. Media Session position is sent on
+  media events only, and each action handler is set separately.
+- **Sound effects** play from a pool of at most 4 reused elements (`sfxPool`); the old
+  `new Audio()` per tap left every player alive until garbage collection.
+- The Music / SFX balance is remembered (`piggame-balance`, removed by Delete app).
+- A new version that takes control while music plays (e.g. updated from a browser tab)
+  no longer reloads the page mid-song; the Update pill applies it.
 
 ## Style
 

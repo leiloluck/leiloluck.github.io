@@ -215,7 +215,15 @@ async function serveShell(req) {
 }
 
 // Cache-first for sounds: serve from the persistent audio cache once downloaded,
-// otherwise fetch and store. Keeps the app fully functional offline.
+// otherwise fetch, and store it when it is small.
+//
+// Only small files are stored on the way through. clone() tees the body: one branch
+// feeds the cache write as fast as the network delivers, the other the media element,
+// which reads at playback speed. For a one-hour, 60-90 MB track the gap between them is
+// buffered in memory, enough for the phone to kill the worker or the page mid-song.
+// Big tracks are saved by "Download for offline" only, which streams to disk.
+const CACHE_ON_THE_WAY_MAX = 8 * 1024 * 1024;
+
 async function serveAudio(req) {
   const cache = await caches.open(AUDIO_CACHE);
   const key = new Request(req.url); // ignore Range header for matching
@@ -223,8 +231,9 @@ async function serveAudio(req) {
   if (cached) return cached;
   try {
     const res = await fetch(key);
-    if (res && res.status === 200 && res.type === 'basic') {
-      cache.put(key, res.clone());
+    const len = parseInt(res.headers.get('content-length') || '0', 10);
+    if (res.status === 200 && res.type === 'basic' && len > 0 && len <= CACHE_ON_THE_WAY_MAX) {
+      cache.put(key, res.clone()).catch(() => {});
     }
     return res;
   } catch {
@@ -271,14 +280,23 @@ async function handleRangeRequest(request) {
   }
 
   const rangeHeader = request.headers.get('range');
-  const rangeMatch = rangeHeader.match(/bytes=(\d+)-(\d+)?/);
-  if (!rangeMatch) return cachedResponse;
+  const rangeMatch = rangeHeader.match(/bytes=(\d*)-(\d*)/);
+  if (!rangeMatch || (!rangeMatch[1] && !rangeMatch[2])) return cachedResponse;
 
   const blob = await cachedResponse.blob();
-  const start = parseInt(rangeMatch[1], 10);
-  const end = rangeMatch[2] ? parseInt(rangeMatch[2], 10) : blob.size - 1;
+  let start, end;
+  if (!rangeMatch[1]) {
+    // A suffix range, "bytes=-500": the last 500 bytes.
+    start = Math.max(0, blob.size - parseInt(rangeMatch[2], 10));
+    end = blob.size - 1;
+  } else {
+    start = parseInt(rangeMatch[1], 10);
+    // An end past the file is clamped, as a server would; the old code echoed it, which
+    // made Content-Range claim bytes the file does not have.
+    end = rangeMatch[2] ? Math.min(parseInt(rangeMatch[2], 10), blob.size - 1) : blob.size - 1;
+  }
 
-  if (start >= blob.size) {
+  if (start >= blob.size || start > end) {
     return new Response('', {
       status: 416,
       statusText: 'Range Not Satisfiable',

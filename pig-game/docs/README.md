@@ -249,3 +249,48 @@ media controls, a running download and the wake lock. Then `window.close()`, whi
 an installed app window and is ignored in a plain browser tab, where a "Closed" screen
 says so and offers **Open again**. `closing` also stops a waiting update from reloading a
 closed app. Same contract as poltergeist.exe and the meditation timer on leiloluck.github.io.
+
+## Self-healing playback (v26.12.02a)
+
+Reported on Android with a Bluetooth speaker: a few minutes into the hour-long `shop`
+track the music stopped while the media notification still said it was playing, several
+times in one evening. `shop.mp3` itself is fine (96 kbps CBR, decodes cleanly). A
+streamed one-hour track is played from a buffer of a few minutes, then Chrome opens a new
+request to refill it. When that request fails or hangs, the element either fires `error`
+(MEDIA_ERR_NETWORK, which leaves `paused` false) or waits forever, so the player, the
+notification and the old code all still considered it playing, and nothing retried.
+
+- **Watchdog** (`watchPlayback()`, every second while the user wants music): progress is
+  `currentTime` advancing. No progress for 6 s (15 s on a fresh load), an `error`, or a
+  pause the user did not ask for starts a recovery.
+- **Recovery ladder**: a plain `play()` when the data is there, otherwise
+  `loadSource(lastPos)`, a fresh load at the last good position (the same element, so
+  Android's gesture unlock is kept). Stalls and errors: `RETRY_DELAYS`, about five minutes.
+  OS pauses: `INTERRUPT_DELAYS`, three tries; the old code re-played 400 ms after every
+  OS pause, a ping-pong for as long as a call held the audio focus. 20 s of clean
+  playback resets both ladders.
+- **Giving up is honest**: a real pause, `playbackState = 'paused'`, the play icon, and a
+  toast saying why. After an interruption it stays paused WITHOUT counting as a user pause
+  (`osPaused`), so Chrome's own resume still works and opening the app does not grab the
+  audio back from another app.
+- **Timing**: Chrome exempts pages playing audible sound from background timer throttling
+  (and for a few seconds after), and Android freezes silent background tabs after about
+  five minutes, so recovery acts within seconds; `online`, `visibilitychange` and the
+  Page Lifecycle `resume` event retry immediately.
+- **Sound effects** reuse a pool of four elements instead of a new, never-released
+  `Audio()` per tap.
+- **Media Session**: position only on media events (not 4x a second from the seek-bar
+  repaint); each action handler set in its own `try`, since an unknown action throws.
+- **Service worker**: audio is stored on the way through only up to 8 MB (a `clone()` of an
+  hour-long track buffered the difference between network and playback speed in memory);
+  Range requests handle suffix ranges and clamp the end to the file.
+- **No reload mid-song**: a new worker taking control while music plays sets the Update
+  pill instead of reloading.
+
+Tested in headless Chrome against a local server that throttles mp3 bodies to 16 KB/s and
+can stall or reset them on command: one OS pause resumes; a pause on every play gives up
+after the ladder; a stall and a cut connection both resume at the old position once the
+network returns; a user pause during recovery wins; a network that never returns ends in a
+real pause with a message; 24 effect taps use 4 elements; the balance survives a reload;
+suffix and over-long ranges from the cache return correct 206s.
+

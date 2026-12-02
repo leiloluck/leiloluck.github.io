@@ -1650,8 +1650,13 @@
     let userPaused = false;       // true only when the USER paused — see the pause listener
 
     let sfxVolume = 1.0;     // SFX volume (0-1)
-    const MAX_SFX = 4;       // B2: Max concurrent SFX elements (iOS limit ~4-6)
-    const activeSfx = new Set();
+    // Sound effects play from a small pool of REUSED elements. The old build made a new
+    // Audio() per tap and never released it, so a long party left dozens of media players
+    // alive until garbage collection; Chrome on Android caps players per page and every one
+    // holds decoder and audio-output resources next to the music. A reused element also
+    // keeps its user-gesture unlock on Android.
+    const MAX_SFX = 4;
+    const sfxPool = [];
 
     // Media Session (hardware media keys) — playlist state
     let musicPlaylist = [];     // All music tracks [{path, displayName, icon}]
@@ -1662,7 +1667,14 @@
     const absUrl = (file) => new URL(encodeURI('./' + file), location.href).href;
 
     let currentTab = 'all';       // the tab on screen; All is the one the app opens on
-    let balanceValue = 0.5;       // Music / SFX balance, shared by every balance slider
+    // Music / SFX balance, shared by every balance slider, remembered between launches.
+    const BALANCE_KEY = 'piggame-balance';
+    let balanceValue = (() => {
+      try {
+        const v = parseFloat(localStorage.getItem(BALANCE_KEY));
+        return isFinite(v) && v >= 0 && v <= 1 ? v : 0.5;
+      } catch { return 0.5; }
+    })();
     let libraryFiles = [];        // [{path, name, bytes, url}] — every track, from audio-files.json
     let closing = false;          // set by the X; gates updates, downloads and playback
 
@@ -1689,155 +1701,449 @@
       return true;
     }
 
+    // ---------- Music engine: playback that heals itself ----------
+    //
+    // One persistent <audio> element plays the music. Found on an Android phone playing
+    // into a Bluetooth speaker (v26.12.02a): mid-party the music went silent while the
+    // lock-screen notification still said it was playing, and nothing ever restarted it.
+    // Three ways that happens, and the old build had an answer for none of them:
+    //
+    //  * A STALL. A track that is not saved offline is streamed, and most are an hour long.
+    //    When the connection drops (party wifi, one bar), Chrome either fires `error`
+    //    (MEDIA_ERR_NETWORK), which does NOT set `paused`, or sits in `waiting` forever.
+    //    Either way the element still counts as playing, so the notification says so too.
+    //  * A PIPELINE ERROR, e.g. the audio output changing under it: `error` again, the same
+    //    silent "playing". The old error handler showed a toast and gave up.
+    //  * AN INTERRUPTION. The OS pauses the element when a call or another app takes the
+    //    audio focus. The old fix called play() 400 ms after EVERY such pause, so while the
+    //    focus stayed taken it was a pause/play ping-pong every 400 ms.
+    //
+    // So a watchdog compares `currentTime` against the clock while the user wants music.
+    // No progress for STALL_MS, an error, or an OS pause starts a recovery: a plain play()
+    // where that is enough, otherwise a full reload of the source at the last good
+    // position. Both ladders are bounded: an interruption is retried a few times and then
+    // left alone (Chrome resumes on its own after a short one); a stall or an error keeps
+    // trying for about five minutes, then gives up and pauses FOR REAL, so the player and
+    // the notification never claim "playing" over silence. A clean stretch of playback
+    // resets the ladders.
+    //
+    // Timing: Chrome exempts a page that plays audible sound from background timer
+    // throttling and keeps the exemption a few seconds after the sound stops, and Android
+    // freezes a silent background tab after about five minutes. So the watchdog acts
+    // within seconds, while it still can, and everything is re-checked on
+    // visibilitychange, `resume` (unfrozen) and `online`.
+    const WATCH_MS = 1000;              // watchdog tick
+    const STALL_MS = 6000;              // no progress for this long while playing = stalled
+    const FIRST_LOAD_MS = 15000;        // a fresh source gets longer to start (slow network)
+    const HEALTHY_MS = 20000;           // this much clean playback resets the ladders
+    const RETRY_DELAYS = [0, 1500, 3000, 5000, 8000, 12000, 20000, 30000, 30000, 30000, 30000, 30000, 30000, 30000];
+    const INTERRUPT_DELAYS = [700, 2500, 6000];
+
+    let watchTimer = null;
+    let lastPos = 0;              // last currentTime seen advancing (the reload position)
+    let lastProgressAt = 0;       // performance.now() when it last advanced
+    let healthySince = 0;         // start of the current clean stretch
+    let everPlayed = false;       // has the current source produced any sound yet?
+    let retryStep = 0, interruptStep = 0;
+    let recoverTimer = null;      // the next queued attempt
+    let recovering = false;       // between the first attempt and either progress or giving up
+    let recoveryKind = null;      // 'interrupt' | 'stall' | 'error'
+    let loadToken = 0;            // bumped per load; a promise from an older load is ignored
+    let currentTrack = null;      // the playlist entry on the player
+    let osPaused = false;         // an interruption we stopped fighting; only a play resumes it
+
+    const paintSeekNow = () => { if (window.paintSeek) window.paintSeek(); };
+    const startSeek = () => { if (window.startSeekUpdates) window.startSeekUpdates(); };
+    const stopSeek = () => { if (window.stopSeekUpdates) window.stopSeekUpdates(); };
+
+    function markProgress() {
+      if (!musicAudio) return;
+      lastPos = musicAudio.currentTime || 0;
+      lastProgressAt = performance.now();
+    }
+
+    function ensureMusicElement() {
+      if (musicAudio) return musicAudio;
+      const a = new Audio();
+      a.loop = true;
+      a.preload = 'auto';
+      a.addEventListener('pause', onMusicPause);
+      a.addEventListener('play', onMusicPlay);
+      // Buffering ring on the play button: a one-hour track over a weak connection can
+      // take a moment, and a silent button looked broken.
+      a.addEventListener('waiting', () => setLoading(true));
+      a.addEventListener('playing', () => {
+        isSwitchingTrack = false;
+        if (!recovering) setLoading(false);
+        markProgress();
+        updatePlayerIcon();
+        updateMediaSessionState();
+      });
+      a.addEventListener('canplay', () => { if (!isSwitchingTrack && !recovering) setLoading(false); });
+      a.addEventListener('timeupdate', onMusicTimeUpdate);
+      a.addEventListener('loadedmetadata', () => { paintSeekNow(); updateMediaSessionState(); });
+      a.addEventListener('durationchange', updateMediaSessionState);
+      // `seeked` also fires when the loop wraps to the start.
+      a.addEventListener('seeked', () => { markProgress(); paintSeekNow(); updateMediaSessionState(); });
+      a.addEventListener('error', onMusicError);
+      musicAudio = a;
+      return a;
+    }
+
+    // Is the loaded track one that still has to come off the network?
+    function activeIsUnsaved() {
+      if (!activeMusicUrl) return false;
+      const btn = document.querySelector(
+        `.btn[data-url="${CSS.escape(new URL(activeMusicUrl, location.href).href)}"]`);
+      return !btn || btn.classList.contains('not-offline');
+    }
+
     function playBackground(file) {
       if (closing || unavailableOffline(file)) return;
       const url = urlFor(file);
-      console.log(`Playing music: ${file}`);
-
-      userPaused = false;
 
       // Update playlist index for Media Session prev/next
       const trackIdx = musicPlaylist.findIndex(t => t.path === file);
       if (trackIdx !== -1) currentTrackIndex = trackIdx;
-      const trackInfo = trackIdx !== -1 ? musicPlaylist[trackIdx] : null;
-      setNowPlaying(trackInfo || { displayName: file, icon: '🎵' });
-      setLoading(true);
+      currentTrack = trackIdx !== -1 ? musicPlaylist[trackIdx] : { displayName: file, icon: '🎵' };
+      setNowPlaying(currentTrack);
+      updateMediaSessionMetadata(currentTrack.displayName, currentTrack.icon);
 
-      // Create persistent audio element on first use
-      if (!musicAudio) {
-        musicAudio = new Audio();
-        musicAudio.loop = true;
-
-        // iOS/Android interruption recovery. An OS-initiated pause — a notification, an
-        // incoming call, another app taking audio focus — used to stop the soundtrack for
-        // good; this listener only repainted the icon. Take playback back, unless the user
-        // paused deliberately or we are switching tracks.
-        musicAudio.addEventListener('pause', () => {
-          if (!isSwitchingTrack) updatePlayerIcon();
-          if (isSwitchingTrack || userPaused || musicAudio.ended) return;
-          setTimeout(() => {
-            if (!userPaused && !isSwitchingTrack && musicAudio && musicAudio.paused) {
-              musicAudio.play().catch(() => {});
-            }
-          }, 400);
-        });
-        musicAudio.addEventListener('play', () => {
-          updatePlayerIcon();
-          if (window.startSeekUpdates) window.startSeekUpdates();
-        });
-        // Buffering ring on the play button: a one-hour track over a weak connection can
-        // take a moment, and a silent button looked broken.
-        musicAudio.addEventListener('waiting', () => setLoading(true));
-        musicAudio.addEventListener('playing', () => setLoading(false));
-        musicAudio.addEventListener('canplay', () => { if (!isSwitchingTrack) setLoading(false); });
-        musicAudio.addEventListener('loadedmetadata', () => { if (window.paintSeek) window.paintSeek(); });
-        musicAudio.addEventListener('seeked', () => { if (window.paintSeek) window.paintSeek(); });
-        musicAudio.addEventListener('error', (e) => {
-          console.warn('Music playback error:', e);
-          if (!closing && activeMusicUrl) {
-            // Say which of the two things went wrong. A track that is not in the cache
-            // failed because the bytes had to come off the network and did not, whatever
-            // navigator.onLine claims — so re-probe, which also dims the other unsaved
-            // tracks and stops "Download for offline" from walking into the same wall.
-            const btn = document.querySelector(
-              `.btn[data-url="${CSS.escape(new URL(activeMusicUrl, location.href).href)}"]`);
-            const unsaved = !btn || btn.classList.contains('not-offline');
-            if (unsaved) checkNetwork({ maxAge: 0 });
-            toast(unsaved
-              ? 'Not saved for offline. Connect once and tap "Download for offline".'
-              : 'Could not play this track.');
-          }
-          setLoading(false);
-          updatePlayerIcon();
-        });
-      }
-
-      // Switch source and play
-      isSwitchingTrack = true;
-      musicAudio.pause();
-      musicAudio.src = url;
-      musicAudio.volume = musicVolume;
+      userPaused = false;
+      osPaused = false;
+      cancelRecovery();
+      retryStep = interruptStep = 0;
       activeMusicUrl = url;
-
-      musicAudio.play().then(() => {
-        isSwitchingTrack = false;
-        updatePlayerIcon();
-        if (window.startSeekUpdates) window.startSeekUpdates();
-        updateMediaSessionMetadata(trackInfo ? trackInfo.displayName : file, trackInfo ? trackInfo.icon : '🎵');
-        updateMediaSessionState();
-      }).catch(err => {
-        isSwitchingTrack = false;
-        console.warn('Autoplay blocked:', err);
-        setLoading(false);
-        updatePlayerIcon();
-      });
+      loadSource(0);
     }
 
-    function stopCurrentTrack() {
-      if (musicAudio) {
-        musicAudio.pause();
-        musicAudio.src = '';
+    // Load the active source into the element and play it from `pos` seconds. Used for a
+    // new track and, with the last good position, for every reload during a recovery.
+    function loadSource(pos) {
+      const a = ensureMusicElement();
+      const token = ++loadToken;
+      isSwitchingTrack = true;            // the pause this causes is ours, not the OS's
+      everPlayed = false;
+      lastPos = pos;
+      lastProgressAt = performance.now();
+      healthySince = 0;
+      setLoading(true);
+
+      try { a.pause(); } catch {}
+      a.src = activeMusicUrl;
+      a.volume = musicVolume;
+      if (pos > 0) {
+        // Chrome takes this as the start position even before the metadata is in; the
+        // listener covers browsers that do not.
+        try { a.currentTime = pos; } catch {}
+        a.addEventListener('loadedmetadata', () => {
+          if (token !== loadToken || !isFinite(a.duration)) return;
+          if (Math.abs(a.currentTime - pos) > 1) {
+            try { a.currentTime = Math.min(pos, Math.max(0, a.duration - 1)); } catch {}
+          }
+        }, { once: true });
       }
-      activeMusicUrl = null;
-      if (window.stopSeekUpdates) window.stopSeekUpdates();
-      setNowPlaying(null);
+
+      a.play().then(() => {
+        if (token !== loadToken) return;
+        isSwitchingTrack = false;
+        updatePlayerIcon();
+        startSeek();
+        updateMediaSessionState();
+      }).catch(err => {
+        if (token !== loadToken) return;
+        isSwitchingTrack = false;
+        // AbortError: superseded by a newer load. A media error arrives as its own event.
+        if (err && err.name === 'NotAllowedError') {
+          // The browser wants a tap first (autoplay policy). On a fresh tap that is final;
+          // mid-recovery (a reload in the background) it is just a failed rung, and the
+          // ladder, a return to the foreground or a tap on play gets another go.
+          if (!recovering) { giveUp('blocked'); return; }
+          if (!recoverTimer) scheduleRecovery(recoveryKind || 'error');
+          return;
+        }
+        console.warn('Music play() rejected:', err);
+        if (!recovering) setLoading(false);
+        updatePlayerIcon();
+      });
+      startWatchdog();
+    }
+
+    function onMusicPlay() {
+      // A play we did not start (Chrome resuming after a short interruption, a headset
+      // button handled by the browser) counts as the user wanting music again.
+      if (!closing && activeMusicUrl) { userPaused = false; osPaused = false; }
+      updatePlayerIcon();
+      startSeek();
+      startWatchdog();
+      updateMediaSessionState();
+    }
+
+    function onMusicTimeUpdate() {
+      const a = musicAudio;
+      if (!a || a.paused) return;
+      if (a.currentTime !== lastPos) {
+        markProgress();
+        if (!everPlayed) everPlayed = true;
+      }
+    }
+
+    function onMusicPause() {
+      if (!isSwitchingTrack) updatePlayerIcon();
+      updateMediaSessionState();
+      if (closing || isSwitchingTrack || userPaused || osPaused || !activeMusicUrl || !musicAudio) return;
+      if (musicAudio.error || recoverTimer) return;      // the error path owns this one
+      // An OS-initiated pause: a call, a notification, another app taking the audio
+      // focus. Take playback back, a few times with growing gaps, then leave it.
+      scheduleRecovery('interrupt');
+    }
+
+    function onMusicError() {
+      const a = musicAudio;
+      const err = a && a.error;
+      console.warn('Music playback error:', err && err.code, err && err.message);
+      if (closing || !activeMusicUrl || userPaused) {
+        setLoading(false);
+        updatePlayerIcon();
+        return;
+      }
+      if (recoverTimer) return;                          // an attempt is already queued
+      // A track that never started is a different case from one that broke mid-play.
+      if (!everPlayed && !recovering) {
+        if (activeIsUnsaved()) {
+          // Not in the cache, so the bytes had to come off the network and did not.
+          // Re-probe (which also dims the other unsaved tracks); with no network there
+          // is nothing to retry into, so say so straight away.
+          checkNetwork({ maxAge: 0 }).then(up => {
+            if (closing || userPaused || !activeMusicUrl) return;
+            if (!up) giveUp('offline');
+            else scheduleRecovery('error');
+          });
+          return;
+        }
+        if (err && err.code === 4) { giveUp('broken'); return; }   // a saved file that will not decode
+      }
+      scheduleRecovery('error');
+    }
+
+    function startWatchdog() {
+      if (!watchTimer) watchTimer = setInterval(watchPlayback, WATCH_MS);
+    }
+    function stopWatchdog() {
+      clearInterval(watchTimer);
+      watchTimer = null;
+    }
+
+    function watchPlayback() {
+      const a = musicAudio;
+      if (closing || !a || !activeMusicUrl || userPaused) { stopWatchdog(); return; }
+      const now = performance.now();
+      const t = a.currentTime;
+
+      if (!a.paused && !a.error && t !== lastPos) {          // healthy: time moves
+        lastPos = t;
+        lastProgressAt = now;
+        everPlayed = true;
+        if (!healthySince) healthySince = now;
+        if (recovering) recoveryDone();
+        else if ((retryStep || interruptStep) && now - healthySince > HEALTHY_MS) {
+          retryStep = interruptStep = 0;
+        }
+        return;
+      }
+      healthySince = 0;
+      if (recoverTimer) return;                               // next attempt already queued
+
+      if (a.error) { scheduleRecovery('error'); return; }
+      if (a.paused) {
+        // Paused without the user. Mid-load (isSwitchingTrack) that is our own pause;
+        // a load that never gets going is caught by the stall clock below instead.
+        if (!isSwitchingTrack) {
+          if (osPaused) { stopWatchdog(); return; }
+          scheduleRecovery('interrupt');
+          return;
+        }
+      }
+      const limit = everPlayed ? STALL_MS : FIRST_LOAD_MS;
+      if (now - lastProgressAt > limit) scheduleRecovery('stall');
+    }
+
+    function scheduleRecovery(kind) {
+      if (closing || userPaused || !activeMusicUrl) return;
+      const interrupt = kind === 'interrupt';
+      const ladder = interrupt ? INTERRUPT_DELAYS : RETRY_DELAYS;
+      const step = interrupt ? interruptStep : retryStep;
+      if (step >= ladder.length) { giveUp(kind); return; }
+      if (interrupt) interruptStep++; else retryStep++;
+
+      if (!recovering) console.warn('Playback recovery started:', kind);
+      recovering = true;
+      recoveryKind = kind;
+      if (!interrupt) {
+        setLoading(true);
+        setPlayerNote(activeIsUnsaved() && isOffline() ? 'Connection lost, retrying…' : 'Reconnecting…');
+      }
+      clearTimeout(recoverTimer);
+      recoverTimer = setTimeout(() => attemptRecovery(kind), ladder[step]);
+      startWatchdog();
+    }
+
+    function attemptRecovery(kind) {
+      recoverTimer = null;
+      const a = musicAudio;
+      if (closing || userPaused || !a || !activeMusicUrl) { recoveryDone(); return; }
+      lastProgressAt = performance.now();                     // a full window for this try
+      if (kind === 'interrupt' && !a.error && a.readyState >= 2) {
+        // The data is there; it only needs play(). If the focus is still taken the
+        // promise rejects or the OS pauses again, and the next rung takes over.
+        a.play().catch(() => {
+          if (!closing && !userPaused && !recoverTimer && musicAudio === a && a.paused) {
+            scheduleRecovery('interrupt');
+          }
+        });
+        return;
+      }
+      // Anything else: start the source over at the last good position. A stalled
+      // request, a dead connection or a broken pipeline all clear on a fresh load.
+      loadSource(lastPos);
+    }
+
+    function recoveryDone() {
+      if (recovering) console.log('Playback recovered (' + recoveryKind + ')');
+      cancelRecovery();
+      setLoading(false);
       updatePlayerIcon();
     }
 
+    function cancelRecovery() {
+      clearTimeout(recoverTimer);
+      recoverTimer = null;
+      recovering = false;
+      recoveryKind = null;
+      setPlayerNote(null);
+    }
+
+    // Stop trying, and make every surface tell the truth about it.
+    function giveUp(kind) {
+      console.warn('Playback recovery gave up:', kind);
+      const unsaved = activeIsUnsaved();
+      cancelRecovery();
+      retryStep = interruptStep = 0;
+      setLoading(false);
+      if (kind === 'interrupt') {
+        // Already paused by the OS. Leave it that way WITHOUT marking it a user pause,
+        // so Chrome's own resume after the interruption still counts (see onMusicPlay).
+        osPaused = true;
+        stopWatchdog();
+        updatePlayerIcon();
+        updateMediaSessionState();
+        return;
+      }
+      userPaused = true;                                      // a real pause from here on
+      if (musicAudio) { try { musicAudio.pause(); } catch {} }
+      stopWatchdog();
+      stopSeek();
+      updatePlayerIcon();
+      updateMediaSessionState();
+      if (kind === 'blocked') {
+        toast('Tap play to start the music.');
+      } else if (kind === 'broken') {
+        toast('Could not play this track.');
+      } else if (unsaved && (kind === 'offline' || isOffline())) {
+        toast('No connection, and this track is not saved for offline. Pick a saved one, or download it in Settings.', 7000);
+      } else {
+        toast('The music stopped and could not restart. Tap play to try again.', 6000);
+      }
+    }
+
+    // Try again now rather than at the next rung: the network came back, the page was
+    // unfrozen, or the user is looking at it again.
+    function kickPlayback() {
+      if (closing || userPaused || !activeMusicUrl || !musicAudio) return;
+      const a = musicAudio;
+      const stuck = a.error || a.paused
+        || performance.now() - lastProgressAt > (everPlayed ? STALL_MS : FIRST_LOAD_MS);
+      if (!stuck || osPaused) return;
+      clearTimeout(recoverTimer);
+      recoverTimer = null;
+      recovering = true;
+      recoveryKind = recoveryKind || 'stall';
+      attemptRecovery(a.error || !a.paused ? 'stall' : 'interrupt');
+      startWatchdog();
+    }
+
     function pauseBackground() {
-      userPaused = true;            // deliberate: the interruption-recovery must not undo it
+      userPaused = true;            // deliberate: the recovery must not undo it
+      osPaused = false;
+      cancelRecovery();
+      retryStep = interruptStep = 0;
+      stopWatchdog();
       if (musicAudio && !musicAudio.paused) {
         musicAudio.pause();
       }
-      if (window.stopSeekUpdates) window.stopSeekUpdates();
+      setLoading(false);
+      stopSeek();
       updatePlayerIcon();
       updateMediaSessionState();
     }
 
     function resumeBackground() {
       if (closing) return;
-      userPaused = false;
-      if (musicAudio && activeMusicUrl) {
-        musicAudio.play().then(() => {
-          updatePlayerIcon();
-          if (window.startSeekUpdates) window.startSeekUpdates();
-          updateMediaSessionState();
-        }).catch(err => {
-          console.warn('Resume failed:', err);
-          updatePlayerIcon();
-        });
+      if (!musicAudio || !activeMusicUrl) {
+        // Nothing loaded (e.g. a headset button before any track): start the first one.
+        const first = musicPlaylist.find(t => t.displayName.toLowerCase() === 'funny') || musicPlaylist[0];
+        if (first) playBackground(first.path);
+        return;
       }
+      userPaused = false;
+      osPaused = false;
+      cancelRecovery();
+      retryStep = interruptStep = 0;
+      const a = musicAudio;
+      // An element that errored, or never got going, needs a fresh load; play() alone
+      // would just sit there.
+      if (a.error || a.readyState < 2) { loadSource(lastPos || a.currentTime || 0); return; }
+      lastProgressAt = performance.now();
+      a.play().then(() => {
+        updatePlayerIcon();
+        startSeek();
+        updateMediaSessionState();
+      }).catch(err => {
+        console.warn('Resume failed:', err);
+        if (err && err.name === 'NotAllowedError') { giveUp('blocked'); return; }
+        updatePlayerIcon();
+      });
+      startWatchdog();
+    }
+
+    // Short sound effects, at most MAX_SFX at once, from the reused pool.
+    function sfxElement() {
+      const idle = sfxPool.find(x => x.paused || x.ended || x.error);
+      if (idle) return idle;
+      if (sfxPool.length < MAX_SFX) {
+        const a = new Audio();
+        a.preload = 'auto';
+        sfxPool.push(a);
+        return a;
+      }
+      // All busy: cut the one that started longest ago.
+      return sfxPool.reduce((o, x) => ((x._startedAt || 0) < (o._startedAt || 0) ? x : o));
     }
 
     function playSfx(file) {
       if (closing || unavailableOffline(file)) return;
-      // B2: Cap concurrency — evict oldest when at limit
-      if (activeSfx.size >= MAX_SFX) {
-        const oldest = activeSfx.values().next().value;
-        oldest.pause();
-        // NOT src = '': an empty string resolves against the document URL, so the browser
-        // fetches index.html and tries to decode HTML as audio. removeAttribute + load()
-        // is the supported way to detach a media element.
-        oldest.removeAttribute('src');
-        oldest.load();
-        activeSfx.delete(oldest);
+      const a = sfxElement();
+      const url = new URL(urlFor(file), location.href).href;
+      try { a.pause(); } catch {}
+      if (a.src === url && !a.error) {
+        try { a.currentTime = 0; } catch {}           // same effect again: no reload
+      } else {
+        a.src = url;
       }
-
-      const a = new Audio(urlFor(file));
       a.volume = sfxVolume;
-
-      const cleanup = () => {
-        activeSfx.delete(a);
-        a.removeEventListener('ended', cleanup);
-        a.removeEventListener('error', cleanup);
-      };
-      a.addEventListener('ended', cleanup);
-      a.addEventListener('error', cleanup);
-
-      activeSfx.add(a);
+      a._startedAt = performance.now();
       a.play().catch(e => {
-        console.warn('SFX fail', e);
-        cleanup();
+        if (e && e.name !== 'AbortError') console.warn('SFX fail', e);
       });
     }
 
@@ -1849,29 +2155,27 @@
     // ---------- Media Session API (hardware media keys: Win/Mac/mobile) ----------
     function setupMediaSession() {
       if (!('mediaSession' in navigator)) return;
-      const ms = navigator.mediaSession;
-      ms.setActionHandler('play', () => resumeBackground());
-      ms.setActionHandler('pause', () => pauseBackground());
+      // One at a time: a browser that does not know an action throws, and that used to
+      // abort the rest of the setup (no play/pause on the lock screen at all).
+      const set = (action, fn) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+      };
+      set('play', () => resumeBackground());
+      set('pause', () => pauseBackground());
       // The notification's stop/close control shuts the app down entirely, the same as the
       // in-app X, so it can be closed from the shade without opening it first.
-      ms.setActionHandler('stop', () => shutdownApp());
-      ms.setActionHandler('previoustrack', () => playPreviousTrack());
-      ms.setActionHandler('nexttrack', () => playNextTrack());
-      ms.setActionHandler('seekto', (d) => {
-        if (musicAudio && isFinite(musicAudio.duration)) musicAudio.currentTime = d.seekTime;
+      set('stop', () => shutdownApp());
+      set('previoustrack', () => playPreviousTrack());
+      set('nexttrack', () => playNextTrack());
+      const seek = (to) => {
+        if (!musicAudio || !isFinite(musicAudio.duration)) return;
+        try { musicAudio.currentTime = Math.max(0, Math.min(musicAudio.duration - 0.5, to)); } catch {}
+        markProgress();
         updateMediaSessionState();
-      });
-      ms.setActionHandler('seekbackward', (d) => {
-        if (musicAudio) musicAudio.currentTime = Math.max(0, musicAudio.currentTime - (d.seekOffset || 10));
-        updateMediaSessionState();
-      });
-      ms.setActionHandler('seekforward', (d) => {
-        if (musicAudio) {
-          const dur = musicAudio.duration || Infinity;
-          musicAudio.currentTime = Math.min(dur, musicAudio.currentTime + (d.seekOffset || 10));
-        }
-        updateMediaSessionState();
-      });
+      };
+      set('seekto', (d) => seek(d.seekTime));
+      set('seekbackward', (d) => musicAudio && seek(musicAudio.currentTime - (d.seekOffset || 10)));
+      set('seekforward', (d) => musicAudio && seek(musicAudio.currentTime + (d.seekOffset || 10)));
     }
 
     function updateMediaSessionMetadata(trackName, trackIcon) {
@@ -1887,8 +2191,12 @@
       });
     }
 
+    // Called on the element's own events (play, pause, playing, seeked, metadata), not on
+    // a timer: the OS extrapolates the position from the last state it was given, and the
+    // old 4 Hz calls from the seek-bar repaint only added notification traffic.
     function updateMediaSessionState() {
       if (!('mediaSession' in navigator)) return;
+      if (!activeMusicUrl) { navigator.mediaSession.playbackState = 'none'; return; }
       navigator.mediaSession.playbackState = isPlaying() ? 'playing' : 'paused';
       if (musicAudio && isFinite(musicAudio.duration) && musicAudio.duration > 0) {
         try {
@@ -2338,9 +2646,22 @@
       updateTrackHighlight();
     }
 
+    // The player's second line: the track's phase, or a status while playback recovers.
+    let playerNote = null;
+    function paintPlayerSub() {
+      const t = currentTrack && activeMusicUrl ? currentTrack : null;
+      document.getElementById('player-sub').textContent = playerNote
+        || (t ? (t.category || 'Music') : 'Tap a track to start');
+    }
+    function setPlayerNote(text) {
+      if (playerNote === text) return;
+      playerNote = text;
+      paintPlayerSub();
+    }
+
     function setNowPlaying(track) {
       document.getElementById('player-track-name').textContent = track ? track.displayName : 'Nothing playing';
-      document.getElementById('player-sub').textContent = track ? (track.category || 'Music') : 'Tap a track to start';
+      document.getElementById('player-sub').textContent = playerNote || (track ? (track.category || 'Music') : 'Tap a track to start');
       const art = document.getElementById('player-art');
       art.textContent = track ? (track.icon || '🎵') : '🐖';
       if (track && track.color) art.style.setProperty('--player-tile', track.color);
@@ -2409,6 +2730,7 @@
       seek.addEventListener('touchcancel', endDrag);
 
       function paintSeek() {
+        if (document.hidden) return;   // nobody is looking; visibilitychange repaints
         const d = duration();
         const t = (musicAudio && activeMusicUrl) ? (musicAudio.currentTime || 0) : 0;
         if (!dragging) {
@@ -2418,7 +2740,6 @@
           elCur.textContent = fmtTime(t);
         }
         elDur.textContent = fmtTime(d);
-        updateMediaSessionState();
       }
       window.paintSeek = paintSeek;
 
@@ -2452,9 +2773,13 @@
       seek.addEventListener('change', (e) => {
         const percent = e.target.value / 100;
         const d = duration();
-        if (d) musicAudio.currentTime = d * percent;
+        if (d) {
+          try { musicAudio.currentTime = Math.min(d - 0.5, d * percent); } catch {}
+          markProgress();
+        }
         dragging = false;
         paintSeek();
+        updateMediaSessionState();
       });
 
       paintSeek();
@@ -2462,47 +2787,56 @@
 
     // Music/SFX Balance Slider - left = music louder, center = equal, right = SFX louder
     function initializeVolumeSlider() {
+      applyBalance(balanceValue);
       // Use event delegation since sliders are created dynamically per tab
       document.addEventListener('input', (e) => {
         if (e.target.classList.contains('volume-balance-sync')) {
-          const balance = parseFloat(e.target.value);
-          balanceValue = balance;
-
-          // Calculate volumes based on balance
-          // At 0.5 (center): both at full volume (1.0)
-          // At 0 (left): music full, SFX reduced
-          // At 1 (right): SFX full, music reduced
-          let musicVol, sfxVol;
-
-          if (balance <= 0.5) {
-            // Left side: music stays at 1.0, SFX scales down
-            musicVol = 1.0;
-            sfxVol = balance * 2; // 0 -> 0, 0.5 -> 1.0
-          } else {
-            // Right side: SFX stays at 1.0, music scales down
-            musicVol = (1 - balance) * 2; // 0.5 -> 1.0, 1.0 -> 0
-            sfxVol = 1.0;
-          }
-
-          // Apply music volume via HTML5 Audio element
-          musicVolume = musicVol;
-          if (musicAudio) {
-            musicAudio.volume = musicVol;
-          }
-
-          // Apply SFX volume
-          sfxVolume = sfxVol;
-
-          // Update volume of currently playing SFX
-          activeSfx.forEach(audio => {
-            audio.volume = sfxVolume;
-          });
-
+          applyBalance(parseFloat(e.target.value));
           // Sync all other balance sliders
           document.querySelectorAll('.volume-balance-sync').forEach(s => {
             if (s !== e.target) s.value = e.target.value;
           });
         }
+      });
+      // Remember it once the finger lifts (not on every step of the drag).
+      document.addEventListener('change', (e) => {
+        if (!e.target.classList.contains('volume-balance-sync')) return;
+        try { localStorage.setItem(BALANCE_KEY, String(balanceValue)); } catch {}
+      });
+    }
+
+    function applyBalance(balance) {
+      if (!isFinite(balance)) return;
+      balanceValue = balance;
+
+      // Calculate volumes based on balance
+      // At 0.5 (center): both at full volume (1.0)
+      // At 0 (left): music full, SFX reduced
+      // At 1 (right): SFX full, music reduced
+      let musicVol, sfxVol;
+
+      if (balance <= 0.5) {
+        // Left side: music stays at 1.0, SFX scales down
+        musicVol = 1.0;
+        sfxVol = balance * 2; // 0 -> 0, 0.5 -> 1.0
+      } else {
+        // Right side: SFX stays at 1.0, music scales down
+        musicVol = (1 - balance) * 2; // 0.5 -> 1.0, 1.0 -> 0
+        sfxVol = 1.0;
+      }
+
+      // Apply music volume via HTML5 Audio element
+      musicVolume = musicVol;
+      if (musicAudio) {
+        musicAudio.volume = musicVol;
+      }
+
+      // Apply SFX volume
+      sfxVolume = sfxVol;
+
+      // Update volume of currently playing SFX
+      sfxPool.forEach(audio => {
+        audio.volume = sfxVolume;
       });
     }
 
@@ -2536,6 +2870,14 @@
       const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || swReloading || closing) return;
+        // A new version took over, possibly from ANOTHER window (the browser tab updated
+        // while the installed app plays). Reloading now would cut the music mid-party, so
+        // while music is meant to be playing the reload waits: the Update pill applies it.
+        if (activeMusicUrl && !userPaused) {
+          reloadPending = true;
+          setUpdateReady(null);
+          return;
+        }
         swReloading = true;
         window.location.reload();
       });
@@ -2766,6 +3108,7 @@
     const settingsStatus = document.getElementById('settings-status');
     const settingsVersion = document.getElementById('settings-version');
     let updateReady = null;       // null, or { version } once a newer build is known
+    let reloadPending = false;    // a new worker took over while music played; reload on Update
 
     function rememberedInstalled() {
       try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch { return false; }
@@ -2894,6 +3237,8 @@
     const AUDIO_CACHE_NAME = CACHE_PREFIX + 'audio';
 
     async function runUpdate() {
+      // The new version is already in control (it arrived while music played): reload.
+      if (reloadPending) { window.location.reload(); return; }
       if (!await checkNetwork({ maxAge: 0 })) {
         statusSpan.textContent = 'Offline, running from cache';
         setTimeout(() => { statusSpan.textContent = ''; }, 3000);
@@ -3362,8 +3707,28 @@
     }
     checkAndShowDownloadSection();
 
-    // 'online' only means an interface came back, so verify it before believing it.
-    window.addEventListener('online', () => checkNetwork({ maxAge: 0 }));
+    // 'online' only means an interface came back, so verify it before believing it, and
+    // let a stalled track try again at once instead of at its next retry.
+    window.addEventListener('online', () => {
+      checkNetwork({ maxAge: 0 });
+      setTimeout(kickPlayback, 500);
+    });
+
+    // Back in view, or unfrozen by the browser: the page may have been frozen (Android
+    // freezes silent background tabs) while the music died, so check it now, and repaint
+    // the player and the seek bar, which are not painted while hidden.
+    function onPageBack() {
+      if (closing) return;
+      updatePlayerIcon();
+      if (window.paintSeek) window.paintSeek();
+      updateMediaSessionState();
+      kickPlayback();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') onPageBack();
+    });
+    document.addEventListener('resume', onPageBack);              // Page Lifecycle: unfrozen
+    window.addEventListener('pageshow', (e) => { if (e.persisted) onPageBack(); });
     window.addEventListener('offline', refreshOfflineState);
     // Probe on launch and on every return to the foreground: a phone that walked out of
     // range, or onto a captive-portal wifi, never fires an event at all.
@@ -3399,11 +3764,14 @@
       holdWakeLock(false);
       if (window.stopSeekUpdates) window.stopSeekUpdates();
 
+      cancelRecovery();
+      stopWatchdog();
+      loadToken++;                                // orphan any pending play() promise
       releaseEl(musicAudio);
       musicAudio = null;
       activeMusicUrl = null;
-      activeSfx.forEach(releaseEl);
-      activeSfx.clear();
+      sfxPool.forEach(releaseEl);
+      sfxPool.length = 0;
 
       if ('mediaSession' in navigator) {
         try {
@@ -3464,7 +3832,7 @@
     // response header, which a static GitHub Pages host cannot send). It is small,
     // self-expiring, and insignificant next to the Cache Storage cleared here.
     const APP_SCOPE = new URL('./', location.href).pathname;   // '/pig-game/'
-    const DELETE_KEYS = [INSTALLED_KEY];
+    const DELETE_KEYS = [INSTALLED_KEY, BALANCE_KEY];
 
     const usedBytes = async () => {
       try { return navigator.storage && navigator.storage.estimate ? ((await navigator.storage.estimate()).usage || 0) : 0; }
@@ -3498,11 +3866,14 @@
       holdWakeLock(false);
       userPaused = true;
       if (window.stopSeekUpdates) window.stopSeekUpdates();
+      cancelRecovery();
+      stopWatchdog();
+      loadToken++;                                // orphan any pending play() promise
       releaseEl(musicAudio);
       musicAudio = null;
       activeMusicUrl = null;
-      activeSfx.forEach(releaseEl);
-      activeSfx.clear();
+      sfxPool.forEach(releaseEl);
+      sfxPool.length = 0;
       if ('mediaSession' in navigator) {
         try {
           ['play', 'pause', 'stop', 'previoustrack', 'nexttrack', 'seekto', 'seekbackward', 'seekforward']

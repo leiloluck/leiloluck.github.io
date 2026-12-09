@@ -1,0 +1,2176 @@
+<!doctype html>
+<!--
+  world-press-browser: private, non-commercial viewer for the World Press Photo contest archive (1955 onwards).
+  Not affiliated with World Press Photo. Photographs load from worldpressphoto.org; titles, credits, captions and
+  story texts come from the same site and are credited on every screen. Photographs World Press Photo withholds
+  to protect the people in them are not shown. Not meant to be published or indexed.
+  index.html plus one small data file per contest year in data/, loaded only when that year is opened. Fonts: Newsreader and Schibsted Grotesk (SIL Open Font License) via Bunny Fonts.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>World Press Photo viewer</title>
+<meta name="description" content="Private, non-commercial viewer for the World Press Photo contest archive.">
+<meta name="robots" content="noindex, nofollow, noimageindex, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f0f0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23c8352b'/%3E%3C/svg%3E">
+<!-- DATA:BEGIN -->
+<!-- Contest data from worldpressphoto.org: titles, credits, captions, story texts and image links. Texts by the photographers and World Press Photo, for private, non-commercial viewing only. The years themselves are in data/, loaded when opened. -->
+<script type="application/json" id="wpp-years">[{"year":2026,"stories":43,"photos":377,"cover":"https://www.worldpressphoto.org/getmedia/5eb76235-1b1e-43c0-9427-e2007edd868d/WPP-2026Contest-POY-CarolGuzy.jpg?maxsidesize=2560&resizemode=force","title":"Separated by ICE","author":"Carol Guzy"},{"year":2025,"stories":43,"photos":377,"cover":"https://www.worldpressphoto.org/getmedia/b020e930-7993-4fdb-b93a-75d960dcf62e/WPP-2025Contest-POY-SamarAbuElouf.jpg?maxsidesize=2560&resizemode=force","title":"Mahmoud Ajjour, Aged Nine","author":"Samar Abu Elouf"},{"year":2024,"stories":32,"photos":422,"cover":"https://www.worldpressphoto.org/getmedia/78633879-3721-4a6c-9353-be23dc8195dc/WPP-2024Contest-POY-MohammedSalem.jpg?maxsidesize=2560&resizemode=force","title":"A Palestinian Woman Embraces the Body of Her Niece","author":"Mohammed Salem"},{"year":2023,"stories":31,"photos":303,"cover":"https://www.worldpressphoto.org/getmedia/353f7596-eba3-4d77-b6c4-ca0612933329/WPP-2023Contest-POY-Evgeniy-Maloletka.jpg?maxsidesize=2560&resizemode=force","title":"Mariupol Maternity Hospital Airstrike","author":"Evgeniy Maloletka"},{"year":2022,"stories":30,"photos":437,"cover":"https://www.worldpressphoto.org/getmedia/77fb7dcf-7ea5-4f87-a156-5096bd2a0abe/WPP_2022Contest_POY_Amber-Bracken.jpg?maxsidesize=2560&resizemode=force","title":"Kamloops Residential School","author":"Amber Bracken"},{"year":2021,"stories":48,"photos":318,"cover":"https://www.worldpressphoto.org/getmedia/0799fb50-1232-473d-8cdc-c7a3bce7805e/WPP-2021PhotoContest-POYNominee-MadsNissen.jpg?maxsidesize=2560&resizemode=force","title":"The First Embrace","author":"Mads Nissen"},{"year":2020,"stories":47,"photos":318,"cover":"https://www.worldpressphoto.org/getmedia/3885303b-3f78-4f35-a935-0ab3b95526bf/WPP-2020PhotoContest-POY-YasuyoshiChiba.jpg?maxsidesize=2560&resizemode=force","title":"Straight Voice","author":"Yasuyoshi Chiba"},{"year":2019,"stories":48,"photos":312,"cover":"https://www.worldpressphoto.org/getmedia/89879ea3-ff4a-4451-8aac-d01de3c28433/WPPF-2019PhotoContest-JohnMoore.jpg?maxsidesize=2560&resizemode=force","title":"Crying Girl on the Border","author":"John Moore"},{"year":2018,"stories":48,"photos":310,"cover":"https://www.worldpressphoto.org/getmedia/7cc311d1-e3cd-418d-93dd-cc323e15c67b/2018-Ronaldo-Schemidt-PoY-winner?maxsidesize=2560&resizemode=force","title":"Venezuela Crisis","author":"Ronaldo Schemidt"},{"year":2017,"stories":46,"photos":310,"cover":"https://www.worldpressphoto.org/getmedia/52a41ee5-7318-48cc-853a-755400852ea1/2017-Burhan-Ozbilici-WY?maxsidesize=2560&resizemode=force","title":"An Assassination in Turkey","author":"Burhan Ozbilici"},{"year":2016,"stories":45,"photos":279,"cover":"https://www.worldpressphoto.org/getmedia/6a2d56c2-35dc-468c-bbb6-9d440417e8e9/2016-Warren-Richardson-SN1?maxsidesize=2560&resizemode=force","title":"Hope for a New Life","author":"Warren Richardson"},{"year":2015,"stories":44,"photos":302,"cover":"https://www.worldpressphoto.org/getmedia/5a123de8-661a-435c-b13f-5544c066ed2d/2015-Mads-Nissen-CI1?maxsidesize=2560&resizemode=force","title":"Jon and Alex","author":"Mads Nissen"},{"year":2014,"stories":53,"photos":332,"cover":"https://www.worldpressphoto.org/getmedia/aae5f5c5-bae0-440f-a9e6-b846ee09df79/2014-John-Stanmeyer-CI1?maxsidesize=2560&resizemode=force","title":"Signal","author":"John Stanmeyer"},{"year":2013,"stories":50,"photos":341,"cover":"https://www.worldpressphoto.org/getmedia/4e59d70c-a322-407b-b86e-13843e65f6b9/2013-Paul-Hansen-SN1?maxsidesize=2560&resizemode=force","title":"Gaza Burial","author":"Paul Hansen"},{"year":2012,"stories":51,"photos":331,"cover":"https://www.worldpressphoto.org/getmedia/8c65ddeb-702a-439f-ad12-7a672ae06184/2012_Samuel-Aranda_POY.jpg?maxsidesize=2560&resizemode=force","title":"World Press Photo of the Year","author":"Samuel Aranda"},{"year":2011,"stories":53,"photos":349,"cover":"https://www.worldpressphoto.org/getmedia/990af46e-b7b5-4ead-a683-7cb93d9b0463/2011JodiBieberYEAR?maxsidesize=2560&resizemode=force","title":"2011-Year","author":"Jodi Bieber"},{"year":2010,"stories":59,"photos":348,"cover":"https://www.worldpressphoto.org/getmedia/b02635c4-0fce-48dc-b993-5f6a0266a1d0/2010-Pietro-Masturzo-WY?maxsidesize=2560&resizemode=force","title":"","author":"Pietro Masturzo"},{"year":2009,"stories":61,"photos":355,"cover":"https://www.worldpressphoto.org/getmedia/7880f294-cb38-4fec-a9f4-ca02ad339b32/2009-Anthony-Suau-WY?maxsidesize=2560&resizemode=force","title":"","author":"Anthony Suau"},{"year":2008,"stories":61,"photos":359,"cover":"https://www.worldpressphoto.org/getmedia/40f2ffc1-bcdd-4854-9ad0-faa9b84a2b6d/2008-Tim-Hetherington-WY?maxsidesize=2560&resizemode=force","title":"","author":"Tim Hetherington"},{"year":2007,"stories":62,"photos":373,"cover":"https://www.worldpressphoto.org/getmedia/cbe44449-c7e1-4de6-984b-17ee977f57f9/2007-Spencer-Platt-WY?maxsidesize=2560&resizemode=force","title":"","author":"Spencer Platt"},{"year":2006,"stories":60,"photos":363,"cover":"https://www.worldpressphoto.org/getmedia/cc33ef7f-4d05-4ae5-83e3-d726b194fd7b/2006-Finbarr-O-Reilly-WY?maxsidesize=2560&resizemode=force","title":"","author":"Finbarr O'Reilly"},{"year":2005,"stories":58,"photos":352,"cover":"https://www.worldpressphoto.org/getmedia/736485db-d02c-4c06-b37e-5be241e6789d/2005-Arko-Datta-WY?maxsidesize=2560&resizemode=force","title":"","author":"Arko Datta"},{"year":2004,"stories":57,"photos":353,"cover":"https://www.worldpressphoto.org/getmedia/75127e35-1b1f-4da6-8729-09a919c40036/2004-Jean-Marc-Bouju-WY?maxsidesize=2560&resizemode=force","title":"","author":"Jean-Marc Bouju"},{"year":2003,"stories":54,"photos":337,"cover":"https://www.worldpressphoto.org/getmedia/77ed31b9-4ecf-4c89-8826-476d259a2f90/2003-Eric-Grigorian-WY?maxsidesize=2560&resizemode=force","title":"","author":"Eric Grigorian"},{"year":2002,"stories":56,"photos":308,"cover":"https://www.worldpressphoto.org/getmedia/b8d6f401-81e5-46a0-a26f-736330384c95/2002-Erik-Refner-WY?maxsidesize=2560&resizemode=force","title":"","author":"Erik Refner"},{"year":2001,"stories":55,"photos":321,"cover":"https://www.worldpressphoto.org/getmedia/66b24887-bd03-418b-b23a-bb5c0b0b0df0/2001-Lara-Jo-Regan-WY?maxsidesize=2560&resizemode=force","title":"","author":"Lara Jo Regan"},{"year":2000,"stories":56,"photos":344,"cover":"https://www.worldpressphoto.org/getmedia/09f6f827-845d-4c9b-865b-4138d3d4f1af/2000-Claus-Bj%c3%b8rn-Larsen-WY?maxsidesize=2560&resizemode=force","title":"","author":"Claus Bjørn Larsen"},{"year":1999,"stories":55,"photos":324,"cover":"https://www.worldpressphoto.org/getmedia/5c924cb3-1281-4cbb-b36e-668d035c09a8/1999-Dayna-Smith-WY?maxsidesize=2560&resizemode=force","title":"","author":"Dayna Smith"},{"year":1998,"stories":56,"photos":319,"cover":"https://www.worldpressphoto.org/getmedia/c379a6cd-1575-44e3-93ae-81c3e76051fe/1998-Hocine-WY?maxsidesize=2560&resizemode=force","title":"","author":"Hocine"},{"year":1997,"stories":56,"photos":332,"cover":"https://www.worldpressphoto.org/getmedia/cf9b9734-19f8-405f-a14d-3c986b28862e/1997-Francesco-Zizola-WY?maxsidesize=2560&resizemode=force","title":"","author":"Francesco Zizola"},{"year":1996,"stories":46,"photos":298,"cover":"https://www.worldpressphoto.org/getmedia/719aeffa-e735-4d75-8030-be2deba83afa/1996-Lucian-Perkins-WY?maxsidesize=2560&resizemode=force","title":"","author":"Lucian Perkins"},{"year":1995,"stories":45,"photos":283,"cover":"https://www.worldpressphoto.org/getmedia/c60ffae3-fbe8-4577-92c7-c61b40cd3562/1995-James-Nachtwey-WY?maxsidesize=2560&resizemode=force","title":"","author":"James Nachtwey"},{"year":1994,"stories":44,"photos":267,"cover":"https://www.worldpressphoto.org/getmedia/7128d3cc-d8b6-4a08-8e91-df91894e0db2/1994-Larry-Towell-WY?maxsidesize=2560&resizemode=force","title":"","author":"Larry Towell"},{"year":1993,"stories":44,"photos":288,"cover":"https://www.worldpressphoto.org/getmedia/dbf1a23e-c07b-4489-ba96-f638a54c717d/1993-James-Nachtwey-WY?maxsidesize=2560&resizemode=force","title":"","author":"James Nachtwey"},{"year":1992,"stories":45,"photos":255,"cover":"https://www.worldpressphoto.org/getmedia/7d92d7a9-05aa-4ee8-874f-30e2b1a949f2/1992-David-Turnley-WY?maxsidesize=2560&resizemode=force","title":"","author":"David Turnley"},{"year":1991,"stories":50,"photos":276,"cover":"https://www.worldpressphoto.org/getmedia/d89bf8f3-4182-4b5e-815b-90bf05c575f6/1991-Georges-Merillon-WY?maxsidesize=2560&resizemode=force","title":"","author":"Georges Mérillon"},{"year":1990,"stories":40,"photos":192,"cover":"https://www.worldpressphoto.org/getmedia/770b60a5-1a4c-4738-aee6-1e5c7e8badf0/1990-Charlie-Cole-WY?maxsidesize=2560&resizemode=force","title":"","author":"Charlie Cole"},{"year":1989,"stories":45,"photos":226,"cover":"https://www.worldpressphoto.org/getmedia/1ba3a896-8b99-4216-a959-aad239ecba8c/1989-David-Turnley-WY?maxsidesize=2560&resizemode=force","title":"","author":"David Turnley"},{"year":1988,"stories":42,"photos":205,"cover":"https://www.worldpressphoto.org/getmedia/b4dce0ed-ddad-4840-a78a-2b840cc18117/1988-Anthony-Suau-WY?maxsidesize=2560&resizemode=force","title":"","author":"Anthony Suau"},{"year":1987,"stories":46,"photos":196,"cover":"https://www.worldpressphoto.org/getmedia/d978e996-f9b6-4595-9d57-f7e7994311a9/1987-Alon-Reininger-WY?maxsidesize=2560&resizemode=force","title":"","author":"Alon Reininger"},{"year":1986,"stories":48,"photos":189,"cover":"https://www.worldpressphoto.org/getmedia/a7c455f5-2f8d-4273-9c7d-069d355b0fc3/1986-Frank-Fournier-WY?maxsidesize=2560&resizemode=force","title":"","author":"Frank Fournier"},{"year":1985,"stories":41,"photos":260,"cover":"https://www.worldpressphoto.org/getmedia/c00fe198-0470-4774-9853-327cff36ca74/1985-Pablo-Bartholomew-WY?maxsidesize=2560&resizemode=force","title":"","author":"Pablo Bartholomew"},{"year":1984,"stories":39,"photos":132,"cover":"https://www.worldpressphoto.org/getmedia/be0d75aa-848d-46c4-9876-d1375ad10bbc/1984-Mustafa-Bozdemir-WY?maxsidesize=2560&resizemode=force","title":"","author":"Mustafa Bozdemir"},{"year":1983,"stories":39,"photos":143,"cover":"https://www.worldpressphoto.org/getmedia/8caf5032-481c-4911-a014-46658e93fe9c/1983-Robin-Moyer-WY?maxsidesize=2560&resizemode=force","title":"","author":"Robin Moyer"},{"year":1982,"stories":34,"photos":119,"cover":"https://www.worldpressphoto.org/getmedia/248b795b-47ff-49b3-9713-2c9f1fdbddcb/1982-Manuel-Perez-Barriopedro-WY?maxsidesize=2560&resizemode=force","title":"","author":"Manuel Pérez Barriopedro"},{"year":1981,"stories":23,"photos":64,"cover":"https://www.worldpressphoto.org/getmedia/2515aadf-62ef-4dd0-b281-e5ff8efb6f01/1981-Mike-Wells-WY?maxsidesize=2560&resizemode=force","title":"","author":"Mike Wells"},{"year":1980,"stories":24,"photos":90,"cover":"https://www.worldpressphoto.org/getmedia/3416469f-b645-43e4-a688-32ddc4071ebf/1980-David-Burnett-WY?maxsidesize=2560&resizemode=force","title":"","author":"David Burnett"},{"year":1979,"stories":32,"photos":108,"cover":"https://www.worldpressphoto.org/getmedia/3c547788-1204-48e4-a216-f9e770d5f428/1979-Sadayuki-Mikami-WY?maxsidesize=2560&resizemode=force","title":"","author":"Sadayuki Mikami"},{"year":1978,"stories":31,"photos":94,"cover":"https://www.worldpressphoto.org/getmedia/bf13ab4f-4ad0-483e-984a-5515248ade83/1978-Leslie-Hammond-WY?maxsidesize=2560&resizemode=force","title":"","author":"Leslie Hammond"},{"year":1977,"stories":29,"photos":97,"cover":"https://www.worldpressphoto.org/getmedia/5afaac1d-2522-4a08-b393-00ed80dd757d/1977-Francoise-Demulder-WY?maxsidesize=2560&resizemode=force","title":"","author":"Françoise Demulder"},{"year":1976,"stories":27,"photos":77,"cover":"https://www.worldpressphoto.org/getmedia/9fade4e8-29d7-493e-aac5-1029916d0a3b/1976-Stanley-Forman-WY?maxsidesize=2560&resizemode=force","title":"","author":"Stanley Forman"},{"year":1975,"stories":32,"photos":60,"cover":"https://www.worldpressphoto.org/getmedia/ec01e332-20cf-453c-a979-6143463d87e7/1975-Ovie-Carter-WY?maxsidesize=2560&resizemode=force","title":"","author":"Ovie Carter"},{"year":1974,"stories":24,"photos":53,"cover":"https://www.worldpressphoto.org/getmedia/eb6b3073-8be2-4751-9840-3532e95efd68/1974-Orlando-Lagos-WY?maxsidesize=2560&resizemode=force","title":"","author":"Orlando Lagos"},{"year":1973,"stories":23,"photos":68,"cover":"https://www.worldpressphoto.org/getmedia/43b1a4e6-f406-4537-9563-4ab3388fb4b9/1973-Nick-Ut-WY?maxsidesize=2560&resizemode=force","title":"The Terror of War","author":"Authorship disputed"},{"year":1972,"stories":18,"photos":51,"cover":"https://www.worldpressphoto.org/getmedia/8c4d6b50-db7e-411c-add4-9416a62bd14c/1972-Wolfgang-Peter-Geller-WY?maxsidesize=2560&resizemode=force","title":"","author":"Wolfgang Peter Geller"},{"year":1969,"stories":16,"photos":42,"cover":"https://www.worldpressphoto.org/getmedia/37736fde-ae17-4359-ace2-167f9c8eca39/1969-Hanns-Jorg-Anders-WY?maxsidesize=2560&resizemode=force","title":"","author":"Hanns-Jörg Anders"},{"year":1968,"stories":18,"photos":48,"cover":"https://www.worldpressphoto.org/getmedia/0e0f2065-8cc4-45e2-8348-c5c340326bb4/1968-Eddie-Adams-WY?maxsidesize=2560&resizemode=force","title":"","author":"Eddie Adams"},{"year":1967,"stories":17,"photos":29,"cover":"https://www.worldpressphoto.org/getmedia/d31a2e27-f8e9-443b-be3c-85134befaab6/1967-Co-Rentmeester-WY?maxsidesize=2560&resizemode=force","title":"","author":"Co Rentmeester"},{"year":1966,"stories":18,"photos":27,"cover":"https://www.worldpressphoto.org/getmedia/ad1c79f8-d821-45cc-93f8-51bdcdd965d0/1966-Kyoichi-Sawada-WY?maxsidesize=2560&resizemode=force","title":"","author":"Kyoichi Sawada"},{"year":1965,"stories":20,"photos":28,"cover":"https://www.worldpressphoto.org/getmedia/ae3ed470-abf6-4370-89dc-9093fba7e1e5/1965-Kyoichi-Sawada-WY?maxsidesize=2560&resizemode=force","title":"","author":"Kyoichi Sawada"},{"year":1964,"stories":14,"photos":19,"cover":"https://www.worldpressphoto.org/getmedia/60d37eca-215b-4a3a-8e23-6df90b2bd8e4/1964-Don-McCullin-WY?maxsidesize=2560&resizemode=force","title":"","author":"Don McCullin"},{"year":1963,"stories":14,"photos":19,"cover":"https://www.worldpressphoto.org/getmedia/84d620e5-48a0-4ef8-a50a-2d2a1cc61acb/1963-Malcolm-W-Browne-WY?maxsidesize=2560&resizemode=force","title":"","author":"Malcolm W. Browne"},{"year":1962,"stories":13,"photos":17,"cover":"https://www.worldpressphoto.org/getmedia/a6f997a2-7271-41ce-8ee9-a3995aea4e47/1962-Hector-Rondon-Lovera-WY?maxsidesize=2560&resizemode=force","title":"","author":"Héctor Rondón Lovera"},{"year":1961,"stories":11,"photos":20,"cover":"https://www.worldpressphoto.org/getmedia/fc930b8c-d006-4634-89d6-7740e9f22faa/1961-Yasushi-Nagao-WY?maxsidesize=2560&resizemode=force","title":"","author":"Yasushi Nagao"},{"year":1959,"stories":10,"photos":10,"cover":"https://www.worldpressphoto.org/getmedia/25b64c02-b777-48e2-9996-892f8d4c96d0/1959-Stanislav-Tereba-WY?maxsidesize=2560&resizemode=force","title":"","author":"Stanislav Tereba"},{"year":1957,"stories":9,"photos":9,"cover":"https://www.worldpressphoto.org/getmedia/119f3e29-6188-43ea-8aa6-6243172a54b8/1957-Douglas-Martin-WY?maxsidesize=2560&resizemode=force","title":"","author":"Douglas Martin"},{"year":1956,"stories":9,"photos":10,"cover":"https://www.worldpressphoto.org/getmedia/2928df90-d1eb-4298-8db6-5f1c395cbf63/1956-Helmuth-Pirath-WY?maxsidesize=2560&resizemode=force","title":"","author":"Helmuth Pirath"},{"year":1955,"stories":1,"photos":1,"cover":"https://www.worldpressphoto.org/getmedia/7ce98524-6c84-4601-b073-06f9a0e0c155/1955-Mogens-von-Haven-WY?maxsidesize=2560&resizemode=force","title":"","author":"Mogens Haven"}]</script>
+<!-- DATA:END -->
+<script>
+// start fetching the year about to be shown while the rest of the page arrives (same choice as the page script)
+(function () {
+  try {
+    var ys = JSON.parse(document.getElementById('wpp-years').textContent).map(function (y) { return y.year; });
+    var newest = Math.max.apply(null, ys);
+    ys.push(9999);   // the winners of all years
+    var pick = function (v) { v = Number(v); return ys.indexOf(v) >= 0 ? v : 0; };
+    var m = (location.hash.length > 1 ? location.hash : localStorage.getItem('wpp-last') || '').match(/^#(\d{4})/);
+    var y = (m && pick(m[1])) || pick(localStorage.getItem('wpp-year')) || newest;
+    var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + (y === 9999 ? 'winners' : y) + '.js';
+    document.head.appendChild(l);
+  } catch (e) {}
+})();
+</script>
+<link rel="preconnect" href="https://www.worldpressphoto.org">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=newsreader:300,400,500|schibsted-grotesk:400,500,600&display=swap">
+<script>
+try {
+  var t = localStorage.getItem('wpp-theme') || localStorage.getItem('wpp26-theme');
+  if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+} catch (e) { document.documentElement.dataset.theme = 'dark'; }
+</script>
+<style>
+:root{
+  --sans:"Schibsted Grotesk",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+:root[data-theme=dark]{
+  --bg:#0f0f0e;--bg2:#161615;--fg:#ecebe6;--muted:#8f8d86;--faint:#5c5b56;
+  --line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.16);--accent:#e4574b;--hover:rgba(255,255,255,.04);
+  --panel:rgba(22,22,21,.94);--shadow:0 30px 80px rgba(0,0,0,.6);color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#f4f2ec;--bg2:#ebe8e0;--fg:#1b1a18;--muted:#6b6862;--faint:#a29e95;
+  --line:rgba(27,26,24,.11);--line2:rgba(27,26,24,.22);--accent:#b8291f;--hover:rgba(27,26,24,.035);
+  --panel:rgba(250,249,245,.97);--shadow:0 30px 80px rgba(0,0,0,.28);color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+html{background:var(--bg)}
+body{
+  margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden;
+  font-optical-sizing:auto;transition:background-color .3s ease,color .3s ease;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus{outline:none}
+:focus-visible{outline:1.5px solid var(--accent);outline-offset:3px}
+kbd{display:inline-block;min-width:20px;padding:2px 5px;border:1px solid var(--line2);border-radius:3px;color:var(--fg);font:500 10.5px/1.25 "Segoe UI",system-ui,sans-serif;text-align:center;white-space:nowrap}
+.cap{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chev{display:inline-block;width:.62em;height:.62em;vertical-align:.12em;margin-left:.22em;opacity:.35;transition:opacity .2s,transform .25s var(--ease)}
+.chev path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px}
+.opt{position:relative;padding:3px 0;color:var(--muted);font-size:13.5px;transition:color .15s}
+.opt:hover{color:var(--fg)}
+.opt.on{color:var(--fg)}
+.opt.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--accent)}
+.opt small{margin-left:4px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ============================== library ============================== */
+#library{position:fixed;inset:0;display:grid;grid-template-columns:clamp(270px,21vw,330px) minmax(0,1fr);background:var(--bg)}
+body.viewing #library{visibility:hidden}
+.side{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:34px 28px 26px 32px;border-right:1px solid var(--line);scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.kicker{display:flex;align-items:center;gap:10px;margin:0}
+.kicker::before{content:"";width:22px;height:2px;background:var(--accent)}
+.yearbtn.long{font-size:46px;letter-spacing:-.025em;line-height:.95}
+.yearbtn{display:inline-flex;align-items:baseline;margin:14px 0 0 -3px;font:300 92px/.84 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72;font-variant-numeric:lining-nums;transition:color .2s}
+.yearbtn{text-align:left}
+.ylabel{align-self:flex-end;white-space:nowrap;margin:0 0 6px 18px;padding-bottom:2px;border-bottom:1px solid var(--line2);font:500 13px/1.2 var(--sans);letter-spacing:.02em;color:var(--muted);transition:color .2s,border-color .2s}
+.yearbtn:hover,.yearbtn[aria-expanded=true]{color:var(--accent)}
+.yearbtn:hover .ylabel,.yearbtn[aria-expanded=true] .ylabel{color:var(--accent);border-color:var(--accent)}
+.side-sub{margin:16px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.play{display:flex;align-items:center;justify-content:space-between;width:100%;margin:26px 0 0;padding:13px 14px 13px 16px;background:transparent;color:var(--fg);border:1px solid var(--line2);font-weight:500;font-size:14.5px;border-radius:3px;transition:border-color .2s,background-color .2s}
+.play:hover{border-color:var(--accent);background:var(--hover)}
+.play span{display:flex;align-items:center;gap:11px;min-width:0}
+.play #playTxt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.play svg{width:10px;height:11px;fill:var(--accent)}
+.play kbd{color:var(--muted)}
+.side-label{margin:34px 0 8px}
+.chap{display:grid;grid-template-columns:22px 1fr auto;align-items:baseline;gap:6px;width:100%;padding:8px 0 8px 2px;border-top:1px solid var(--line);text-align:left;color:var(--muted);transition:color .15s}
+.chap:last-child{border-bottom:1px solid var(--line)}
+.chap .n{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+.chap .t{font:400 17px/1.25 var(--serif);font-variation-settings:"opsz" 20;color:var(--fg);opacity:.72;transition:opacity .15s}
+.chap .c{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.chap:hover .t{opacity:1}
+.chap.on .t{opacity:1}
+.chap.on .n{color:var(--accent)}
+.chap.on{box-shadow:inset 2px 0 0 var(--accent);padding-left:10px;grid-template-columns:22px 1fr auto}
+.side-foot{margin-top:auto;padding-top:24px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.side-foot button{color:var(--muted);font-size:12.5px}
+.side-foot button:hover{color:var(--fg)}
+.side-note{width:100%;margin:10px 0 0;font-size:10.5px;line-height:1.45;color:var(--faint)}
+
+.main{min-width:0;min-height:0;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain}
+.main-in{max-width:1680px;margin:0 auto;padding:34px clamp(28px,3.8vw,72px) 12vh}
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.mtitle{margin:0;font:400 44px/1 var(--serif);letter-spacing:-.02em;font-variation-settings:"opsz" 60}
+.msub{margin:10px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:10px 36px;flex-wrap:wrap;align-items:baseline}
+.filters .cap{margin-right:12px;font-size:9.5px;color:var(--faint)}
+.fgroup{display:flex;align-items:baseline}
+
+.group{margin-top:56px}
+.ghead{display:flex;align-items:baseline;gap:14px;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ghead .n:empty{display:none}
+.ghead .n{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;width:18px}
+.ghead h3{flex:1;margin:0;font:400 28px/1.1 var(--serif);letter-spacing:-.012em;font-variation-settings:"opsz" 36}
+.ghead .c{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:40px 28px}
+.flat .grid{margin-top:40px}
+.card{display:flex;flex-direction:column;text-align:left;min-width:0}
+.card .im{position:relative;display:block;aspect-ratio:3/2;background:var(--bg2);overflow:hidden}
+.card img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.001);transition:opacity .5s ease,transform .7s var(--ease)}
+.card img.ok{opacity:1}
+.card:hover img{transform:scale(1.025)}
+.card.cur .im,.card:focus-visible .im{box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--accent)}
+.card:focus-visible{outline:none}
+.card .aw{margin-top:13px;font:600 9.5px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .aw b{font-weight:600;color:var(--accent)}
+.card .ti{margin-top:5px;font:400 20px/1.17 var(--serif);letter-spacing:-.005em;font-variation-settings:"opsz" 24;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .by{margin-top:7px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .by i{font-style:normal;color:var(--faint)}
+.side-note.gone{color:var(--muted)}
+.side-note+.side-note{margin-top:0}
+.side-note a{color:var(--muted)}
+.empty{margin:60px 0;color:var(--muted)}
+
+/* story page */
+
+/* ============================== popovers ============================== */
+.pop{
+  position:fixed;z-index:90;display:none;background:var(--panel);color:var(--fg);
+  border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.pop.open{display:block;animation:popIn .2s var(--ease)}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#panel.open{animation-name:fadeIn}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#yearPop{width:min(660px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 40px));overflow-y:auto;padding:20px}
+#yearPop .cap{margin:0 0 14px}
+.ygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 12px}
+.ydec{grid-column:1/-1;margin:14px 0 -4px;font:600 9.5px/1 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:var(--faint)}
+.ydec:first-child{margin-top:0}
+.pyears .pdec{display:grid;grid-template-columns:repeat(10,1fr);justify-items:start;width:100%}
+.prow.pyr{grid-template-columns:1fr;gap:8px}
+.pyr .pyears .opt{font-size:14px}
+@media (max-width:480px){.pyears .pdec{grid-template-columns:repeat(5,1fr)}}
+.ytile{display:flex;flex-direction:column;text-align:left}
+.ytile .im{display:block;aspect-ratio:3/2;background:var(--bg2);overflow:hidden}
+.ytile img{display:block;width:100%;height:100%;object-fit:cover;opacity:.78;transition:opacity .2s}
+.ytile:hover img,.ytile.on img{opacity:1}
+.ytile .y{white-space:nowrap;margin-top:6px;font:400 21px/1 var(--serif);font-variation-settings:"opsz" 30;font-variant-numeric:lining-nums}
+.ytile .s{margin-top:3px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ytile.on .y{color:var(--accent)}
+.ytile.on .im{box-shadow:0 0 0 1.5px var(--panel),0 0 0 3px var(--accent)}
+
+.pop{overscroll-behavior:contain}
+@supports (height:100dvh){
+  #yearPop{max-height:min(620px,calc(100dvh - 40px))}
+  #panel{max-height:calc(100dvh - 40px)}
+}
+#shade{position:fixed;inset:0;z-index:89;display:none;background:rgba(0,0,0,.45)}
+body.panel-open #shade{display:block}
+#panel{width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow-y:auto;padding:22px 24px 20px;scrollbar-width:thin}
+.prow{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.prow:first-child{padding-top:0}
+.prow .cap{font-size:9.5px}
+.prow .opts{gap:4px 14px}
+.prow .opt{font-size:13px}
+.pyears{display:flex;flex-wrap:wrap;gap:2px 12px}
+.pyears .opt{font:400 15px/1.3 var(--serif);font-variant-numeric:lining-nums}
+.pacts{display:flex;gap:18px;padding:14px 0 4px}
+.pacts button{color:var(--muted);font-size:13px}
+.pacts button:hover{color:var(--fg)}
+.pacts kbd{margin-left:5px;opacity:.7}
+.pkeys{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.pkeys .cap{margin:0 0 10px;font-size:9.5px}
+.krow{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:baseline;padding:4px 0;font-size:12.5px;color:var(--muted)}
+.krow span:first-child{display:flex;gap:3px;flex-wrap:wrap}
+.krow kbd{font-size:10px;min-width:18px}
+
+/* ============================== viewer ============================== */
+#stage{
+  position:fixed;inset:0;z-index:40;display:none;overflow:hidden;background:#000;color:#f0eee9;
+  --c-fg:#f0eee9;--c-muted:rgba(240,238,233,.62);--c-faint:rgba(240,238,233,.36);
+}
+body.viewing #stage{display:block}
+/* on scaled displays the viewer can fall a fraction of a pixel short of the window edge, so nothing behind it may show */
+html:has(body.viewing),body.viewing{background:#000!important}
+body.viewing #library{visibility:hidden}
+body.viewing #stage{box-shadow:0 0 0 8px #000}
+#stage:focus,#stage:focus-visible{outline:none}
+#stage{-webkit-user-select:none;user-select:none}
+#reader,#tstory{-webkit-user-select:text;user-select:text}
+#stage.zoomed{cursor:grab}
+#stage.dragging{cursor:grabbing}
+.frame{position:absolute;inset:0;transition:transform .45s var(--ease) .1s}
+#stage.split .frame{transform:translateX(var(--shift,0px));transition-delay:0s}
+.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0) scale(var(--zoom,1));transition:opacity .16s ease;user-select:none;-webkit-user-drag:none}
+.layer.on{opacity:1}
+#stage.zoomed .layer{will-change:transform}
+#stage.smooth-zoom .layer{transition:opacity .16s ease,transform .3s ease}
+
+/* chrome */
+.chrome{transition:opacity .35s ease}
+body:not(.reading) #stage .chrome{opacity:0!important;visibility:hidden;pointer-events:none}
+#stage .chrome{z-index:16;transition:opacity .35s ease,visibility .35s ease}
+#crumb{
+  position:absolute;top:14px;left:16px;z-index:13;display:flex;align-items:center;gap:0;max-width:min(70vw,1000px);
+  font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--c-faint);
+  text-shadow:0 1px 8px rgba(0,0,0,.6);white-space:nowrap;
+}
+#crumb > *{padding:6px 0}
+#crumb .sep{padding:6px 6px;color:var(--c-faint)}
+#crumb button{letter-spacing:inherit;text-transform:inherit;color:var(--c-muted);transition:color .15s}
+#crumb button:hover{color:#fff}
+#crumb .yr{font-variant-numeric:tabular-nums}
+#crumb .yr .chev{opacity:.45;width:7px;height:7px;margin-left:4px;vertical-align:0}
+#crumb .ti{overflow:hidden;text-overflow:ellipsis;color:var(--c-muted)}
+#crumb .back svg{width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+#chevBtn{
+  position:absolute;top:14px;right:16px;z-index:13;padding:6px 0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s;
+}
+#chevBtn:hover,#chevBtn[aria-expanded=true]{color:#fff}
+#panel:focus{outline:none}
+#stage button:focus-visible,#stage a:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+
+/* full story text, always fitted to one screen */
+#tstory{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;padding:64px clamp(36px,7vw,140px) 52px;
+  background:rgba(0,0,0,.9);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+#tstory.show{opacity:1;visibility:visible}
+.ts-in{width:100%;max-width:1600px;margin:auto 0}
+.ts-aw{margin:0 0 10px;font:600 11px/1.4 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:#ff7468}
+.ts-ti{margin:0;font:400 clamp(28px,min(3.4vw,6vh),60px)/1.05 var(--serif);letter-spacing:-.022em;font-variation-settings:"opsz" 72;color:#f4f2ed}
+.ts-by{margin:10px 0 0;font-size:14px;color:var(--c-muted)}
+.ts-text{margin-top:clamp(24px,4.4vh,46px);
+  line-height:1.55;color:rgba(240,238,233,.9);column-gap:clamp(28px,3vw,56px)}
+.ts-text p{margin:0 0 .75em}
+.ts-text p:last-child{margin-bottom:0}
+body.story-open #reader.open{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease}
+
+/* the entry's title, top left corner of the screen: shown while browsing, gone 1.5 s after the last move */
+#tcard{position:absolute;left:0;top:0;z-index:11;max-width:min(720px,60vw);margin:0;padding:2px 7px 3px;border-radius:0 0 6px 0;
+  background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 3px rgba(0,0,0,.7);
+  font:500 clamp(13px,.95vw,17px)/1.35 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.93);
+  pointer-events:none;opacity:0;transition:opacity .7s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcard.show{opacity:1;transition-duration:.15s}
+#esc{display:none;position:absolute;right:58px;top:11px;z-index:17;padding:6px 11px 7px;border-radius:8px;background:rgba(0,0,0,.58);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:500 12px/1.2 var(--sans);letter-spacing:.02em;color:rgba(255,255,255,.8);
+  opacity:0;pointer-events:none;transition:opacity .7s ease,color .2s}
+#esc.show,body.reading #esc{opacity:1;pointer-events:auto;transition-duration:.15s}
+#esc:hover{color:#fff}
+#stage.zoomed #esc:not(:hover){opacity:0}
+body.reading #tcard,#stage.zoomed #tcard{opacity:0}
+
+/* bottom */
+#hud{
+  position:absolute;left:0;right:0;bottom:0;z-index:13;display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;
+  padding:0 16px 11px;pointer-events:none;color:var(--c-muted);font-size:10.5px;letter-spacing:.07em;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.9);
+}
+#hud > :last-child{text-align:right}
+#counter{font-size:10px;letter-spacing:.04em}
+#counter b{font-weight:500;color:var(--c-fg);opacity:.85}
+#counter .of{color:var(--c-muted)}
+#counter .all{margin-left:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+#credit i{font-style:normal;margin-right:12px}
+/* progress through an entry: a row of dots in the bottom right corner of the screen, whatever the shape of the photograph */
+#segs{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:calc(max(11px,env(safe-area-inset-bottom)) + 3px);z-index:10;display:flex;flex-direction:row;align-items:center;gap:6px;pointer-events:none;transition:opacity .3s}
+#segs i{display:block;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 2px rgba(0,0,0,.55);transition:background .25s}
+#segs i.on{background:rgba(255,255,255,.85)}
+body.reading #segs,#stage.zoomed #segs{opacity:0}
+#zoomv{opacity:0;transition:opacity .2s;color:var(--c-muted)}
+#zoomv.show{opacity:1}
+#progress{position:absolute;left:0;right:0;bottom:0;height:1.5px;z-index:13;pointer-events:none}
+#progress i{display:block;height:100%;background:var(--accent);opacity:.55;transform-origin:left;transform:scaleX(0);transition:transform .3s ease}
+
+#toast{
+  position:fixed;left:50%;top:22px;z-index:96;transform:translate(-50%,-6px);padding:8px 15px;border-radius:999px;
+  background:rgba(14,14,13,.78);backdrop-filter:blur(10px);color:#f0eee9;font-size:12px;letter-spacing:.02em;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* loading: a small label with a bar; centred while nothing is shown, at the bottom over a preview */
+#loader{position:absolute;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .3s ease}
+#loader.show{opacity:1;transition-duration:.15s}
+#loader.low{place-items:end center;padding-bottom:30px}
+.lb{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 14px 10px;border-radius:8px;background:rgba(0,0,0,.58);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:500 11.5px/1.2 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.88)}
+.lb i{display:block;width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.lb b{display:block;height:100%;background:#e4574b;transform-origin:left;transform:scaleX(0)}
+.lb-top>span{white-space:nowrap}
+.lb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:150px}
+.lb .pct{color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+/* page start: covers everything until the library is ready; the label only appears if that takes a moment */
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);transition:opacity .35s ease}
+#boot .lb{opacity:0;animation:fadeIn .25s ease .15s forwards}
+#boot.gone{opacity:0;pointer-events:none}
+/* older years still arriving after the page is usable */
+#archive{position:fixed;left:50%;bottom:18px;z-index:95;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .3s ease}
+#archive.show{opacity:1}
+body.viewing #archive:not(.wait){opacity:0}
+#error{position:absolute;inset:0;z-index:9;display:none;place-items:center;text-align:center}
+#error.show{display:grid}
+#error p{margin:0 0 10px;font-size:13px;color:var(--c-muted)}
+#error a{color:#ff7468;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid currentColor}
+
+/* reading overlay (unchanged in spirit) */
+#scrim{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.86) 46%,rgba(0,0,0,.36) 100%);transition:opacity .45s ease}
+#stage.veil #scrim{opacity:1}
+:root[data-theme=light] #scrim{background:rgba(0,0,0,.6)}
+#reader{position:absolute;left:0;top:0;bottom:0;width:100%;z-index:15;display:flex;align-items:flex-start;padding:var(--top,clamp(96px,19vh,240px)) clamp(32px,8.5vw,170px) 44px;opacity:0;visibility:hidden;pointer-events:none;color:#f0eee9;
+  transition:opacity .14s ease,visibility 0s linear .14s}
+#reader.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease var(--delay,0s),visibility 0s linear var(--delay,0s)}
+#reader.beside{padding-right:clamp(16px,2.4vw,40px)}
+.reader-card{position:relative;width:min(1440px,100%);overflow-wrap:break-word}
+:root[data-theme=light] .reader-card{background:#f7f5f0;color:#1b1a18;padding:calc(var(--k,1) * clamp(28px,3.4vw,56px));box-shadow:0 24px 90px rgba(0,0,0,.35)}
+.r-award{margin:0 0 calc(var(--k,1) * 16px);font:600 max(10px,calc(var(--k,1) * 12px))/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ff7468}
+.r-title{margin:0;font:400 calc(var(--k,1) * min(clamp(44px,5.6vw,100px),var(--tcap,100px)))/1.02 var(--serif);letter-spacing:-.025em;font-variation-settings:"opsz" 72}
+.r-by{margin:calc(var(--k,1) * 20px) 0 0;font-size:max(12px,calc(var(--k,1) * 17px));line-height:1.4;color:#cbc8c0}
+.r-date{margin:calc(var(--k,1) * 16px) 0 0;font-size:max(11px,calc(var(--k,1) * 13.5px));letter-spacing:.05em;color:#d8d4cb}
+.r-meta{margin:4px 0 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#a29f97}
+.r-cap{margin:calc(var(--k,1) * 38px) 0 0;font-size:calc(var(--k,1) * clamp(18px,1.35vw,26px));line-height:1.5;max-width:62ch}
+.r-cap.cols{column-count:2;column-gap:clamp(28px,3vw,56px);max-width:none}
+.r-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:calc(var(--k,1) * 28px)}
+.r-acts:empty{display:none}
+.r-story{display:none;align-items:center;gap:9px;color:#cbc8c0;font-size:max(11.5px,calc(var(--k,1) * 13px));letter-spacing:.04em;transition:color .2s}
+.r-story.show{display:inline-flex}
+.r-story:hover{color:#fff}
+.r-story kbd{border-color:rgba(255,255,255,.25);color:inherit;font-size:9.5px;min-width:16px;padding:1px 4px}
+:root[data-theme=light] .r-story{color:#3d3b37}
+:root[data-theme=light] .r-story kbd{border-color:rgba(0,0,0,.25)}
+.r-link{display:none;padding-bottom:2px;border-bottom:1px solid currentColor;color:#ff7468;font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.r-link.show{display:inline-block}
+:root[data-theme=light] .r-award,:root[data-theme=light] .r-link{color:#b8291f}
+:root[data-theme=light] .r-by,:root[data-theme=light] .r-date{color:#3d3b37}
+:root[data-theme=light] .r-meta{color:#6b6862}
+
+body.idle #stage{cursor:none}
+body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-delay:0s!important;transition-duration:.01s!important;animation-duration:.01s!important}
+
+/* "reduce motion" in the system settings: fades stay, things that move do not */
+@media (prefers-reduced-motion:reduce){
+  .main{scroll-behavior:auto}
+  .card:hover img{transform:scale(1.001)}
+  .pop.open{animation-name:fadeIn}
+  .frame{transition:none}
+}
+
+/* wide screens: the label sits under the year, so a long title like "All winners" never squeezes it */
+@media (min-width:901px){
+  .yearbtn{flex-direction:column;align-items:flex-start}
+  .ylabel{align-self:flex-start;margin:12px 0 0 3px}
+}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  /* one column: header, categories, photographs, and the settings and note last */
+  #library{position:static;display:flex;flex-direction:column;align-items:stretch}
+  .side{display:contents}
+  .side>*{margin-left:22px;margin-right:22px;order:0}
+  .side>.kicker{margin-top:26px}
+  .side>.yearbtn{align-self:flex-start}
+  .side>.play{width:auto}
+  .side>#chapList{margin:0;border-bottom:1px solid var(--line);padding-bottom:18px}
+  .main{order:1;min-width:0}
+  .side>.side-foot{order:2;margin-top:0;padding:24px 0 40px;border-top:1px solid var(--line)}
+  .main{overflow:visible}
+  .main-in{padding:18px 22px 40px}
+  /* the selected category is already marked above, so its heading would only push the photographs down */
+  .mtitle,.msub{display:none}
+  .mhead{padding-bottom:16px}
+  .filters,.fgroup{width:100%;min-width:0}
+  .fgroup .opts{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding-bottom:7px;margin-bottom:-7px}
+  .fgroup .opts::-webkit-scrollbar{display:none}
+  .fgroup .opt{flex:none}
+  .group{margin-top:24px}
+  .group:first-of-type .ghead{margin-top:0}
+  .yearbtn{font-size:72px}
+  .yearbtn.long{font-size:48px}
+  #chapList{display:flex;gap:8px;overflow-x:auto;padding-left:22px;padding-right:22px;scrollbar-width:none;flex:none}
+  #chapList::-webkit-scrollbar{display:none}
+  #chapList .chap{display:flex;flex:none;width:auto;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+  #chapList .chap.on{border-color:var(--accent);box-shadow:none;padding-left:14px}
+  #chapList .chap .n{display:none}
+  .side-label{margin-top:24px}
+  .ygrid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ============================== touch screens (phones, tablets); mouse screens never match */
+.pclose{display:none}
+#thint{display:none}
+@media (pointer:coarse){
+  .play kbd,.r-story kbd,.pacts kbd{display:none}
+  #yearPop .cap,.pyr>.cap{display:flex;justify-content:space-between;align-items:center}
+  #yearPop .cap{position:sticky;top:-20px;z-index:2;margin:-20px -20px 6px;padding:20px 20px 10px;background:var(--panel)}
+  .pclose{display:block;margin:-8px -8px -8px 0;padding:8px 10px;font:500 13px/1 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--fg)}
+  #stage{touch-action:none}
+  #esc{left:max(10px,env(safe-area-inset-left));right:auto;top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:5px;padding:8px 13px 9px 9px;font-size:13px;color:#fff}
+  #esc svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tcard{left:calc(max(10px,env(safe-area-inset-left)) + 96px);top:max(9px,env(safe-area-inset-top));padding:3px 8px 4px;border-radius:6px;font-size:13px;max-width:calc(100vw - 120px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+  #crumb{left:calc(max(10px,env(safe-area-inset-left)) + 100px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 170px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow:hidden}
+  #crumb .ti{min-width:0;flex:1 1 auto}
+  #chevBtn{right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
+  #thint{position:absolute;left:50%;bottom:calc(max(11px,env(safe-area-inset-bottom)) + 34px);z-index:17;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);
+    padding:9px 15px 10px;border-radius:10px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    font:400 13px/1.45 var(--sans);color:rgba(255,255,255,.92);text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
+  #thint.show{opacity:1}
+  body.rotating #stage *,body.rotating #stage{transition:none!important;animation:none!important}
+  #hud{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(11px,env(safe-area-inset-bottom))}
+  body.story-open #hud,body.story-open #segs{opacity:0}
+  #tstory.phone{padding:64px max(22px,env(safe-area-inset-right)) 40px max(22px,env(safe-area-inset-left))}
+  #tstory.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+  #tstory.scroll .ts-in{margin:0}
+  #tstory.scroll .ts-text{padding-bottom:30px}
+}
+@media (pointer:coarse) and (max-width:700px){
+  #reader{padding-left:24px;padding-right:24px}
+}
+</style>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><div class="lb"><span class="lb-top"><span>Loading</span><span class="pct" id="boot-pct">0%</span></span><i><b id="boot-bar"></b></i></div></div>
+<script>
+// start screen progress: runs while the page is still arriving, completed by the main script
+(function () {
+  var t0 = performance.now(), bar = document.getElementById('boot-bar'), pct = document.getElementById('boot-pct');
+  (function step() {
+    if (window.__booted) return;
+    var x = 0.9 * (1 - Math.exp(-(performance.now() - t0) / 700));
+    bar.style.transform = 'scaleX(' + x.toFixed(3) + ')';
+    pct.textContent = Math.floor(x * 100) + '%';
+    requestAnimationFrame(step);
+  })();
+})();
+</script>
+<div id="archive" aria-hidden="true"><div class="lb"><span class="lb-top"><span id="ar-txt">Loading archive</span><span class="pct" id="ar-pct">0%</span></span><i><b id="ar-bar"></b></i></div></div>
+
+<div id="library">
+  <aside class="side">
+    <p class="kicker cap">World Press Photo</p>
+    <button class="yearbtn" id="yearBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Change year (Y)">
+      <span id="yearTxt"></span><span class="ylabel">Change year</span>
+    </button>
+    <p class="side-sub" id="sideSub"></p>
+    <button class="play" id="playBtn" type="button"><span><svg viewBox="0 0 11 12"><path d="M0 0l11 6-11 6z"/></svg><span id="playTxt">Play</span></span><kbd>Enter</kbd></button>
+    <p class="side-label cap" id="chapLabel">Chapters</p>
+    <nav id="chapList"></nav>
+    <div class="side-foot">
+      <button type="button" id="themeBtn"></button>
+      <button type="button" id="setBtn">Settings &amp; keys</button>
+      <p class="side-note gone">Some photographs are not shown: World Press Photo does not make them publicly accessible, to protect the people in them. <a href="https://www.worldpressphoto.org/news/2024/reflections-on-our-online-archive" target="_blank" rel="noopener noreferrer">Why</a></p>
+      <p class="side-note">Private, non-commercial viewer. Not affiliated with World Press Photo. Photographs and texts &copy; the photographers and World Press Photo, loaded from worldpressphoto.org.</p>
+    </div>
+  </aside>
+  <main class="main" id="main"><div class="main-in" id="mainIn"></div></main>
+</div>
+
+<div id="stage" tabindex="-1" aria-hidden="true">
+  <div class="frame" id="frame"></div>
+  <div id="loader" aria-hidden="true"><div class="lb"><span class="lb-top"><span id="lb-txt">Loading</span><span class="pct" id="lb-pct">0%</span></span><i><b id="lb-bar"></b></i></div></div>
+    <div id="error" role="alert"><div><p>Image unavailable at the source.</p><a id="err-link" href="#" target="_blank" rel="noopener">Open on worldpressphoto.org &nearr;</a></div></div>
+
+  <section id="tstory" aria-live="polite"><div class="ts-in" id="ts-in">
+    <p class="ts-aw" id="ts-aw"></p>
+    <h2 class="ts-ti" id="ts-ti"></h2>
+    <p class="ts-by" id="ts-by"></p>
+    <div class="ts-text" id="ts-text"></div>
+  </div></section>
+  <h2 id="tcard"></h2>
+
+  <div id="crumb" class="chrome"></div>
+  <button id="esc" type="button" title="Back to the library">Esc to exit</button>
+  <p id="thint" aria-hidden="true">Swipe to browse · tap for the description<br>pinch to zoom · ‹ Library to go back</p>
+  <button id="chevBtn" class="chrome" type="button" title="Settings and keys (?)" aria-haspopup="true" aria-expanded="false">Settings</button>
+
+  <div id="segs" aria-hidden="true"></div>
+  <footer id="hud" class="chrome">
+    <span></span>
+    <span><span id="zoomv"></span> <span id="counter"></span></span>
+  </footer>
+  <div id="progress" class="chrome"><i id="progress-i"></i></div>
+
+  <div id="scrim"></div>
+  <div id="reader" aria-hidden="true">
+    <article class="reader-card">
+      <p class="r-award" id="r-award"></p>
+      <h2 class="r-title" id="r-title"></h2>
+      <p class="r-by" id="r-by"></p>
+      <p class="r-date" id="r-date"></p>
+      <p class="r-meta" id="r-meta"></p>
+      <p class="r-cap" id="r-cap"></p>
+      <div class="r-acts"><button class="r-story" id="r-story" type="button"><kbd>S</kbd> Read the story</button><a class="r-link" id="r-link" href="#" target="_blank" rel="noopener noreferrer">worldpressphoto.org &nearr;</a></div>
+    </article>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<div id="yearPop" class="pop" role="dialog" aria-label="Contest year"></div>
+<div id="shade"></div>
+<div id="panel" class="pop" role="dialog" aria-modal="true" aria-label="Settings and keys" tabindex="-1"></div>
+
+<script>
+(() => {
+  'use strict';
+  // contest data is embedded below the page as JSON blocks; each year is parsed only when it is opened
+  const readBlock = (id) => { const b = document.getElementById(id); return b ? JSON.parse(b.textContent) : null; };
+  const YEARS = (readBlock('wpp-years') || []).slice().sort((a, b) => b.year - a.year);
+  window.WPP = window.WPP || {};
+  const $ = (id) => document.getElementById(id);
+  const body = document.body;
+  const root = document.documentElement;
+  const stage = $('stage');
+  const frame = $('frame');
+  const collator = new Intl.Collator('en', { sensitivity: 'base' });
+  const ALL = 9999;   // pseudo year: the Photo of the Year of every contest, newest first
+  const yearName = (y) => (y === ALL ? 'All winners' : String(y));
+  const KINDS = ['Singles', 'Stories', 'Long-Term Project', 'Open Format'];
+  // one list of sort orders for a contest year, one for "All winners"; the first of each is the default
+  const WSORTS = [
+    { key: 'newest', label: 'Newest first' },
+    { key: 'oldest', label: 'Oldest first' },
+    { key: 'photographer', label: 'Photographer' },
+    { key: 'title', label: 'Title' },
+    { key: 'photos', label: 'Most photos' }
+  ];
+  const SORTS = [
+    { key: 'winners', label: 'Winners first' },
+    { key: 'contest', label: 'Category' },
+    { key: 'photographer', label: 'Photographer' },
+    { key: 'title', label: 'Title' },
+    { key: 'photos', label: 'Most photos' }
+  ];
+  const QUALITY = ['auto', '1920', '2560', '3840'];
+  const CHEV = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
+
+  const saved = (k) => { try { return localStorage.getItem('wpp-' + k); } catch (e) { return null; } };
+  const store = (k, v) => { try { localStorage.setItem('wpp-' + k, v); } catch (e) {} };
+
+  const state = {
+    year: 0,
+    chapter: 'all',
+    kind: 'all',
+    sort: SORTS.some(s => s.key === saved('order')) ? saved('order') : 'winners',
+    wsort: WSORTS.some(s => s.key === saved('worder2')) ? saved('worder2') : 'newest',
+    quality: QUALITY.indexOf(saved('size')) >= 0 ? saved('size') : 'auto',
+    theme: root.dataset.theme === 'light' ? 'light' : 'dark',
+    showLink: saved('link') === '1',
+    motion: saved('motion') === 'instant' ? 'instant' : 'smooth',
+    idx: 0
+  };
+
+  let DATA = null;
+  let stories = [];
+  let chapters = [];
+  let view = [];
+  let flat = [];
+  let storyStart = [];
+  let front = null, lastDir = 1, upgraded = '';
+  let started = false, readerOpen = false, storyOpen = false;
+  let token = 0, loadTimer = 0, idleTimer = 0, toastTimer = 0, cardTimer = 0;
+  let lastStoryId = null;
+  let zoom = 1, panX = 0, panY = 0, drag = null, suppressClick = false;
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  let pinch = null, pinched = false;
+  const stacked = () => TOUCH && matchMedia('(max-width:900px)').matches;
+  const showMain = () => { if (stacked()) $('main').scrollIntoView({ block: 'start' }); };
+
+  /* ------------------------------------------------------------ helpers */
+  const isPoy = (s) => s.group === 'Photo of the Year';
+  const kindOf = (s) => KINDS.indexOf(s.category) >= 0 ? s.category : (s.photos.length > 1 ? 'Stories' : 'Singles');
+  const nPhotos = (list) => list.reduce((a, s) => a + s.photos.length, 0);
+  const plural = (n, w) => n + ' ' + (n === 1 ? w : (w === 'entry' ? 'entries' : w + 's'));
+  function awardLine(s) {
+    if (s.y) return 'Photo of the Year ' + s.y;
+    if (isPoy(s)) return s.category === 'Photo of the Year' ? 'World Press Photo of the Year' : 'Photo of the Year · ' + s.category;
+    if (s.group === 'Global Awards') return s.category + (s.prize ? ' · ' + s.prize : '');
+    const cat = /^long-term/i.test(s.group) || /^individual awards$/i.test(s.category) ? '' : s.category;
+    return [s.group, cat, s.prize].filter(Boolean).join(' · ');
+  }
+  function alsoLines(s) {
+    const out = [];
+    (s.also || []).forEach(a => {
+      if (a.group === s.group && (a.category === s.category || isPoy(s))) return;
+      const l = awardLine(a);
+      if (out.indexOf(l) < 0) out.push(l);
+    });
+    return out;
+  }
+  function shortLine(s, grouped) {
+    if (s.y) return String(s.y);
+    if (!grouped) return awardLine(s);
+    if (isPoy(s)) return s.category === 'Photo of the Year' ? 'Photo of the Year' : s.category;
+    return [s.category, s.prize].filter(Boolean).join(' · ');
+  }
+  // files missing on worldpressphoto.org, taken from the Web Archive's copy of the very same address
+  // 2026, Luis Tato, Madagascar's Gen Z Protests, photograph 3 (saved April 2026, gone from the site later)
+  const LOST = '/https://www.worldpressphoto.org/getmedia/9a26a66e-2071-43be-a179-a0b9364928d0/WPP-2026Contest-Africa-STO-LuisTato-03.jpg';
+  const COPIES = {
+    '9a26a66e-2071-43be-a179-a0b9364928d0': {
+      small: 'https://web.archive.org/web/20260410100253id_' + LOST + '?maxsidesize=650&resizemode=force',
+      full: 'https://web.archive.org/web/20260409170559id_' + LOST
+    }
+  };
+  // the site has no usable copy of these files at one particular size: it answers with an empty file,
+  // or with a redirect to its own error page. The next size up is fine in each case.
+  // 2019 Chris McGrath at 800 px; at 1920 px the seven 2007 Braschler/Fischer files of the POS2 story,
+  // four 2024 Rena Effendi files, and 2024 Pablo Piovano, The Human Cost of Agrotoxins, photograph 10.
+  // Left out of the data, nothing to load anywhere: 2011 Ed Ou, Escape from Somalia, photographs 5 and 12, and
+  // 2012 Stephanie Sinclair, Child Brides, photographs 5 and 12 (their pages point at the retired host wpp.azureedge.net).
+  const EMPTY_800 = ['b1c5f7d9-5520-4490-b225-1aff3d1704ff'];
+  const EMPTY_1920 = [
+    '52e1713b-1606-4c09-8395-78d045c43848', '3de2b07b-f8e1-4e20-8b1b-f764fca311af',
+    '5549f1b4-a602-4309-b462-309f575ef690', 'c4234529-8763-41ba-aa6b-745288443eb6',
+    'a0474edd-407d-4bbe-91b4-7d51f4d549e9', 'e2adcf06-7e99-46d2-a7d0-26ab228860dc',
+    '32658ac6-71cc-474b-a600-799087879eff', 'e7f621aa-3541-4434-963c-ac6b98f3f07a',
+    'd3e15977-7581-4f16-b542-574cfe66b8ea', '4d0c3e79-4777-416d-9e25-982e38ed89b2',
+    '60d5a2da-08d0-40b2-9513-6ad7b308fadf', '811c0eed-c851-47cb-96b3-4b103add8260'
+  ];
+  function sized(src, n) {
+    const m = String(src || '').match(/getmedia\/([0-9a-f-]{36})\//);
+    const copy = m && COPIES[m[1]];
+    if (copy) return n <= 800 ? copy.small : copy.full;
+    if (m) {
+      if (n === 800 && EMPTY_800.indexOf(m[1]) >= 0) n = 1024;
+      else if (n === 1920 && EMPTY_1920.indexOf(m[1]) >= 0) n = 2560;
+    }
+    return (src || '').replace(/maxsidesize=\d+/, 'maxsidesize=' + n);
+  }
+  // width the screen can actually show; 1920 is the fastest size on the server
+  function pixelSize() {
+    if (state.quality !== 'auto') return Number(state.quality);
+    const need = Math.min(screen.width, screen.height * 1.5) * (window.devicePixelRatio || 1);
+    return need <= 2100 ? 1920 : need <= 3000 ? 2560 : 3840;
+  }
+  const imgUrl = (src) => sized(src, pixelSize());
+  // card pictures, year tiles and the preview shown while the full photograph arrives. 800 px is a size the site
+  // serves in about 0.3 s every time; smaller ones (640, 577, 500, 400 px) were measured on 2026-12-09 at 3 to 26 s
+  // each, because the server resizes them on demand, so shrinking thumbnails would make the gallery slower.
+  const thumb = (src) => sized(src, 800);
+  // a picture the site answers with an empty file or an error page: ask once more at another size
+  function retryOnce(im) {
+    im.addEventListener('error', () => { if (!im.dataset.retried && im.src) { im.dataset.retried = '1'; im.src = im.src.replace(/maxsidesize=\d+/, 'maxsidesize=1024'); } });
+  }
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const titleOf = (s) => s.title || s.author || 'Untitled';
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  /* ------------------------------------------------------------ year data */
+  const setBar = (k, x) => {
+    $(k + '-bar').style.transform = 'scaleX(' + x.toFixed(3) + ')';
+    $(k + '-pct').textContent = Math.floor(x * 100) + '%';
+  };
+  // every contest year is its own small file, data/<year>.js, loaded the first time the year is opened.
+  // The files are compact (see the scraper): repeated links, captions and dates are rebuilt here.
+  const SITE = 'https://www.worldpressphoto.org/collection/photo-contest/';
+  const IMG = 'https://www.worldpressphoto.org/getmedia/', SIZE = '?maxsidesize=2560&resizemode=force';
+  // the site's privacy notice and its reading list sit inside some story texts and captions
+  const NOTICE = /^(More information$|Imaging Famine project|"Imaging Famine"|Through a Glass Darkly|How should vulnerable children|What.s the Point of Conflict|Why take and distribute|Too Young to Wed|Cry, the Pitiless Land|Photographer as Witness|Photographer Sara Naomi|In an assignment for TIME)/;
+  function tidy(t) {
+    if (!t || t.indexOf('As part of a review of our online archive') < 0) return t || '';
+    const lines = t.split('\n').map(l => l.replace(/\s*As part of a review of our online archive.*$/, '').trim());
+    return lines.filter((l, i) => l && !NOTICE.test(l) && lines.indexOf(l) === i).join('\n');
+  }
+  function expandYear(y, c) {
+    const stories = (c.stories || []).map(st => {
+      const href = st.h || SITE + y + '/' + st.id + '/1';
+      const base = st.pb || href.replace(/\d+$/, '');
+      const photos = [];
+      let date = '', n = 0;
+      (st.p || []).forEach(a => {
+        const caption = typeof a[1] === 'number' ? photos[a[1]].caption : tidy(a[1]);
+        if (a[2] != null) date = a[2];
+        n = a[3] || n + 1;
+        photos.push({ src: /^https?:/.test(a[0]) ? a[0] : IMG + a[0] + SIZE, caption: caption, href: base + n, date: date });
+      });
+      return {
+        id: st.id, title: st.title || '', author: st.author || '', company: (st.company || '').replace(/<[^>]*>/g, ''), award: st.award || '',
+        group: st.group || '', category: st.category || '', prize: st.prize || '', href: href, also: st.also || [],
+        y: st.y || 0, photos: photos, story: st.story === 0 ? (photos[0] ? photos[0].caption : '') : tidy(st.story)
+      };
+    });
+    return { year: y, regional: !!c.regional, groups: c.groups || [], stories: stories };
+  }
+  window.WPP_LOAD = (y, c) => { window.WPP[y] = expandYear(y, c); };
+  const loadingYears = {};
+  function loadYear(y) {
+    if (window.WPP[y]) return Promise.resolve(window.WPP[y]);
+    if (loadingYears[y]) return loadingYears[y];
+    return (loadingYears[y] = new Promise((resolve, reject) => {
+      const sc = document.createElement('script'), t0 = Date.now(), pill = $('archive');
+      let shown = false;
+      // the same small bar as everywhere, after 0.25 s; a script load reports no progress, so it is an estimate
+      const tick = setInterval(() => {
+        const t = Date.now() - t0;
+        if (!shown && t > 250 && window.__booted) { shown = true; $('ar-txt').textContent = 'Loading ' + yearName(y).toLowerCase(); pill.classList.add('show', 'wait'); }
+        if (shown) setBar('ar', 0.9 * (1 - Math.exp(-t / 900)));
+      }, 100);
+      const done = () => {
+        clearInterval(tick);
+        delete loadingYears[y];
+        sc.remove();
+        if (shown) { setBar('ar', 1); setTimeout(() => pill.classList.remove('show', 'wait'), 250); }
+        if (window.WPP[y]) resolve(window.WPP[y]); else reject(new Error('no data for ' + y));
+      };
+      sc.onload = done;
+      sc.onerror = done;
+      sc.src = 'data/' + (y === ALL ? 'winners' : y) + '.js';
+      document.head.appendChild(sc);
+    }));
+  }
+  let yearAsked = 0;
+  async function setYear(y, opts) {
+    opts = opts || {};
+    const ask = ++yearAsked;
+    let d;
+    try { d = await loadYear(y); } catch (e) {
+      toast('Could not load ' + yearName(y).toLowerCase() + '. Check the connection.');
+      if (!DATA) $('mainIn').innerHTML = '<p class="empty">Could not load ' + esc(yearName(y).toLowerCase()) + '. Check the connection and reload.</p>';
+      return;
+    }
+    if (ask !== yearAsked) return;
+    DATA = d;
+    state.year = y;
+    store('year', String(y));
+    stories = d.stories;
+    orderChapters();
+    if (!chapters.some(c => c.key === state.chapter)) state.chapter = 'all';
+    state.kind = 'all';
+    lastStoryId = null;
+    rebuild(opts.keep ? null : 'reset');
+    $('main').scrollTop = 0;
+    renderSide();
+    renderMain();
+    renderPanel();
+    if (started) { show(0); toast(yearName(y) + ' · ' + plural(stories.length, 'entry')); }
+    setHash();
+  }
+
+  /* ------------------------------------------------------------ views */
+  function inChapter(s, key) {
+    if (key === 'all') return true;
+    return s.group === key || (s.also || []).some(a => a.group === key);
+  }
+  const sortKey = () => (state.year === ALL ? state.wsort : state.sort);
+  // "Winners first": top awards, then all singles, then all stories, each from 1st prize downwards
+  const SECTIONS = ['Top awards', 'Singles', 'Stories', 'Long-Term Projects', 'Open Format'];
+  function rankOf(s) {
+    const c = s.category || '';
+    if (isPoy(s)) return [0, c === 'Photo of the Year' ? 0 : 1];
+    if (c === 'Story of the Year') return [0, s.prize ? 3 : 2];
+    if (s.group === 'Global Awards') return [0, 4];
+    if (/^individual awards$/i.test(c)) return [0, 5];
+    if (/mention/i.test(c)) return [0, 6];
+    const k = kindOf(s), p = String(s.prize || '');
+    const place = /^[123]/.test(p) ? Number(p[0]) : (/nominee/i.test(p) ? 4 : (/mention/i.test(p) ? 5 : 0));
+    return [k === 'Singles' ? 1 : k === 'Stories' ? 2 : k === 'Long-Term Project' ? 3 : 4, place];
+  }
+  function orderChapters() {
+    const groups = (DATA.groups || []).slice();
+    if (state.year === ALL) { groups.sort(); if (state.wsort !== 'oldest') groups.reverse(); }   // decades newest first
+    chapters = [{ key: 'all', label: state.year === ALL ? 'All winners' : 'All entries' }].concat(groups.map(g => ({ key: g, label: g })));
+  }
+  function sortStories(list) {
+    const arr = list.slice();
+    const key = sortKey();
+    if (key === 'winners') arr.sort((a, b) => { const x = rankOf(a), y = rankOf(b); return x[0] - y[0] || x[1] - y[1]; });
+    else if (key === 'oldest') arr.sort((a, b) => a.y - b.y);
+    else if (key === 'newest') arr.sort((a, b) => b.y - a.y);
+    else if (key === 'photographer') {
+      const k = (s) => { const p = (s.author || '').trim().split(/\s+/); return (p.length > 1 ? p[p.length - 1] + ' ' + p.slice(0, -1).join(' ') : p[0] || '') + ' ' + s.title; };
+      arr.sort((a, b) => collator.compare(k(a), k(b)));
+    } else if (key === 'title') arr.sort((a, b) => collator.compare(titleOf(a), titleOf(b)));
+    else if (key === 'photos') arr.sort((a, b) => b.photos.length - a.photos.length || collator.compare(titleOf(a), titleOf(b)));
+    return arr;
+  }
+  function filtered(chapter, kind) {
+    return stories.filter(s => inChapter(s, chapter) && (kind === 'all' || kindOf(s) === kind));
+  }
+  function rebuild(mode) {
+    const keep = mode !== 'reset' && flat[state.idx] ? flat[state.idx].href : null;
+    view = sortStories(filtered(state.chapter, state.kind));
+    flat = []; storyStart = [];
+    view.forEach((s, si) => {
+      storyStart[si] = flat.length;
+      s.photos.forEach((p, pi) => flat.push({ src: p.src, caption: p.caption, href: p.href, date: p.date, si: si, pi: pi }));
+    });
+    let i = 0, found = false;
+    if (keep) { const f = flat.findIndex(p => p.href === keep); if (f >= 0) { i = f; found = true; } }
+    if (!found && !started) lastStoryId = null;
+    state.idx = Math.min(i, Math.max(0, flat.length - 1));
+  }
+  function chapterLabel() { return (chapters.find(c => c.key === state.chapter) || chapters[0]).label; }
+  function setChapter(key) {
+    if (!chapters.some(c => c.key === key)) return;
+    state.chapter = key;
+    if (state.kind !== 'all' && !filtered(key, state.kind).length) state.kind = 'all';
+    rebuild(started ? null : 'reset');
+    renderSide(); renderMain();
+    $('main').scrollTop = 0;
+    if (started) { setReader(false); show(state.idx); toast(chapterLabel() + ' · ' + view.length); }
+  }
+
+  /* ------------------------------------------------------------ library: sidebar */
+  function renderSide() {
+    $('yearTxt').textContent = state.year === ALL ? 'All winners' : state.year;
+    $('yearBtn').classList.toggle('long', state.year === ALL);
+    $('sideSub').textContent = state.year === ALL ? plural(stories.length, 'winner') + ' · ' + YEARS[YEARS.length - 1].year + ' to ' + YEARS[0].year : plural(stories.length, 'entry') + ' · ' + plural(nPhotos(stories), 'photograph');
+    $('playTxt').textContent = state.chapter === 'all' ? 'Play ' + (state.year === ALL ? 'all winners' : state.year) : 'Play ' + chapterLabel();
+    const box = $('chapList');
+    const had = [...box.children].indexOf(document.activeElement);
+    box.replaceChildren();
+    $('chapLabel').textContent = state.year === ALL ? 'Decades' : DATA && DATA.regional ? 'Chapters' : 'Categories';
+    chapters.forEach((c, i) => {
+      const b = el('button', 'chap' + (c.key === state.chapter ? ' on' : ''));
+      b.type = 'button';
+      if (c.key === state.chapter) b.setAttribute('aria-current', 'true');
+      b.innerHTML = '<span class="n">' + (i < 9 ? i + 1 : '') + '</span><span class="t">' + esc(c.label) + '</span><span class="c">' + filtered(c.key, 'all').length + '</span>';
+      b.addEventListener('click', () => { setChapter(c.key); showMain(); });
+      box.appendChild(b);
+    });
+    if (had >= 0 && box.children[had]) box.children[had].focus({ preventScroll: true });
+    const on = box.querySelector('.chap.on');
+    if (on && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 22;
+    $('themeBtn').textContent = state.theme === 'dark' ? 'Light mode' : 'Dark mode';
+  }
+
+  /* ------------------------------------------------------------ library: main */
+  function renderMain() {
+    const box = $('mainIn');
+    // a re-drawn filter row keeps its sideways position and the keyboard focus
+    const rows = [...box.querySelectorAll('.fgroup .opts')].map(o => o.scrollLeft);
+    const had = [...box.querySelectorAll('.mhead .opt')].indexOf(document.activeElement);
+    box.replaceChildren();
+    const head = el('header', 'mhead');
+    const left = el('div');
+    left.appendChild(el('h2', 'mtitle', esc(chapterLabel())));
+    left.appendChild(el('p', 'msub', state.year === ALL ? plural(view.length, 'winner') : plural(view.length, 'entry') + ' · ' + plural(nPhotos(view), 'photograph')));
+    head.appendChild(left);
+    const fil = el('div', 'filters');
+    const kinds = ['all'].concat(KINDS.filter(k => filtered(state.chapter, k).length));
+    if (kinds.length > 2) {
+      const g = el('div', 'fgroup');
+      g.appendChild(el('span', 'cap', 'Show'));
+      const o = el('div', 'opts');
+      kinds.forEach(k => {
+        const n = filtered(state.chapter, k).length;
+        const b = el('button', 'opt' + (state.kind === k ? ' on' : ''), esc(k === 'all' ? 'All' : k) + '<small>' + n + '</small>');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(state.kind === k));
+        b.addEventListener('click', () => { state.kind = k; rebuild(); renderMain(); renderSide(); });
+        o.appendChild(b);
+      });
+      g.appendChild(o);
+      fil.appendChild(g);
+    }
+    const g2 = el('div', 'fgroup');
+    g2.appendChild(el('span', 'cap', 'Sort'));
+    const o2 = el('div', 'opts');
+    (state.year === ALL ? WSORTS : SORTS).forEach(so => {
+      const b = el('button', 'opt' + (sortKey() === so.key ? ' on' : ''), esc(so.label));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(sortKey() === so.key));
+      b.addEventListener('click', () => {
+        if (state.year === ALL) { state.wsort = so.key; store('worder2', so.key); orderChapters(); }
+        else { state.sort = so.key; store('order', so.key); }
+        rebuild(); renderMain(); renderSide();
+      });
+      o2.appendChild(b);
+    });
+    g2.appendChild(o2);
+    fil.appendChild(g2);
+    head.appendChild(fil);
+    box.appendChild(head);
+    box.querySelectorAll('.fgroup .opts').forEach((o, i) => { o.scrollLeft = rows[i] || 0; });
+    if (had >= 0) { const b = box.querySelectorAll('.mhead .opt')[had]; if (b) b.focus({ preventScroll: true }); }
+
+    if (!view.length) { box.appendChild(el('p', 'empty', 'Nothing in this selection.')); return; }
+    const sections = sortKey() === 'winners';
+    const grouped = sections || (state.chapter === 'all' && /^(contest|oldest|newest)$/.test(sortKey()));
+    const cur = currentStoryId();
+    if (grouped) {
+      const groups = [];
+      view.forEach((s, si) => {
+        const key = sections ? SECTIONS[rankOf(s)[0]] : s.group;
+        let g = groups.find(x => x.key === key);
+        if (!g) { g = { key: key, items: [] }; groups.push(g); }
+        g.items.push(si);
+      });
+      groups.forEach(g => {
+        const sec = el('section', 'group');
+        const n = g.items.reduce((a, si) => a + view[si].photos.length, 0);
+        sec.appendChild(el('div', 'ghead', '<h3>' + esc(g.key) + '</h3><span class="c">' + plural(g.items.length, 'entry') + ' · ' + plural(n, 'photograph') + '</span>'));
+        const grid = el('div', 'grid');
+        g.items.forEach(si => grid.appendChild(card(view[si], si, sections ? sectionLine(view[si]) : shortLine(view[si], true), cur)));
+        sec.appendChild(grid);
+        box.appendChild(sec);
+      });
+    } else {
+      const wrap = el('div', 'flat');
+      const grid = el('div', 'grid');
+      view.forEach((s, si) => grid.appendChild(card(s, si, shortLine(s, false), cur)));
+      wrap.appendChild(grid);
+      box.appendChild(wrap);
+    }
+  }
+  // card caption under a "Singles" / "Stories" heading: category or region, and the prize
+  function sectionLine(s) {
+    if (rankOf(s)[0] === 0) return awardLine(s);
+    const group = state.chapter === s.group || /^long-term/i.test(s.group) ? '' : s.group;
+    return [group, s.prize].filter(Boolean).join(' · ') || s.group;
+  }
+  function card(s, si, line, cur) {
+    const b = el('button', 'card' + (s.id === cur ? ' cur' : ''));
+    b.type = 'button';
+    b.dataset.si = si;
+    const prizeFirst = /^(Photo of the Year|World Press Photo of the Year)$/.test(line);
+    b.innerHTML =
+      '<span class="im"><img loading="lazy" decoding="async" alt=""></span>' +
+      '<span class="aw">' + (prizeFirst ? '<b>' + esc(line) + '</b>' : esc(line)) + '</span>' +
+      '<span class="ti">' + esc(titleOf(s)) + '</span>' +
+      '<span class="by">' + (s.title ? esc(s.author) : '') + (s.photos.length > 1 ? ' <i>' + (s.title ? '· ' : '') + s.photos.length + ' photographs</i>' : '') + '</span>';
+    const im = b.querySelector('img');
+    retryOnce(im);
+    im.onload = () => im.classList.add('ok');
+    // the card you stopped at shows the photograph you last looked at
+    im.src = thumb(s.id === cur && flat[state.idx] ? flat[state.idx].src : s.photos[0].src);
+    // opens at the photograph the card shows
+    const from = () => (s.id === currentStoryId() && flat[state.idx] ? flat[state.idx].pi : 0);
+    b.addEventListener('click', () => playStory(s.id, from()));
+    b.addEventListener('pointerenter', () => { const p = s.photos[from()]; want([imgUrl(p.src), thumb(p.src)]); });
+    return b;
+  }
+  function currentStoryId() { const it = flat[state.idx]; return started || lastStoryId ? (it ? view[it.si].id : null) : null; }
+
+  /* ------------------------------------------------------------ popovers */
+  function placePop(pop, anchor, align) {
+    pop.classList.add('open');
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = align === 'right' ? r.right - w : r.left;
+    let y = r.bottom + 10;
+    x = Math.max(12, Math.min(innerWidth - w - 12, x));
+    if (y + h > innerHeight - 12) y = Math.max(12, innerHeight - h - 12);
+    pop.style.left = x + 'px';
+    pop.style.top = y + 'px';
+  }
+  let opener = null;
+  function closePops() {
+    const inside = !!(document.activeElement && document.activeElement.closest('.pop'));
+    const wasOpen = anyPop();
+    $('library').inert = $('stage').inert = false;
+    ['yearPop', 'panel'].forEach(id => $(id).classList.remove('open'));
+    body.classList.remove('panel-open');
+    document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (wasOpen && inside) (started ? stage : opener && opener.isConnected ? opener : $('yearBtn')).focus({ preventScroll: true });
+  }
+  const anyPop = () => $('yearPop').classList.contains('open') || $('panel').classList.contains('open');
+  function openYearPop(anchor) {
+    if ($('yearPop').classList.contains('open')) { closePops(); return; }
+    closePops();
+    opener = anchor;
+    const pop = $('yearPop');
+    pop.innerHTML = '<p class="cap">Contest year<button class="pclose" type="button">Close</button></p>';
+    pop.querySelector('.pclose').addEventListener('click', closePops);
+    const grid = el('div', 'ygrid');
+    // first slot: the winners of all years at once
+    const all = el('button', 'ytile' + (state.year === ALL ? ' on' : ''));
+    all.type = 'button';
+    all.innerHTML = '<span class="im"><img alt=""></span><span class="y">All winners</span><span class="s">' + YEARS.length + ' years</span>';
+    all.title = 'The Photo of the Year of every contest';
+    if (YEARS[0].cover) { const ai = all.querySelector('img'); retryOnce(ai); ai.src = thumb(YEARS[0].cover); }
+    all.addEventListener('click', () => { closePops(); if (state.year !== ALL) setYear(ALL); });
+    all.addEventListener('pointerenter', () => { if (!window.WPP[ALL]) loadYear(ALL).catch(() => {}); });
+    grid.appendChild(all);
+    // one heading per decade, only when there is more than one decade
+    const decades = new Set(YEARS.map(y => Math.floor(y.year / 10))).size > 1;
+    YEARS.forEach((y, i) => {
+      if (decades && (i === 0 || Math.floor(YEARS[i - 1].year / 10) !== Math.floor(y.year / 10))) grid.appendChild(el('p', 'ydec', Math.floor(y.year / 10) * 10 + 's'));
+      const b = el('button', 'ytile' + (y.year === state.year ? ' on' : ''));
+      b.type = 'button';
+      b.innerHTML = '<span class="im"><img alt=""></span><span class="y">' + y.year + '</span><span class="s">' + y.stories + ' · ' + y.photos + '</span>';
+      b.title = (y.title ? y.title + ', ' : '') + y.author + ' (Photo of the Year)';
+      const im = b.querySelector('img');
+      im.loading = 'lazy'; im.decoding = 'async';      // covers load as the list is scrolled
+      if (y.cover) { retryOnce(im); im.src = thumb(y.cover); }
+      b.addEventListener('click', () => { closePops(); if (y.year !== state.year) setYear(y.year); });
+      b.addEventListener('pointerenter', () => { if (!window.WPP[y.year]) loadYear(y.year).catch(() => {}); });
+      grid.appendChild(b);
+    });
+    pop.appendChild(grid);
+    anchor.setAttribute('aria-expanded', 'true');
+    placePop(pop, anchor, 'left');
+    const on = pop.querySelector('.ytile.on') || pop.querySelector('.ytile');
+    if (on) { on.focus({ preventScroll: true }); if (on.offsetTop > pop.clientHeight - 80) {
+        pop.scrollTop = on.offsetTop - 60;
+        // on touch screens the header stays on top: start the list right under it
+        if (TOUCH) pop.scrollTop += on.getBoundingClientRect().top - pop.querySelector('.cap').getBoundingClientRect().bottom - 3;
+      } }
+  }
+  function openPanel(anchor) {
+    if ($('panel').classList.contains('open')) { closePops(); return; }
+    closePops();
+    opener = anchor;
+    renderPanel();
+    if (anchor) anchor.setAttribute('aria-expanded', 'true');
+    const p = $('panel');
+    p.classList.add('open');
+    body.classList.add('panel-open');
+    p.style.left = Math.max(12, (innerWidth - p.offsetWidth) / 2) + 'px';
+    p.style.top = Math.max(12, (innerHeight - p.offsetHeight) / 2) + 'px';
+    $('library').inert = $('stage').inert = true;
+    p.focus({ preventScroll: true });
+    poke();
+  }
+  function optRow(label, items, current, onPick) {
+    const row = el('div', 'prow');
+    row.appendChild(el('span', 'cap', esc(label)));
+    const o = el('div', 'opts');
+    items.forEach(([k, l]) => {
+      const b = el('button', 'opt' + (String(k) === String(current) ? ' on' : ''), esc(l));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(String(k) === String(current)));
+      b.addEventListener('click', () => { onPick(k); renderPanel(); });
+      o.appendChild(b);
+    });
+    row.appendChild(o);
+    return row;
+  }
+  function renderPanel() {
+    const p = $('panel');
+    const had = [...p.querySelectorAll('button')].indexOf(document.activeElement);
+    p.replaceChildren();
+    const yr = el('div', 'prow pyr');
+    const cap = yr.appendChild(el('span', 'cap', 'Year<button class="pclose" type="button">Close</button>'));
+    cap.querySelector('.pclose').addEventListener('click', closePops);
+    const ys = el('div', 'pyears');
+    const allB = el('button', 'opt' + (state.year === ALL ? ' on' : ''), 'All winners');
+    allB.type = 'button';
+    allB.addEventListener('click', () => { if (state.year !== ALL) setYear(ALL); });
+    ys.appendChild(el('div')).appendChild(allB);
+    let row = null, dec = null;
+    YEARS.forEach(y => {
+      if (Math.floor(y.year / 10) !== dec) { dec = Math.floor(y.year / 10); row = ys.appendChild(el('div', 'pdec')); }
+      const b = el('button', 'opt' + (y.year === state.year ? ' on' : ''), String(y.year));
+      b.type = 'button';
+      b.addEventListener('click', () => { if (y.year !== state.year) setYear(y.year); });
+      row.appendChild(b);
+    });
+    yr.appendChild(ys);
+    p.appendChild(yr);
+    p.appendChild(optRow('Theme', [['dark', 'Dark'], ['light', 'Light']], state.theme, applyTheme));
+    p.appendChild(optRow('Image size', QUALITY.map(q => [q, q === 'auto' ? 'Auto' : q]), state.quality, setQuality));
+    p.appendChild(optRow('Motion', [['smooth', 'Smooth'], ['instant', 'Instant']], state.motion, (m) => { state.motion = m; store('motion', m); applyMotion(); }));
+    p.appendChild(optRow('Story link', [['0', 'Hidden'], ['1', 'Shown']], state.showLink ? '1' : '0', (v) => {
+      state.showLink = v === '1'; store('link', v);
+      if (flat[state.idx]) renderReader(flat[state.idx], view[flat[state.idx].si]);
+      refit();
+    }));
+    const acts = el('div', 'pacts');
+    const lib = el('button', '', started ? 'Library<kbd>L</kbd>' : 'Close<kbd>Esc</kbd>');
+    lib.type = 'button';
+    lib.addEventListener('click', () => { closePops(); if (started) leave(); });
+    acts.append(lib);
+    if (fsOk) {
+      const fs = el('button', '', (fsEl() ? 'Exit fullscreen' : 'Fullscreen') + '<kbd>F</kbd>');
+      fs.type = 'button';
+      fs.addEventListener('click', () => { toggleFs(); setTimeout(renderPanel, 200); });
+      acts.append(fs);
+    }
+    p.appendChild(acts);
+    const keys = el('div', 'pkeys');
+    if (TOUCH) {
+      keys.innerHTML = '<p class="cap">Touch</p>' + [
+        ['Swipe', 'Next / previous photograph'],
+        ['Tap the middle', 'Description on / off'],
+        ['Swipe up / down', 'Description on / off'],
+        ['Read the story', 'Full story text'],
+        ['Pinch', 'Zoom, drag to move, tap to reset'],
+        ['Exit', 'Back to the library']
+      ].map(([k, d]) => '<div class="krow"><span>' + esc(k) + '</span><span>' + esc(d) + '</span></div>').join('');
+    } else keys.innerHTML = '<p class="cap">Keys</p>' + [
+      [['←', '→'], 'Previous / next photograph'],
+      [['↑', '↓', 'Space'], 'Description on / off'],
+      [['S'], 'Full story text'],
+      [['PgUp', 'PgDn'], 'Previous / next entry'],
+      [['1', '–', '9'], 'Chapters'],
+      [['Y'], 'Change year'],
+      [['L'], 'Library'],
+      [['F'], 'Fullscreen'],
+      [['D'], 'Light / dark'],
+      [['Scroll'], 'Zoom at pointer, drag to move, 0 to reset'],
+      [['Esc'], 'Exit to the library']
+    ].map(([k, d]) => '<div class="krow"><span>' + k.map(x => x === '–' ? '–' : '<kbd>' + esc(x) + '</kbd>').join('') + '</span><span>' + esc(d) + '</span></div>').join('');
+    p.appendChild(keys);
+    if (had >= 0) { const b = p.querySelectorAll('button')[had]; if (b) b.focus({ preventScroll: true }); }
+  }
+
+  /* ------------------------------------------------------------ settings */
+  function applyTheme(v) {
+    state.theme = v === 'light' ? 'light' : 'dark';
+    root.dataset.theme = state.theme;
+    store('theme', state.theme);
+    $('themeBtn').textContent = state.theme === 'dark' ? 'Light mode' : 'Dark mode';
+    document.querySelector('meta[name=theme-color]').content = state.theme === 'dark' ? '#0f0f0e' : '#f4f2ec';
+    refit();
+  }
+  function refit() {
+    if (!started) return;
+    fitKey = '';
+    if (readerOpen) layoutReader(true);
+    if (storyOpen) fitStory();
+  }
+  const toggleTheme = () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); renderPanel(); };
+  function applyMotion() { body.classList.toggle('no-motion', state.motion === 'instant'); }
+  function setQuality(q) {
+    if (state.quality === q) return;
+    state.quality = q;
+    store('size', q);
+    if (started) show(state.idx);
+  }
+  /* ------------------------------------------------------------ image loading
+     One queue, in priority order. The photograph on screen goes first and alone; neighbours follow,
+     biased to the direction of travel. Requests nobody wants any more are cancelled. Loaded images
+     stay in memory as elements and are put on screen directly, so going back is instant. */
+  const cache = new Map();   // url -> {url, img, status, waiters, tries, used}
+  let wanted = [];
+  let clock = 0;
+  // A decoded full-size photograph costs 15-30 MB (2560 x 1920 x 4 bytes). Keeping 90 of them asks for
+  // roughly 2 GB, which the browser cannot hold: it drops bitmaps and decodes them again while they are
+  // on screen, and a photograph caught mid-decode shows its last decoded row stretched over the rest.
+  // Two dozen is still a whole story back and forth, and stays inside a normal memory budget.
+  const KEEP_FULL = 24;
+  const PARALLEL = 5;
+  function entry(url) {
+    let r = cache.get(url);
+    if (!r) { r = { url: url, img: null, status: 'idle', waiters: [], tries: 0, used: 0 }; cache.set(url, r); }
+    r.used = ++clock;
+    return r;
+  }
+  const ready = (url) => { const r = cache.get(url); return r && r.status === 'ok' ? r : null; };
+  function whenLoaded(url, fn) {
+    const r = entry(url);
+    if (r.status === 'ok') fn(true, r.img);
+    else if (r.status === 'err') fn(false, null);
+    else r.waiters.push(fn);
+  }
+  function settle(r, ok) {
+    r.status = ok ? 'ok' : 'err';
+    const w = r.waiters; r.waiters = [];
+    w.forEach(fn => fn(ok, r.img));
+    trim();
+    pump();
+  }
+  // a handful of addresses answer one size with an empty file or the site's error page
+  // (empty 200, or a redirect to the home page); the second try asks for a different size
+  function retryUrl(u) {
+    if (/maxsidesize=3840\b/.test(u)) return u.replace('maxsidesize=3840', 'maxsidesize=2560');
+    if (/maxsidesize=1920\b/.test(u)) return u.replace('maxsidesize=1920', 'maxsidesize=2560');
+    if (/maxsidesize=2560\b/.test(u)) return u.replace('maxsidesize=2560', 'maxsidesize=1920');
+    return u.replace(/maxsidesize=\d+/, 'maxsidesize=1024');
+  }
+  function begin(r) {
+    r.status = 'loading';
+    r.startedAt = Date.now();
+    const im = new Image();
+    im.className = 'layer';
+    im.draggable = false;
+    im.alt = '';
+    r.img = im;
+    // the request may be cancelled while the picture is still decoding: then it is not loaded
+    // a decode that never finishes (a backgrounded tab does not decode) must not hold the queue
+    let guard = 0, settled = false;
+    const ok = () => { if (!settled) { settled = true; clearTimeout(guard); if (r.img === im && r.status === 'loading') settle(r, true); } };
+    const failed = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      if (r.tries++ < 2) { r.status = 'idle'; setTimeout(pump, 600); }
+      else settle(r, false);
+    };
+    im.onload = () => {
+      // a file with a readable header is painted even if the decoder complains about the rest;
+      // a file that decodes to nothing is asked for again
+      if (!im.decode) { ok(); return; }
+      guard = setTimeout(() => { if (im.naturalWidth && im.naturalHeight) ok(); else failed(); }, 4000);
+      im.decode().then(ok, () => { if (im.naturalWidth && im.naturalHeight) ok(); else failed(); });
+    };
+    im.onerror = failed;
+    im.fetchPriority = wanted[0] === r.url ? 'high' : 'low';
+    im.src = nextSource(r);
+  }
+  // first the address itself, then another size
+  function nextSource(r) {
+    return r.tries ? retryUrl(r.url) : r.url;
+  }
+  function cancel(r) {
+    r.img.onload = r.img.onerror = null;
+    r.img.src = '';
+    r.img = null;
+    r.status = 'idle';
+    r.waiters = [];
+  }
+  function want(urls) {
+    wanted = [...new Set(urls.filter(Boolean))];
+    const keep = new Set(wanted);
+    cache.forEach(r => { if (r.status === 'loading' && !keep.has(r.url)) cancel(r); });
+    wanted.forEach(u => { const r = entry(u); if (r.status === 'err') { r.status = 'idle'; r.tries = 0; } });
+    pump();
+  }
+  function pump() {
+    let active = 0;
+    const now = Date.now();
+    // an entry that has been loading for far longer than any request takes would block the queue for good
+    cache.forEach(r => {
+      if (r.status !== 'loading') return;
+      if (r.startedAt && now - r.startedAt > 25000) { cancel(r); return; }
+      active++;
+    });
+    const first = wanted.length ? cache.get(wanted[0]) : null;
+    // while the photograph on screen is missing, only it and its preview may load
+    const limit = first && first.status !== 'ok' && first.status !== 'err' ? 2 : PARALLEL;
+    for (let i = 0; i < wanted.length && active < limit; i++) {
+      const r = entry(wanted[i]);
+      if (r.status === 'idle') { begin(r); active++; }
+    }
+  }
+  function trim() {
+    const full = [...cache.values()].filter(r => r.status === 'ok' && !/maxsidesize=800\b/.test(r.url));
+    if (full.length <= KEEP_FULL) return;
+    full.sort((a, b) => a.used - b.used).slice(0, full.length - KEEP_FULL).forEach(r => {
+      if (r.img !== front && wanted.indexOf(r.url) < 0) cache.delete(r.url);
+    });
+  }
+  // the photograph on screen, then neighbours in the direction of travel, previews before far ones
+  function planFor() {
+    const it = flat[state.idx];
+    const d = lastDir;
+    const full = (i) => (flat[i] ? imgUrl(flat[i].src) : null);
+    const small = (i) => (flat[i] ? thumb(flat[i].src) : null);
+    const list = [full(state.idx), small(state.idx)];
+    [1, 2, -1, 3].forEach(k => list.push(full(state.idx + k * d)));
+    if (view[it.si + 1]) list.push(full(storyStart[it.si + 1]));
+    [1, 2, 3, 4, -1, -2].forEach(k => list.push(small(state.idx + k * d)));
+    [4, 5, 6, 7, 8, -2, -3].forEach(k => list.push(full(state.idx + k * d)));
+    return list;
+  }
+
+  /* ------------------------------------------------------------ viewer: show */
+  // changing photograph goes through black: the old one fades out completely, then the new one fades in.
+  // A sharper version of the same photograph is simply laid over the preview.
+  const FADE = 160;            // ms, matches the opacity transition of .layer
+  let fadeTimer = 0;
+  function showFront() {
+    fadeTimer = 0;
+    [...frame.children].forEach(c => { if (c !== front) c.remove(); });
+    if (!front) return;
+    void front.offsetWidth;
+    front.classList.add('on');
+  }
+  function putOnStage(img) {
+    if (front === img && img.parentNode === frame) { if (!fadeTimer) img.classList.add('on'); return; }
+    const old = front;
+    const sharper = !!old && old.parentNode === frame && old.dataset.href === img.dataset.href;
+    front = img;
+    img.classList.remove('on');
+    if (fadeTimer) {                     // still fading out: only swap what is waiting to appear
+      if (old && !old.classList.contains('on') && getComputedStyle(old).opacity === '0') old.remove();
+      frame.appendChild(img);
+      return;
+    }
+    if (sharper && old.classList.contains('on')) {
+      [...frame.children].forEach(c => { if (c !== old) c.remove(); });
+      frame.appendChild(img);
+      void img.offsetWidth;
+      img.classList.add('on');
+      setTimeout(() => { if (front !== old) old.remove(); }, FADE + 60);
+      return;
+    }
+    let visible = false;
+    [...frame.children].forEach(c => {
+      if (c === img) return;
+      if (Number(getComputedStyle(c).opacity) > 0.02) { visible = true; c.classList.remove('on'); }
+      else c.remove();
+    });
+    frame.appendChild(img);
+    if (visible && state.motion !== 'instant') fadeTimer = setTimeout(showFront, FADE);
+    else showFront();
+  }
+  let loadT0 = 0, loadRaf = 0, loadId = 0;
+  function loadingShow(text, low) {
+    const l = $('loader');
+    $('lb-txt').textContent = text;
+    l.classList.toggle('low', !!low);
+    if (l.classList.contains('show')) return;
+    loadId++;
+    loadT0 = performance.now();
+    l.classList.add('show');
+    cancelAnimationFrame(loadRaf);
+    const step = () => {
+      const t = (performance.now() - loadT0) / 1000;
+      setBar('lb', 0.92 * (1 - Math.exp(-t / 1.3)));
+      loadRaf = requestAnimationFrame(step);
+    };
+    step();
+  }
+  function loadingDone(ok) {
+    const l = $('loader');
+    cancelAnimationFrame(loadRaf);
+    if (!l.classList.contains('show')) return;
+    const id = loadId;
+    if (ok) setBar('lb', 1);
+    setTimeout(() => { if (id === loadId) l.classList.remove('show'); }, ok ? 160 : 0);
+  }
+  function loadingReset() { clearTimeout(loadTimer); cancelAnimationFrame(loadRaf); loadId++; $('loader').classList.remove('show'); }
+  function blank() { clearTimeout(fadeTimer); fadeTimer = 0; [...frame.children].forEach(c => c.classList.remove('on')); }
+  let skipped = 0;
+  // best available version of a photograph: full if in memory, else preview, then full
+  function paint(it, s, my) {
+    const fullUrl = imgUrl(it.src), smallUrl = thumb(it.src);
+    let shown = 0;
+    const put = (img, level) => {
+      if (my !== token || level <= shown) return;
+      shown = level;
+      skipped = 0;
+      if (level === 2) { clearTimeout(loadTimer); loadingDone(true); }
+      else if ($('loader').classList.contains('show')) loadingShow('Loading full resolution', true);
+      img.alt = it.caption || titleOf(s);
+      img.dataset.href = it.href;
+      putOnStage(img);
+      if (readerOpen) layoutReader(true);
+    };
+    $('error').classList.remove('show');
+    loadingReset();
+    if (ready(fullUrl)) { put(ready(fullUrl).img, 2); return; }
+    if (ready(smallUrl)) put(ready(smallUrl).img, 1);
+    // only for waits that are noticeable
+    loadTimer = setTimeout(() => {
+      if (my !== token || shown === 2) return;
+      if (shown === 1) loadingShow('Loading full resolution', true);
+      else { blank(); loadingShow('Loading photograph', false); }
+    }, 250);
+    whenLoaded(smallUrl, (ok, img) => { if (ok) put(img, 1); });
+    whenLoaded(fullUrl, (ok, img) => {
+      if (ok) return put(img, 2);
+      if (my !== token) return;
+      loadingReset();
+      if (shown) return;
+      // a photograph that cannot be loaded is passed over; several in a row means the connection or the site
+      const to = state.idx + lastDir;
+      if (navigator.onLine !== false && skipped < 3 && flat[to]) { skipped++; show(to); return; }
+      blank();
+      $('error').classList.add('show');
+      $('err-link').href = it.href || s.href || '#';
+    });
+  }
+  // sharper original once the viewer zooms in
+  function upgradeForZoom() {
+    const it = flat[state.idx];
+    if (!it || pixelSize() >= 3840) return;
+    const url = sized(it.src, 3840), my = token;
+    if (upgraded === url + my) return;
+    upgraded = url + my;
+    want([url].concat(wanted));
+    const slow = ready(url) ? 0 : setTimeout(() => { if (my === token) loadingShow('Loading full resolution', true); }, 250);
+    whenLoaded(url, (ok, img) => {
+      clearTimeout(slow);
+      if (my === token) loadingDone(ok);
+      if (!ok || my !== token || zoom <= 1) return;
+      img.dataset.href = it.href;
+      img.classList.add('on');
+      frame.appendChild(img);
+      const old = front;
+      front = img;
+      if (old && old !== img) setTimeout(() => old.remove(), 220);
+    });
+  }
+  function show(i, dir) {
+    if (!flat.length) return;
+    resetZoom(false);
+    if (storyOpen) setStory(false);
+    const next = Math.max(0, Math.min(flat.length - 1, i));
+    if (dir) lastDir = dir; else if (next !== state.idx) lastDir = next > state.idx ? 1 : -1;
+    state.idx = next;
+    const it = flat[state.idx];
+    const s = view[it.si];
+    const my = ++token;
+    want(planFor());
+    lastStoryId = s.id;
+    renderReader(it, s);         // with the description open the text swaps in place, sized for the whole entry
+    if (readerOpen) fitReader();
+    updateChrome();
+    flashCard();
+    paint(it, s, my);
+    setHash();
+  }
+  const storyText = (s) => (s.story || '').trim();
+  const hasStory = (s) => !!storyText(s) && storyText(s) !== ((s.photos[0] && s.photos[0].caption) || '').trim();
+  function fillStory(s) {
+    $('ts-aw').textContent = awardLine(s);
+    $('ts-ti').textContent = titleOf(s);
+    const comp = (s.company || '').replace(/^for\s+/i, '');
+    $('ts-by').textContent = !s.title ? comp : s.author ? s.author + (comp ? ', ' + comp : '') : '';
+    $('ts-text').replaceChildren(...storyText(s).split('\n').filter(Boolean).map(t => el('p', '', esc(t))));
+  }
+  // largest type size at which the whole text fits on one screen, no scrolling
+  function fitStory() {
+    const box = $('tstory'), inner = $('ts-in'), text = $('ts-text');
+    const cs = getComputedStyle(box);
+    const room = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const W = box.clientWidth, len = text.textContent.length;
+    const phone = TOUCH && (W < 700 || box.clientHeight < 500);
+    box.classList.toggle('phone', phone);
+    box.classList.remove('scroll');
+    if (phone) {
+      const c = W < 700 ? 1 : 2;
+      text.style.columnCount = c; text.style.maxWidth = c === 1 ? '62ch' : 'none';
+      let lo = 15, hi = c === 1 ? 20 : 17;
+      const room2 = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      while (hi - lo > 0.25) {
+        const mid = (lo + hi) / 2;
+        text.style.fontSize = mid + 'px';
+        if (inner.offsetHeight <= room2) lo = mid; else hi = mid;
+      }
+      text.style.fontSize = lo + 'px';
+      if (inner.offsetHeight > room2) { text.style.columnCount = 1; text.style.maxWidth = '62ch'; box.classList.add('scroll'); }
+      box.scrollTop = 0;
+      return;
+    }
+    let cols = len <= 700 ? 1 : len <= 1500 ? 2 : 3;
+    cols = Math.min(cols, W < 800 ? 1 : W < 1150 ? 2 : 3);
+    const apply = (c, size) => {
+      text.style.columnCount = c;
+      text.style.maxWidth = c === 1 ? '62ch' : c === 2 ? '74em' : 'none';
+      text.style.fontSize = size + 'px';
+    };
+    for (; cols <= 5; cols++) {
+      let lo = 11, hi = cols === 1 ? 27 : 22;
+      while (hi - lo > 0.25) {
+        const mid = (lo + hi) / 2;
+        apply(cols, mid);
+        if (inner.offsetHeight <= room) lo = mid; else hi = mid;
+      }
+      apply(cols, lo);
+      if (inner.offsetHeight <= room) return;
+    }
+    for (let size = 11; size > 7 && inner.offsetHeight > room; size -= 0.5) apply(5, size);
+  }
+  // the entry's full story text on its own screen, opened from the description
+  function setStory(open) {
+    const it = flat[state.idx];
+    const s = it && view[it.si];
+    open = !!open && !!s && hasStory(s);
+    if (open && !readerOpen) setReader(true);
+    storyOpen = open;
+    body.classList.toggle('story-open', storyOpen);
+    if (storyOpen) { fillStory(s); closePops(); fitStory(); }
+    $('tstory').classList.toggle('show', storyOpen);
+  }
+
+  function flashCard() {
+    $('tcard').classList.add('show');
+    $('esc').classList.add('show');
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(() => { $('tcard').classList.remove('show'); $('esc').classList.remove('show'); }, 3000);
+  }
+  function updateChrome() {
+    const it = flat[state.idx];
+    if (!it) return;
+    const s = view[it.si];
+    const n = s.photos.length;
+    $('tcard').textContent = titleOf(s);
+
+    const cr = $('crumb');
+    cr.replaceChildren();
+    const yb = el('button', 'yr', yearName(state.year) + CHEV);
+    yb.type = 'button';
+    yb.title = 'Change year (Y)';
+    yb.addEventListener('click', (e) => { e.stopPropagation(); openYearPop(yb); });
+    cr.appendChild(yb);
+    cr.appendChild(el('span', 'sep', '/'));
+    const cb = el('button', 'ch', esc(chapterLabel()));
+    cb.type = 'button';
+    cb.title = 'Library (L)';
+    cb.addEventListener('click', (e) => { e.stopPropagation(); leave(); });
+    cr.appendChild(cb);
+    cr.appendChild(el('span', 'sep', '/'));
+    cr.appendChild(el('span', 'ti', esc(titleOf(s))));
+
+    $('counter').innerHTML = '<span title="Photograph in this entry"><b>' + (it.pi + 1) + '</b><span class="of"> / ' + n + '</span></span>' +
+      '<span class="all" title="Photograph overall"><b>' + (state.idx + 1) + '</b><span class="of"> / ' + flat.length + '</span></span>';
+
+    const segs = $('segs');
+    segs.replaceChildren();
+    if (n > 1) for (let k = 0; k < n; k++) segs.appendChild(el('i', k === it.pi ? 'on' : ''));
+    $('progress-i').style.transform = 'scaleX(' + (flat.length ? (state.idx + 1) / flat.length : 0) + ')';
+  }
+
+  /* ------------------------------------------------------------ navigation */
+  const cur = () => flat[state.idx];
+  // the last photograph is followed by the first, and the other way round
+  function next() {
+    if (!cur()) return;
+    if (state.idx + 1 < flat.length) show(state.idx + 1);
+    else if (flat.length > 1) { toast('Back to the start'); show(0, 1); }
+  }
+  function prev() {
+    if (!cur()) return;
+    if (state.idx > 0) show(state.idx - 1);
+    else if (flat.length > 1) { toast('Back to the end'); show(flat.length - 1, -1); }
+  }
+  // previous / next entry; back first goes to the start of the current one
+  function storyStep(d) {
+    const it = cur(); if (!it) return;
+    if (d < 0 && it.pi > 0) return show(storyStart[it.si]);
+    const t = it.si + d;
+    if (t < 0) { if (view.length > 1) { toast('Back to the end'); show(storyStart[view.length - 1], -1); } return; }
+    if (t >= view.length) { if (view.length > 1) { toast('Back to the start'); show(0, 1); } return; }
+    show(storyStart[t]);
+  }
+  function playStory(id, pi) {
+    let si = view.findIndex(s => s.id === id);
+    if (si < 0) { state.chapter = 'all'; state.kind = 'all'; rebuild('reset'); renderSide(); si = view.findIndex(s => s.id === id); }
+    if (si < 0) return;
+    lastStoryId = null;
+    start(storyStart[si] + (pi || 0), true);
+  }
+
+  /* ------------------------------------------------------------ reader */
+  function renderReader(it, s) {
+    const also = alsoLines(s);
+    $('r-award').textContent = [awardLine(s)].concat(also).join('  ·  ');
+    $('r-title').textContent = titleOf(s);
+    const comp = (s.company || '').replace(/^for\s+/i, '');
+    $('r-by').textContent = !s.title ? comp : s.author ? 'By ' + s.author + (comp ? ', ' + comp : '') : '';
+    $('r-date').textContent = it.date || '';
+    $('r-meta').textContent = 'Entry ' + (it.si + 1) + ' of ' + view.length + (s.photos.length > 1 ? ' · Photograph ' + (it.pi + 1) + ' of ' + s.photos.length : '');
+    $('r-cap').textContent = it.caption || '';
+    const link = $('r-link');
+    link.href = it.href || s.href || '#';
+    link.classList.toggle('show', state.showLink && !!(it.href || s.href));
+    $('r-story').classList.toggle('show', hasStory(s));
+  }
+  // every part of the description scales together until it fits; nothing scrolls.
+  // Sized once per entry, for its longest caption, so the title stays put while flipping through it.
+  let fitKey = '';
+  function fitReader() {
+    const it = flat[state.idx], s = it && view[it.si];
+    const r = $('reader'), card = document.querySelector('.reader-card'), cap = $('r-cap');
+    const key = [s ? s.id : '', r.clientWidth, r.clientHeight, r.classList.contains('beside'), state.theme, $('r-story').className, $('r-link').className].join('|');
+    if (key === fitKey) return;
+    fitKey = key;
+    const real = cap.textContent;
+    card.style.minHeight = '';
+    const longest = s ? s.photos.reduce((a, p) => ((p.caption || '').length > a.length ? p.caption : a), '') : '';
+    if (longest.length > real.length) cap.textContent = longest;
+    // very long captions (some long-term projects) read better in two columns than very small
+    cap.classList.toggle('cols', longest.length > 1100 && !r.classList.contains('beside') && r.clientWidth > 1000);
+    const fits = () => {
+      const cs = getComputedStyle(r);
+      return card.offsetHeight <= r.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) &&
+             card.scrollWidth <= card.clientWidth + 1;
+    };
+    const search = (min) => {
+      card.style.setProperty('--k', '1');
+      if (fits()) return true;
+      let lo = min, hi = 1;
+      while (hi - lo > 0.02) {
+        const mid = (lo + hi) / 2;
+        card.style.setProperty('--k', mid);
+        if (fits()) lo = mid; else hi = mid;
+      }
+      card.style.setProperty('--k', lo);
+      return fits();
+    };
+    r.style.removeProperty('--top');           // the title stays at its usual height if possible
+    // long texts shrink first; the block only moves up as a last resort
+    if (!search(0.6)) { r.style.setProperty('--top', '12vh'); if (!search(0.5)) { r.style.setProperty('--top', '56px'); search(0.3); } }
+    card.style.minHeight = card.offsetHeight + 'px';   // the light card keeps one size too
+    cap.textContent = real;
+  }
+  // place the image, size the text while invisible, then fade it in once the image has arrived
+  function hideReaderNow() {
+    const r = $('reader');
+    r.style.transition = 'none';
+    r.classList.remove('open');
+    void r.offsetWidth;
+    r.style.transition = '';
+  }
+  function layoutReader(instant) {
+    const it = flat[state.idx];
+    if (!readerOpen || !it || !front || !front.naturalWidth || front.dataset.href !== it.href) return;
+    const ar = front.naturalWidth / front.naturalHeight;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const dispW = Math.min(W, H * ar);
+    const rightW = Math.max(dispW + 56, W * 0.4);
+    const leftW = Math.floor(W - rightW);
+    const split = ar < 1 && leftW >= 460 && dispW <= W * 0.62;
+    const shift = split ? Math.round(leftW + rightW / 2 - W / 2) + 'px' : '';
+    const was = stage.classList.contains('split') ? stage.style.getPropertyValue('--shift') : '';
+    const moves = was !== shift;
+    if (moves && instant) {
+      // changing photograph: the layout switches at once, the text stays visible
+      [...frame.children].forEach(c => { if (c !== front) c.remove(); });
+      frame.style.transition = 'none';
+    } else if (moves) hideReaderNow();
+    const r = $('reader');
+    r.classList.toggle('beside', split);
+    r.style.width = split ? leftW + 'px' : '';
+    r.style.setProperty('--tcap', split ? Math.round(leftW * 0.13) + 'px' : '100px');
+    if (split) stage.style.setProperty('--shift', shift);
+    stage.classList.toggle('split', split);
+    stage.classList.toggle('veil', !split);
+    fitReader();
+    r.style.setProperty('--delay', moves && !instant ? '.5s' : '0s');
+    void r.offsetWidth;
+    frame.style.transition = '';
+    r.classList.add('open');
+  }
+  function setReader(open) {
+    if (!open && storyOpen) setStory(false);
+    readerOpen = !!open;
+    const r = $('reader');
+    r.setAttribute('aria-hidden', readerOpen ? 'false' : 'true');
+    body.classList.toggle('reading', readerOpen);
+    if (readerOpen) {
+      $('thint').classList.remove('show');
+      resetZoom(false);
+      closePops();
+      layoutReader();
+    } else {
+      r.classList.remove('open');           // width stays, so the text never reflows while leaving
+      stage.classList.remove('split', 'veil');
+    }
+  }
+
+  /* ------------------------------------------------------------ zoom */
+  function applyZoom() {
+    stage.style.setProperty('--zoom', String(zoom));
+    stage.style.setProperty('--pan-x', panX + 'px');
+    stage.style.setProperty('--pan-y', panY + 'px');
+    stage.classList.toggle('zoomed', zoom > 1);
+    const z = $('zoomv');
+    z.textContent = zoom > 1 ? zoom.toFixed(1) + '× ·' : '';
+    z.classList.toggle('show', zoom > 1);
+    if (zoom > 1.3) upgradeForZoom();
+  }
+  function clampPan() {
+    if (!front || !front.naturalWidth) return;
+    const ar = front.naturalWidth / front.naturalHeight;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const dispW = Math.min(W, H * ar), dispH = dispW / ar;
+    const mx = Math.max(0, (dispW * zoom - W) / 2), my = Math.max(0, (dispH * zoom - H) / 2);
+    panX = Math.max(-mx, Math.min(mx, panX));
+    panY = Math.max(-my, Math.min(my, panY));
+  }
+  function resetZoom(animate) {
+    if (zoom === 1 && panX === 0 && panY === 0) return;
+    zoom = 1; panX = 0; panY = 0;
+    if (animate) { stage.classList.add('smooth-zoom'); setTimeout(() => stage.classList.remove('smooth-zoom'), 340); }
+    applyZoom();
+  }
+  function zoomAt(f, cx, cy) {
+    const nz = Math.max(1, Math.min(6, zoom * f));
+    if (nz === zoom) return;
+    const r = nz / zoom;
+    const rect = frame.getBoundingClientRect();
+    const Cx = rect.left + rect.width / 2, Cy = rect.top + rect.height / 2;
+    panX = (cx - Cx) - r * ((cx - Cx) - panX);
+    panY = (cy - Cy) - r * ((cy - Cy) - panY);
+    zoom = nz;
+    if (zoom === 1) { panX = 0; panY = 0; }
+    clampPan();
+    applyZoom();
+  }
+
+  /* ------------------------------------------------------------ fullscreen, start, leave */
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const fsOk = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  async function requestFs() {
+    try {
+      if (fsEl()) return;
+      if (root.requestFullscreen) await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+    } catch (e) {}
+  }
+  let stayOnFsExit = false;            // set when leaving fullscreen is meant to keep the photograph
+  async function toggleFs() {
+    try {
+      if (!fsEl()) return requestFs();
+      stayOnFsExit = true;
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (e) {}
+  }
+  let startedAt = 0;
+  function start(at, wantFs) {
+    if (typeof at === 'number') state.idx = at;
+    lastDir = 1;
+    closePops();
+    setReader(false);
+    if (!started) {
+      started = true;
+      startedAt = performance.now();
+      if (!(history.state && history.state.wpp)) { try { history.pushState({ wpp: 1 }, ''); } catch (e) {} }
+      body.classList.add('viewing');
+      stage.setAttribute('aria-hidden', 'false');
+    }
+    show(state.idx);
+    if (TOUCH && !saved('hinted')) {
+      store('hinted', '1');
+      const h = $('thint');
+      setTimeout(() => h.classList.add('show'), 600);
+      const off = () => { h.classList.remove('show'); stage.removeEventListener('touchstart', off); };
+      setTimeout(off, 5200);
+      setTimeout(() => stage.addEventListener('touchstart', off, { passive: true }), 900);
+    }
+    if (wantFs) requestFs();
+    stage.focus({ preventScroll: true });
+    poke();
+  }
+  let popping = false;
+  function leave(fromBack) {
+    if (!started) return;
+    started = false;
+    mayRest();
+    body.classList.remove('viewing', 'idle', 'reading');
+    clearTimeout(cardTimer); $('tcard').classList.remove('show');
+    clearTimeout(toastTimer); $('toast').classList.remove('show');
+    stage.setAttribute('aria-hidden', 'true');
+    resetZoom(false);
+    setReader(false);
+    closePops();
+    ++token;
+    loadingReset();
+    want([]);
+    renderSide();
+    renderMain();
+    const c = $('mainIn').querySelector('.card.cur');
+    if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); }
+    setHash();
+    if (fromBack !== true && history.state && history.state.wpp) { popping = true; history.back(); }
+  }
+  // history entries are marked: lib = the gallery, wpp = a photograph; an unmarked one is a newly typed link
+  window.addEventListener('popstate', (e) => {
+    if (popping) {                       // our own step back; the viewer may have been reopened meanwhile
+      popping = false;
+      if (started) { try { history.pushState({ wpp: 1 }, ''); } catch (err) {} }
+    } else if (!e.state) {
+      const asked = Number((location.hash.match(/^#(\d{4})/) || [])[1]);
+      try { history.replaceState({ lib: 1 }, ''); } catch (err) {}
+      const link = location.hash.match(/^#(\d{4})(?:\/([^/]+)(?:\/(\d+))?)?/);
+      if ((asked === ALL || YEARS.some(y => y.year === asked)) && (asked !== state.year || (link && link[2]))) {
+        leave(true);
+        if (asked !== state.year) setYear(asked).then(() => goTo(link));
+        else goTo(link);
+        return;
+      }
+    } else if (started && !e.state.wpp) leave(true);
+    setHash();
+  });
+  // continues where the viewer was left, otherwise from the first photograph
+  function playAll() {
+    lastStoryId = null;
+    start(flat[state.idx] ? state.idx : 0, true);
+  }
+  function setHash() {
+    let h = '#' + state.year;
+    if (started && flat[state.idx]) { const it = flat[state.idx]; h += '/' + view[it.si].id + '/' + (it.pi + 1); }
+    try { history.replaceState(history.state, '', h); } catch (e) {}
+    store('last', h);            // reopening the page without a link returns to this year
+    if (started) store('spot', h);   // ... and to the last photograph looked at
+  }
+
+  /* ------------------------------------------------------------ keep the screen awake while viewing */
+  let wake = null;
+  async function stayAwake() {
+    if (!navigator.wakeLock || wake || !body.classList.contains('viewing') || document.hidden) return;
+    try {
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    } catch (e) {}
+  }
+  function mayRest() { if (wake) wake.release().catch(() => {}); }
+  document.addEventListener('visibilitychange', stayAwake);
+
+  /* ------------------------------------------------------------ idle */
+  function poke() {
+    stayAwake();
+    body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    if (!started) return;
+    idleTimer = setTimeout(() => { if (started && !readerOpen && !anyPop()) body.classList.add('idle'); }, 2600);
+  }
+
+  /* ------------------------------------------------------------ events */
+  $('yearBtn').addEventListener('click', (e) => { e.stopPropagation(); openYearPop($('yearBtn')); });
+  $('playBtn').addEventListener('click', playAll);
+  $('themeBtn').addEventListener('click', toggleTheme);
+  $('setBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('setBtn')); });
+  $('esc').addEventListener('click', (e) => { e.stopPropagation(); leave(); });
+  if (TOUCH) { $('esc').innerHTML = '<svg viewBox="0 0 12 12"><path d="M8 1.5 3.5 6 8 10.5"/></svg>Library'; $('thint').style.display = 'block'; }
+  $('r-story').addEventListener('click', (e) => { e.stopPropagation(); setStory(true); });
+  $('chevBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('chevBtn')); });
+  $('crumb').addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', (e) => {
+    if (!anyPop() || e.target.closest('.pop')) return;
+    if (e.target.closest('[aria-expanded=true]')) return;
+    closePops();
+    if (started) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (!e.detail || !e.target.closest('button')) return;
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (!started && !anyPop() && a && a.closest('button')) a.blur();
+    }, 0);
+  }, true);
+  ['yearPop', 'panel'].forEach(id => $(id).addEventListener('click', (e) => e.stopPropagation()));
+  window.addEventListener('mousemove', poke, { passive: true });
+  let seenW = innerWidth;
+  window.addEventListener('resize', () => {
+    if (TOUCH && innerWidth === seenW) { fitKey = ''; if (readerOpen) layoutReader(true); if (storyOpen) fitStory(); return; }
+    seenW = innerWidth;
+    resetZoom(false); closePops(); fitKey = ''; if (readerOpen) layoutReader(true); if (storyOpen) fitStory(); }, { passive: true });
+  if (TOUCH) {
+    let rotT = 0, anchor = null, lastW = innerWidth;
+    const mark = () => {
+      if (started || !stacked()) { anchor = null; return; }
+      const items = $('library').querySelectorAll('.chap, .card, .mhead');
+      for (const n of items) { const r = n.getBoundingClientRect(); if (r.bottom > 0) { anchor = { n: n, y: r.top }; return; } }
+    };
+    // ignore the scroll the browser makes itself while the size is changing
+    window.addEventListener('scroll', () => { requestAnimationFrame(() => { if (innerWidth === lastW && !body.classList.contains('rotating')) mark(); }); }, { passive: true });
+    const settle = () => {
+      fitKey = ''; if (readerOpen) layoutReader(true); if (storyOpen) fitStory(); clampPan();
+      if (anchor && anchor.n.isConnected && !started) scrollBy(0, anchor.n.getBoundingClientRect().top - anchor.y);
+    };
+    window.addEventListener('resize', () => {
+      if (innerWidth === lastW) return;      // toolbar showing / hiding, not a rotation
+      lastW = innerWidth;
+      body.classList.add('rotating');
+      settle();
+      clearTimeout(rotT);
+      rotT = setTimeout(() => { settle(); body.classList.remove('rotating'); }, 350);
+    }, { passive: true });
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, () => {
+    resetZoom(false); poke();
+    if (fsEl()) { stayOnFsExit = false; return; }
+    if (!stayOnFsExit && started) leave();
+    stayOnFsExit = false;
+  }));
+  stage.addEventListener('click', (e) => { if (e.detail && e.target.closest('button') && !anyPop()) stage.focus({ preventScroll: true }); });
+  $('crumb').addEventListener('click', (e) => { if (e.detail && !anyPop()) stage.focus({ preventScroll: true }); }, true);
+  // following a link out of the viewer also ends fullscreen, but should keep the place
+  stage.addEventListener('click', (e) => { if (fsEl() && e.target.closest('a[target=_blank]')) stayOnFsExit = true; }, true);
+
+  stage.addEventListener('wheel', (e) => {
+    if (readerOpen || !started || e.target.closest('.pop')) return;
+    e.preventDefault();
+    stage.classList.remove('smooth-zoom');
+    // some mice report lines, not pixels
+    zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 16 : 1) * 0.0012), e.clientX, e.clientY);
+  }, { passive: false });
+  stage.addEventListener('pointerdown', (e) => {
+    if (readerOpen || zoom <= 1 || e.button !== 0 || pinch) return;
+    if (e.target.closest('button') || e.target.closest('#reader')) return;
+    drag = { x: e.clientX, y: e.clientY, px: panX, py: panY, moved: false };
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('dragging');
+    e.preventDefault();
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) drag.moved = true;
+    panX = drag.px + dx; panY = drag.py + dy;
+    clampPan(); applyZoom();
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    stage.classList.remove('dragging');
+    if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 350); }
+    try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('click', (e) => {
+    if (suppressClick) { suppressClick = false; return; }
+    // the second click of a double-click on a gallery card lands here: ignore it
+    if (e.detail > 1 && performance.now() - startedAt < 500) return;
+    if (e.target.closest('a') || e.target.closest('button') || e.target.closest('#reader')) return;
+    if (storyOpen) { setStory(false); return; }
+    if (TOUCH && zoom > 1) { resetZoom(true); return; }
+    if (TOUCH) { setReader(!readerOpen); return; }
+    let x = e.clientX / stage.clientWidth;
+    if (zoom <= 1 && front && front.naturalWidth) {
+      const r = front.getBoundingClientRect();
+      const ar = front.naturalWidth / front.naturalHeight;
+      const w = Math.min(r.width, r.height * ar), left = r.left + (r.width - w) / 2;
+      if (e.clientX >= left && e.clientX <= left + w) x = (e.clientX - left) / w;
+    }
+    if (x < 0.3) prev();
+    else if (x > 0.7) next();
+    else setReader(!readerOpen);
+  });
+  $('reader').addEventListener('click', (e) => { e.stopPropagation(); if (!e.target.closest('.reader-card') || (TOUCH && !e.target.closest('a, button'))) setReader(false); });
+
+  let sx = 0, sy = 0, st = 0;
+  const tdist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  // one-finger drags on touch screens: sideways moves the photograph with the finger,
+  // up / down fades the description in / out with the finger
+  let g = null;
+  const rdr = () => $('reader'), scrim = () => $('scrim'), rcard = () => document.querySelector('.reader-card');
+  function gClear(el, props) { props.forEach(p => el.style.removeProperty(p)); }
+  function gReset() {
+    if (!g) return;
+    if (g.axis === 'x') { frame.style.transition = 'translate .25s ease'; frame.style.translate = '0px 0px'; setTimeout(() => gClear(frame, ['transition', 'translate']), 260); }
+    if (g.axis === 'y') { gClear(rdr(), ['transition', 'opacity']); gClear(scrim(), ['transition', 'opacity']); gClear(rcard(), ['transform', 'transition']); if (g.mode === 'open') setReader(false); }
+    g = null;
+  }
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); pinched = false;
+      g = (zoom > 1 || storyOpen || e.target.closest('button, a, .pop')) ? null : { axis: null, last: t.clientX, lt: st, v: 0 };
+    }
+    if (e.touches.length === 2 && !readerOpen) {
+      gReset();
+      const [a, b] = e.touches;
+      pinch = { d: tdist(a, b) }; pinched = true; drag = null; stage.classList.remove('dragging', 'smooth-zoom');
+    }
+  }, { passive: true });
+  stage.addEventListener('touchmove', (e) => {
+    if (pinch || !g || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy, now = Date.now();
+    if (!g.axis) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dx) > Math.abs(dy)) g.axis = 'x';
+      else if (!readerOpen && dy < 0) { g.axis = 'y'; g.mode = 'open'; setReader(true); }
+      else if (readerOpen && dy > 0) { g.axis = 'y'; g.mode = 'close'; }
+      else { g = null; return; }
+      if (g.axis === 'y') {
+        [rdr(), scrim()].forEach(el => { el.style.transition = 'none'; });
+        rcard().style.transition = 'none';
+      } else frame.style.transition = 'none';
+    }
+    e.preventDefault();
+    if (g.axis === 'x') {
+      g.v = (t.clientX - g.last) / Math.max(1, now - g.lt); g.last = t.clientX; g.lt = now;
+      frame.style.translate = dx + 'px 0px';
+    } else {
+      const H = Math.min(260, stage.clientHeight * 0.4);
+      const p = Math.max(0, Math.min(1, (g.mode === 'open' ? -dy : dy) / H));
+      g.p = p;
+      g.v = (t.clientY - (g.ly == null ? sy : g.ly)) / Math.max(1, now - g.lt); g.ly = t.clientY; g.lt = now;
+      const o = g.mode === 'open' ? p : 1 - p;
+      rdr().style.opacity = o; scrim().style.opacity = o;
+      rcard().style.transform = 'translateY(' + Math.round((1 - o) * (g.mode === 'open' ? 40 : 40)) + 'px)';
+    }
+  }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(t => stage.addEventListener(t, (e) => e.preventDefault()));
+  stage.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinch = null;
+    if (pinched) { if (!e.touches.length) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 350); } return; }
+    if (!g || !g.axis || e.touches.length) { if (!e.touches.length) g = null; return; }
+    suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+    const t = e.changedTouches[0], dx = t.clientX - sx;
+    if (g.axis === 'x') {
+      const W = stage.clientWidth, dir = dx < 0 ? 1 : -1;
+      const go = flat.length > 1 && (Math.abs(dx) > W * 0.18 || (Math.abs(dx) > 30 && Math.abs(g.v) > 0.35));
+      if (!go) { gReset(); return; }
+      g = null;
+      if (dir > 0) next(); else prev();
+      // the swiped photograph has left already, so it must not reappear while fading
+      [...frame.children].forEach(c => { if (c !== front) c.remove(); });
+      // the new photograph slides in from the side the finger came from
+      frame.style.transition = 'none';
+      frame.style.translate = (dir * Math.min(90, W * 0.2)) + 'px 0px';
+      void frame.offsetWidth;
+      frame.style.transition = 'translate .3s cubic-bezier(.2,.7,.2,1)';
+      frame.style.translate = '0px 0px';
+      setTimeout(() => gClear(frame, ['transition', 'translate']), 320);
+    } else {
+      const go = (g.p || 0) > 0.3 || (g.mode === 'open' ? g.v < -0.4 : g.v > 0.4);
+      const mode = g.mode;
+      if (!go) { gReset(); return; }
+      g = null;
+      // release: hand the fade back to the stylesheet, which finishes it from where the finger left it
+      const c = rcard();
+      c.style.transition = 'transform .28s ease'; c.style.transform = '';
+      setTimeout(() => gClear(c, ['transform', 'transition']), 300);
+      gClear(rdr(), ['transition', 'opacity']); gClear(scrim(), ['transition', 'opacity']);
+      if (mode === 'close') setReader(false);
+    }
+  }, { passive: true });
+  stage.addEventListener('touchcancel', () => { pinch = null; gReset(); }, { passive: true });
+
+  // library grid arrow-key navigation
+  $('main').addEventListener('keydown', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
+    const cards = [...$('mainIn').querySelectorAll('.card')];
+    const i = cards.indexOf(document.activeElement);
+    if (i < 0) { if (cards[0]) { cards[0].focus(); e.preventDefault(); } return; }
+    const r0 = cards[i].getBoundingClientRect();
+    let n = -1;
+    if (e.key === 'ArrowLeft') n = i - 1;
+    else if (e.key === 'ArrowRight') n = i + 1;
+    else {
+      const down = e.key === 'ArrowDown';
+      let best = Infinity;
+      cards.forEach((c, j) => {
+        const r = c.getBoundingClientRect();
+        const dy = down ? r.top - r0.top : r0.top - r.top;
+        if (dy < 8) return;
+        const score = dy * 4 + Math.abs(r.left + r.width / 2 - (r0.left + r0.width / 2));
+        if (score < best) { best = score; n = j; }
+      });
+    }
+    if (n >= 0 && n < cards.length) { cards[n].focus(); cards[n].scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    const lk = k.length === 1 ? k.toLowerCase() : k;
+    const num = /^[1-9]$/.test(k) ? Number(k) : 0;
+    // holding a key down repeats movement only, never an on / off switch
+    if (e.repeat && !/^(Arrow(Left|Right)|Arrow(Up|Down)|PageUp|PageDown|Tab|\+|=|-)$/.test(k)) { if (k === ' ') e.preventDefault(); return; }
+    if (e.repeat && started && /^Arrow(Up|Down)$/.test(k)) { e.preventDefault(); return; }
+    // Enter and Space press the button or link that has the focus
+    if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('button, a')) return;
+
+    if (k === 'Escape' && anyPop()) { e.preventDefault(); closePops(); return; }
+    if (anyPop() && (k === 'Enter' || k === ' ')) return;
+    if (lk === 'd') { e.preventDefault(); toggleTheme(); return; }
+    if (lk === 'f') { e.preventDefault(); toggleFs(); return; }
+    if (lk === 'y') { e.preventDefault(); openYearPop(started ? $('crumb').querySelector('.yr') : $('yearBtn')); return; }
+    if (k === '?') { e.preventDefault(); openPanel(started ? $('chevBtn') : $('setBtn')); return; }
+    if (num && num <= chapters.length) { e.preventDefault(); setChapter(chapters[num - 1].key); return; }
+
+    if (!started) {
+      if (k === 'Enter') {
+        e.preventDefault();
+        playAll();
+      }
+      if (lk === 'p') { e.preventDefault(); playAll(); }
+      return;
+    }
+
+    if (anyPop()) return;
+    switch (k) {
+      case 'ArrowLeft': e.preventDefault(); prev(); break;
+      case 'ArrowRight': e.preventDefault(); next(); break;
+      case 'ArrowUp': case 'ArrowDown': case 'Enter': case ' ': case 'Spacebar': case 'i': case 'I':
+        e.preventDefault();
+        if (storyOpen) setStory(false); else setReader(!readerOpen);
+        break;
+      case 's': case 'S': e.preventDefault(); setStory(!storyOpen); break;
+      case 'PageUp': e.preventDefault(); storyStep(-1); break;
+      case 'PageDown': e.preventDefault(); storyStep(1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End': e.preventDefault(); show(flat.length - 1); break;
+      case '0': e.preventDefault(); resetZoom(true); break;
+      case '+': case '=': e.preventDefault(); if (!readerOpen) zoomAt(1.25, innerWidth / 2, innerHeight / 2); break;
+      case '-': e.preventDefault(); if (!readerOpen) zoomAt(0.8, innerWidth / 2, innerHeight / 2); break;
+      case 'l': case 'L': case 'm': case 'M': case 'g': case 'G': e.preventDefault(); leave(); break;
+      case 'Escape': e.preventDefault(); leave(); break;
+      default: return;
+    }
+  });
+
+  /* ------------------------------------------------------------ back online */
+  window.addEventListener('online', () => {
+    if (!DATA) { location.reload(); return; }
+    if (started && $('error').classList.contains('show')) show(state.idx);
+    document.querySelectorAll('.card img:not(.ok), .ytile img').forEach(im => { if (!im.naturalWidth && im.getAttribute('src')) im.src = im.getAttribute('src'); });
+  });
+
+  /* ------------------------------------------------------------ boot */
+  applyTheme(state.theme);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+  applyMotion();
+  applyZoom();
+  if (!YEARS.length) { $('mainIn').innerHTML = '<p class="empty">No contest data in this file.</p>'; window.__booted = true; $('boot').remove(); return; }
+  const m = (location.hash.length > 1 ? location.hash : saved('last') || '').match(/^#(\d{4})(?:\/([^/]+)(?:\/(\d+))?)?/);
+  const known = (n) => n === ALL || YEARS.some(y => y.year === n);
+  const wantedYear = m && known(Number(m[1])) ? Number(m[1]) : (known(Number(saved('year'))) ? Number(saved('year')) : YEARS[0].year);
+  // reopening always starts in the library, at the last photograph looked at
+  const spot = (saved('spot') || '').match(/^#(\d{4})\/([^/]+)\/(\d+)/);
+  const at = m && m[2] ? m : spot;
+  try { history.scrollRestoration = 'manual'; history.replaceState({ lib: 1 }, ''); } catch (e) {}
+  function revealCard() {
+    const c = $('mainIn').querySelector('.card.cur');
+    if (!c) return;
+    $('main').style.scrollBehavior = 'auto';
+    c.scrollIntoView({ block: 'center' });
+    $('main').style.scrollBehavior = '';
+  }
+  // mark the entry a link or the last visit points at, and scroll the library to it
+  function goTo(at) {
+    const s = at && Number(at[1]) === state.year ? stories.find(x => x.id === at[2]) : null;
+    if (!s) { setHash(); return false; }
+    if (!view.some(x => x.id === s.id)) { state.chapter = 'all'; state.kind = 'all'; rebuild('reset'); }
+    const si = view.findIndex(x => x.id === s.id);
+    const pi = Math.min(s.photos.length - 1, Math.max(0, Number(at[3] || 1) - 1));
+    state.idx = storyStart[si] + pi;
+    lastStoryId = s.id;
+    renderSide();
+    renderMain();
+    revealCard();
+    setHash();
+    return true;
+  }
+  setYear(wantedYear).then(() => {
+    if (goTo(at)) {
+      // fonts arriving late move things a little; correct it unless the reader has already acted
+      let acted = false;
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { acted = true; }, { once: true, passive: true }));
+      if (document.fonts) document.fonts.ready.then(() => { if (!acted && !started) revealCard(); });
+    }
+    if (flat[state.idx]) want([imgUrl(flat[state.idx].src)]);
+  }).finally(finishBoot);
+  function finishBoot() {
+    window.__booted = true;
+    setBar('boot', 1);
+    $('boot').classList.add('gone');
+    setTimeout(() => $('boot').remove(), 450);
+  }
+})();
+</script>
+</body>
+</html>

@@ -2,8 +2,9 @@
 <!--
   world-press-browser: private, non-commercial viewer for the World Press Photo contest archive (1955 onwards).
   Not affiliated with World Press Photo. Photographs load from worldpressphoto.org; titles, credits, captions and
-  story texts come from the same site and are credited on every screen. Photographs World Press Photo withholds
-  to protect the people in them are not shown. Not meant to be published or indexed.
+  story texts come from the same site and are credited on every screen. Photographs World Press Photo keeps behind
+  its research-access card are shown, each marked as such; Settings can hide them again.
+  Not meant to be published or indexed.
   index.html plus one small data file per contest year in data/, loaded only when that year is opened. Fonts: Newsreader and Schibsted Grotesk (SIL Open Font License) via Bunny Fonts.
 -->
 <html lang="en">
@@ -29,7 +30,7 @@
     ys.push(9999);   // the winners of all years
     var pick = function (v) { v = Number(v); return ys.indexOf(v) >= 0 ? v : 0; };
     var m = (location.hash.length > 1 ? location.hash : localStorage.getItem('wpp-last') || '').match(/^#(\d{4})/);
-    var y = (m && pick(m[1])) || pick(localStorage.getItem('wpp-year')) || newest;
+    var y = (m && pick(m[1])) || pick(localStorage.getItem('wpp-year')) || 9999;
     var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + (y === 9999 ? 'winners' : y) + '.js';
     document.head.appendChild(l);
   } catch (e) {}
@@ -90,19 +91,17 @@ body.viewing #library{visibility:hidden}
 .side::-webkit-scrollbar{display:none}
 .kicker{display:flex;align-items:center;gap:10px;margin:0}
 .kicker::before{content:"";width:22px;height:2px;background:var(--accent)}
-.yearbtn.long{font-size:46px;letter-spacing:-.025em;line-height:.95}
-.yearbtn{display:inline-flex;align-items:baseline;margin:14px 0 0 -3px;font:300 92px/.84 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72;font-variant-numeric:lining-nums;transition:color .2s}
+.yearbtn.long{line-height:.9}
+.yearbtn{display:inline-flex;align-items:baseline;max-width:100%;margin:14px 0 0 -3px;font:300 92px/.84 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72;font-variant-numeric:lining-nums;transition:color .2s}
+#yearTxt{white-space:nowrap}
+.yearbtn.long #yearTxt{white-space:normal;overflow-wrap:break-word}
 .yearbtn{text-align:left}
-.ylabel{align-self:flex-end;white-space:nowrap;margin:0 0 6px 18px;padding-bottom:2px;border-bottom:1px solid var(--line2);font:500 13px/1.2 var(--sans);letter-spacing:.02em;color:var(--muted);transition:color .2s,border-color .2s}
+.ylabel{display:inline-flex;align-items:center;gap:7px;align-self:flex-end;white-space:nowrap;margin:0 0 6px 18px;padding:7px 13px;border:1px solid var(--line2);border-radius:99px;background:var(--bg2);font:500 12.5px/1.15 var(--sans);letter-spacing:.02em;color:var(--fg);transition:color .2s,border-color .2s,background-color .2s}
+.ylabel .chev{width:.7em;height:.7em;margin:0;opacity:.7}
 .yearbtn:hover,.yearbtn[aria-expanded=true]{color:var(--accent)}
-.yearbtn:hover .ylabel,.yearbtn[aria-expanded=true] .ylabel{color:var(--accent);border-color:var(--accent)}
+.yearbtn:hover .ylabel,.yearbtn:focus-visible .ylabel,.yearbtn[aria-expanded=true] .ylabel{color:var(--accent);border-color:var(--accent);background:transparent}
+.yearbtn:hover .ylabel .chev,.yearbtn[aria-expanded=true] .ylabel .chev{opacity:1}
 .side-sub{margin:16px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-.play{display:flex;align-items:center;justify-content:space-between;width:100%;margin:26px 0 0;padding:13px 14px 13px 16px;background:transparent;color:var(--fg);border:1px solid var(--line2);font-weight:500;font-size:14.5px;border-radius:3px;transition:border-color .2s,background-color .2s}
-.play:hover{border-color:var(--accent);background:var(--hover)}
-.play span{display:flex;align-items:center;gap:11px;min-width:0}
-.play #playTxt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.play svg{width:10px;height:11px;fill:var(--accent)}
-.play kbd{color:var(--muted)}
 .side-label{margin:34px 0 8px}
 .chap{display:grid;grid-template-columns:22px 1fr auto;align-items:baseline;gap:6px;width:100%;padding:8px 0 8px 2px;border-top:1px solid var(--line);text-align:left;color:var(--muted);transition:color .15s}
 .chap:last-child{border-bottom:1px solid var(--line)}
@@ -114,6 +113,11 @@ body.viewing #library{visibility:hidden}
 .chap.on .n{color:var(--accent)}
 .chap.on{box-shadow:inset 2px 0 0 var(--accent);padding-left:10px;grid-template-columns:22px 1fr auto}
 .side-foot{margin-top:auto;padding-top:24px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot-tools{display:flex;align-items:center;gap:4px;margin:0 0 2px -6px}
+.iconbtn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);transition:color .18s,border-color .18s,background-color .18s}
+.iconbtn:hover,.iconbtn[aria-expanded=true]{color:var(--fg);border-color:var(--line2);background:var(--hover)}
+.iconbtn:focus-visible{outline:none;color:var(--fg);border-color:var(--accent)}
+.iconbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .side-foot button{color:var(--muted);font-size:12.5px}
 .side-foot button:hover{color:var(--fg)}
 .side-note{width:100%;margin:10px 0 0;font-size:10.5px;line-height:1.45;color:var(--faint)}
@@ -214,7 +218,7 @@ body.panel-open #shade{display:block}
 }
 body.viewing #stage{display:block}
 /* on scaled displays the viewer can fall a fraction of a pixel short of the window edge, so nothing behind it may show */
-html:has(body.viewing),body.viewing{background:#000!important}
+html:has(body.viewing),body.viewing{background:#000!important;overflow:hidden}
 body.viewing #library{visibility:hidden}
 body.viewing #stage{box-shadow:0 0 0 8px #000}
 #stage:focus,#stage:focus-visible{outline:none}
@@ -222,8 +226,7 @@ body.viewing #stage{box-shadow:0 0 0 8px #000}
 #reader,#tstory{-webkit-user-select:text;user-select:text}
 #stage.zoomed{cursor:grab}
 #stage.dragging{cursor:grabbing}
-.frame{position:absolute;inset:0;transition:transform .45s var(--ease) .1s}
-#stage.split .frame{transform:translateX(var(--shift,0px));transition-delay:0s}
+.frame{position:absolute;inset:0}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translate3d(var(--pan-x,0px),var(--pan-y,0px),0) scale(var(--zoom,1));transition:opacity .16s ease;user-select:none;-webkit-user-drag:none}
 .layer.on{opacity:1}
 #stage.zoomed .layer{will-change:transform}
@@ -232,6 +235,9 @@ body.viewing #stage{box-shadow:0 0 0 8px #000}
 /* chrome */
 .chrome{transition:opacity .35s ease}
 body:not(.reading) #stage .chrome{opacity:0!important;visibility:hidden;pointer-events:none}
+/* the way into full screen stays available on the clean photograph; Settings waits for the description */
+body:not(.reading) #stage #topRight{opacity:1!important;visibility:visible;pointer-events:auto}
+body:not(.reading) #topRight #chevBtn{display:none}
 #stage .chrome{z-index:16;transition:opacity .35s ease,visibility .35s ease}
 #crumb{
   position:absolute;top:14px;left:16px;z-index:13;display:flex;align-items:center;gap:0;max-width:min(70vw,1000px);
@@ -246,11 +252,20 @@ body:not(.reading) #stage .chrome{opacity:0!important;visibility:hidden;pointer-
 #crumb .yr .chev{opacity:.45;width:7px;height:7px;margin-left:4px;vertical-align:0}
 #crumb .ti{overflow:hidden;text-overflow:ellipsis;color:var(--c-muted)}
 #crumb .back svg{width:11px;height:11px;margin-right:6px;vertical-align:-1px}
-#chevBtn{
-  position:absolute;top:14px;right:16px;z-index:13;padding:6px 0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+#topRight{
+  position:absolute;top:14px;right:16px;z-index:13;display:flex;align-items:center;gap:20px;padding:6px 0;
+}
+#topRight button{padding:0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
   color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s;
 }
-#chevBtn:hover,#chevBtn[aria-expanded=true]{color:#fff}
+#topRight button:hover,#chevBtn[aria-expanded=true]{color:#fff}
+body.fs #topRight,body.fs #esc,body.fs #thint{display:none}
+#fsHint{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));z-index:18;transform:translate(-50%,6px);
+  padding:8px 14px 9px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;
+  font:400 max(11.5px,calc(12.5px * var(--k,1)))/1 var(--sans);letter-spacing:.05em;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;
+}
+#fsHint.show{opacity:1;transform:translate(-50%,0)}
 #panel:focus{outline:none}
 #stage button:focus-visible,#stage a:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
 
@@ -310,16 +325,19 @@ body.reading #segs,#stage.zoomed #segs{opacity:0}
   opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease);
 }
 #toast.show{opacity:1;transform:translate(-50%,0)}
-/* loading: a small label with a bar; centred while nothing is shown, at the bottom over a preview */
-#loader{position:absolute;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .3s ease}
+/* loading a photograph: a quiet note in the bottom left corner. No percentage: the browser cannot measure it */
+#loader{position:absolute;left:16px;bottom:14px;z-index:12;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  font:500 10px/1.2 var(--sans);letter-spacing:.06em;color:rgba(255,255,255,.6);text-shadow:0 1px 6px rgba(0,0,0,.9);white-space:nowrap}
 #loader.show{opacity:1;transition-duration:.15s}
-#loader.low{place-items:end center;padding-bottom:30px}
+#loader i{display:block;width:100%;height:1.5px;background:rgba(255,255,255,.16);overflow:hidden}
+#loader i::after{content:'';display:block;width:35%;height:100%;background:#e4574b;animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
 .lb{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 14px 10px;border-radius:8px;background:rgba(0,0,0,.58);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:500 11.5px/1.2 var(--sans);letter-spacing:.04em;color:rgba(255,255,255,.88)}
-.lb i{display:block;width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.lb i{display:block;align-self:stretch;min-width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
 .lb b{display:block;height:100%;background:#e4574b;transform-origin:left;transform:scaleX(0)}
 .lb-top>span{white-space:nowrap}
-.lb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:150px}
+.lb-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:150px}
 .lb .pct{color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
 /* page start: covers everything until the library is ready; the label only appears if that takes a moment */
 #boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);transition:opacity .35s ease}
@@ -340,8 +358,7 @@ body.viewing #archive:not(.wait){opacity:0}
 :root[data-theme=light] #scrim{background:rgba(0,0,0,.6)}
 #reader{position:absolute;left:0;top:0;bottom:0;width:100%;z-index:15;display:flex;align-items:flex-start;padding:var(--top,clamp(96px,19vh,240px)) clamp(32px,8.5vw,170px) 44px;opacity:0;visibility:hidden;pointer-events:none;color:#f0eee9;
   transition:opacity .14s ease,visibility 0s linear .14s}
-#reader.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease var(--delay,0s),visibility 0s linear var(--delay,0s)}
-#reader.beside{padding-right:clamp(16px,2.4vw,40px)}
+#reader.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
 .reader-card{position:relative;width:min(1440px,100%);overflow-wrap:break-word}
 :root[data-theme=light] .reader-card{background:#f7f5f0;color:#1b1a18;padding:calc(var(--k,1) * clamp(28px,3.4vw,56px));box-shadow:0 24px 90px rgba(0,0,0,.35)}
 .r-award{margin:0 0 calc(var(--k,1) * 16px);font:600 max(10px,calc(var(--k,1) * 12px))/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#ff7468}
@@ -351,21 +368,32 @@ body.viewing #archive:not(.wait){opacity:0}
 .r-meta{margin:4px 0 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#a29f97}
 .r-cap{margin:calc(var(--k,1) * 38px) 0 0;font-size:calc(var(--k,1) * clamp(18px,1.35vw,26px));line-height:1.5;max-width:62ch}
 .r-cap.cols{column-count:2;column-gap:clamp(28px,3vw,56px);max-width:none}
+.r-cap p{margin:0}
+/* the part the entry repeats on every photograph: apart, under a hairline */
+.r-cap p.rep{margin-top:.9em;padding-top:.9em;border-top:1px solid rgba(240,238,233,.24);color:#d3cfc6}
+:root[data-theme=light] .r-cap p.rep{border-top-color:rgba(27,26,24,.22);color:#4a4741}
+.r-note{margin:calc(var(--k,1) * 18px) 0 0;font-size:max(11px,calc(var(--k,1) * 12.5px));line-height:1.5;color:#a9a49a;max-width:62ch}
+.r-note:empty{display:none}
+:root[data-theme=light] .r-note{color:#6b6862}
 .r-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:calc(var(--k,1) * 28px)}
 .r-acts:empty{display:none}
-.r-story{display:none;align-items:center;gap:9px;color:#cbc8c0;font-size:max(11.5px,calc(var(--k,1) * 13px));letter-spacing:.04em;transition:color .2s}
+/* next photograph with the description open: the text fades out and in (TEXT_FADE in the script) */
+.reader-card,.r-date,.r-meta,.r-cap{transition:opacity var(--text-fade,0s) ease}
+.reader-card.swap-all,.reader-card.swap .r-date,.reader-card.swap .r-meta,.reader-card.swap .r-cap{opacity:0}
+.r-story{display:none;align-items:center;gap:9px;color:rgba(240,238,233,.48);font-size:max(11.5px,calc(var(--k,1) * 13px));letter-spacing:.04em;transition:color .2s}
 .r-story.show{display:inline-flex}
-.r-story:hover{color:#fff}
-.r-story kbd{border-color:rgba(255,255,255,.25);color:inherit;font-size:9.5px;min-width:16px;padding:1px 4px}
-:root[data-theme=light] .r-story{color:#3d3b37}
-:root[data-theme=light] .r-story kbd{border-color:rgba(0,0,0,.25)}
+.r-story:hover{color:rgba(255,255,255,.85)}
+.r-story kbd{border-color:rgba(255,255,255,.16);color:inherit;font-size:9.5px;min-width:16px;padding:1px 4px}
+:root[data-theme=light] .r-story{color:rgba(27,26,24,.5)}
+:root[data-theme=light] .r-story:hover{color:rgba(27,26,24,.85)}
+:root[data-theme=light] .r-story kbd{border-color:rgba(0,0,0,.18)}
 .r-link{display:none;padding-bottom:2px;border-bottom:1px solid currentColor;color:#ff7468;font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
 .r-link.show{display:inline-block}
 :root[data-theme=light] .r-award,:root[data-theme=light] .r-link{color:#b8291f}
 :root[data-theme=light] .r-by,:root[data-theme=light] .r-date{color:#3d3b37}
 :root[data-theme=light] .r-meta{color:#6b6862}
 
-body.idle #stage{cursor:none}
+body.idle #stage,body.idle #stage *{cursor:none!important}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-delay:0s!important;transition-duration:.01s!important;animation-duration:.01s!important}
 
 /* "reduce motion" in the system settings: fades stay, things that move do not */
@@ -390,7 +418,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   .side>*{margin-left:22px;margin-right:22px;order:0}
   .side>.kicker{margin-top:26px}
   .side>.yearbtn{align-self:flex-start}
-  .side>.play{width:auto}
   .side>#chapList{margin:0;border-bottom:1px solid var(--line);padding-bottom:18px}
   .main{order:1;min-width:0}
   .side>.side-foot{order:2;margin-top:0;padding:24px 0 40px;border-top:1px solid var(--line)}
@@ -405,8 +432,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   .fgroup .opt{flex:none}
   .group{margin-top:24px}
   .group:first-of-type .ghead{margin-top:0}
-  .yearbtn{font-size:72px}
-  .yearbtn.long{font-size:48px}
+  .yearbtn{max-width:100%}
   #chapList{display:flex;gap:8px;overflow-x:auto;padding-left:22px;padding-right:22px;scrollbar-width:none;flex:none}
   #chapList::-webkit-scrollbar{display:none}
   #chapList .chap{display:flex;flex:none;width:auto;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
@@ -420,7 +446,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 .pclose{display:none}
 #thint{display:none}
 @media (pointer:coarse){
-  .play kbd,.r-story kbd,.pacts kbd{display:none}
+  .r-story kbd,.pacts kbd{display:none}
   #yearPop .cap,.pyr>.cap{display:flex;justify-content:space-between;align-items:center}
   #yearPop .cap{position:sticky;top:-20px;z-index:2;margin:-20px -20px 6px;padding:20px 20px 10px;background:var(--panel)}
   .pclose{display:block;margin:-8px -8px -8px 0;padding:8px 10px;font:500 13px/1 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--fg)}
@@ -430,7 +456,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   #tcard{left:calc(max(10px,env(safe-area-inset-left)) + 96px);top:max(9px,env(safe-area-inset-top));padding:3px 8px 4px;border-radius:6px;font-size:13px;max-width:calc(100vw - 120px - env(safe-area-inset-left) - env(safe-area-inset-right))}
   #crumb{left:calc(max(10px,env(safe-area-inset-left)) + 100px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 170px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow:hidden}
   #crumb .ti{min-width:0;flex:1 1 auto}
-  #chevBtn{right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
+  #topRight{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));gap:16px}
+  #topRight button{font-size:11px}
   #thint{position:absolute;left:50%;bottom:calc(max(11px,env(safe-area-inset-bottom)) + 34px);z-index:17;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);
     padding:9px 15px 10px;border-radius:10px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     font:400 13px/1.45 var(--sans);color:rgba(255,255,255,.92);text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
@@ -469,16 +496,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   <aside class="side">
     <p class="kicker cap">World Press Photo</p>
     <button class="yearbtn" id="yearBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Change year (Y)">
-      <span id="yearTxt"></span><span class="ylabel">Change year</span>
+      <span id="yearTxt"></span><span class="ylabel">Change year <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></span>
     </button>
     <p class="side-sub" id="sideSub"></p>
-    <button class="play" id="playBtn" type="button"><span><svg viewBox="0 0 11 12"><path d="M0 0l11 6-11 6z"/></svg><span id="playTxt">Play</span></span><kbd>Enter</kbd></button>
     <p class="side-label cap" id="chapLabel">Chapters</p>
     <nav id="chapList"></nav>
     <div class="side-foot">
-      <button type="button" id="themeBtn"></button>
-      <button type="button" id="setBtn">Settings &amp; keys</button>
-      <p class="side-note gone">Some photographs are not shown: World Press Photo does not make them publicly accessible, to protect the people in them. <a href="https://www.worldpressphoto.org/news/2024/reflections-on-our-online-archive" target="_blank" rel="noopener noreferrer">Why</a></p>
+      <div class="foot-tools">
+        <button type="button" class="iconbtn" id="themeBtn" aria-label="Light mode" title="Light / dark (D)"></button>
+        <button type="button" class="iconbtn" id="setBtn" aria-label="Settings and keys" title="Settings and keys (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
       <p class="side-note">Private, non-commercial viewer. Not affiliated with World Press Photo. Photographs and texts &copy; the photographers and World Press Photo, loaded from worldpressphoto.org.</p>
     </div>
   </aside>
@@ -487,7 +514,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 
 <div id="stage" tabindex="-1" aria-hidden="true">
   <div class="frame" id="frame"></div>
-  <div id="loader" aria-hidden="true"><div class="lb"><span class="lb-top"><span id="lb-txt">Loading</span><span class="pct" id="lb-pct">0%</span></span><i><b id="lb-bar"></b></i></div></div>
+  <div id="loader" aria-hidden="true"><span id="lb-txt">Loading</span><i></i></div>
     <div id="error" role="alert"><div><p>Image unavailable at the source.</p><a id="err-link" href="#" target="_blank" rel="noopener">Open on worldpressphoto.org &nearr;</a></div></div>
 
   <section id="tstory" aria-live="polite"><div class="ts-in" id="ts-in">
@@ -499,9 +526,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   <h2 id="tcard"></h2>
 
   <div id="crumb" class="chrome"></div>
-  <button id="esc" type="button" title="Back to the library">Esc to exit</button>
-  <p id="thint" aria-hidden="true">Swipe to browse · tap for the description<br>pinch to zoom · ‹ Library to go back</p>
-  <button id="chevBtn" class="chrome" type="button" title="Settings and keys (?)" aria-haspopup="true" aria-expanded="false">Settings</button>
+  <button id="esc" type="button" title="Back to the gallery">Esc to exit</button>
+  <p id="thint" aria-hidden="true">Swipe to browse · tap for the description<br>pinch to zoom · ‹ Gallery to go back</p>
+  <div id="topRight" class="chrome">
+    <button id="fsBtn" type="button" title="Full screen (F)">Full screen</button>
+    <button id="chevBtn" type="button" title="Settings and keys (?)" aria-haspopup="true" aria-expanded="false">Settings</button>
+  </div>
+  <p id="fsHint" aria-live="polite">Press Esc to leave full screen</p>
 
   <div id="segs" aria-hidden="true"></div>
   <footer id="hud" class="chrome">
@@ -519,6 +550,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       <p class="r-date" id="r-date"></p>
       <p class="r-meta" id="r-meta"></p>
       <p class="r-cap" id="r-cap"></p>
+      <p class="r-note" id="r-note"></p>
       <div class="r-acts"><button class="r-story" id="r-story" type="button"><kbd>S</kbd> Read the story</button><a class="r-link" id="r-link" href="#" target="_blank" rel="noopener noreferrer">worldpressphoto.org &nearr;</a></div>
     </article>
   </div>
@@ -631,6 +663,136 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       full: 'https://web.archive.org/web/20260409170559id_' + LOST
     }
   };
+  // Photographs World Press Photo keeps behind its research-access card. The scraper leaves them out;
+  // each line below adds one back, written as
+  // [photo number in the entry, getmedia address, caption, date, small archive copy, full archive copy].
+  // The site's own file address is tried first, the archive copy second. Settings can hide them again.
+  const RESTORED = { /* RESTORED:BEGIN */
+    "1975/ovie-carter-gns": [
+      [1, "69b25183-684b-448e-967f-81b7f8badf8d/1975-Ovie-Carter-GNS2-AF", "A starving child in Kao, Niger.", "January 01, 1974", "https://web.archive.org/web/20220407191618id_/https://www.worldpressphoto.org/getmedia/69b25183-684b-448e-967f-81b7f8badf8d/1975-Ovie-Carter-GNS2-AF?maxsidesize=650&resizemode=force"],
+    ],
+    "1980/leonid-evseevich-yakutin-ot": [
+      [7, "bef0f797-84f8-4fd7-99ba-820920ce1368/1980-Leonid-Evseevich-Yakutin-OTS-HM-GG", "On the land of Vietnam.", "January 01, 1979", "https://web.archive.org/web/20211120141823id_/https://www.worldpressphoto.org/getmedia/bef0f797-84f8-4fd7-99ba-820920ce1368/1980-Leonid-Evseevich-Yakutin-OTS-HM-GG?maxsidesize=1920&resizemode=force"],
+    ],
+    "1981/andrew-hosie-bp": [
+      [3, "3c947642-d3ca-462f-a796-5443214f4766/1981-Andrew-Hosie-GNS2-CH-(1)", "An undernourished child is slowly fed by her mother using her fingertip. The refugees were driven out of their homelands by the conflict between Ethiopians and Somalis over the Ogaden region, and now suffer from hunger in overpopulated camps.", "January 01, 1980", "https://web.archive.org/web/20210603173419id_/https://www.worldpressphoto.org/getmedia/3c947642-d3ca-462f-a796-5443214f4766/1981-Andrew-Hosie-GNS2-CH-(1)?maxsidesize=1920&resizemode=force"],
+      [7, "a5bccf2d-15b1-46e7-9fcc-70c2713b5098/1981-Andrew-Hosie-GNS2-GH-(1)", "Refugees were driven out of their homelands by the conflict between Ethiopians and Somalis over the Ogaden region, and now suffer from hunger in overpopulated camps.", "January 01, 1980", "https://web.archive.org/web/20210604170538id_/https://www.worldpressphoto.org/getmedia/a5bccf2d-15b1-46e7-9fcc-70c2713b5098/1981-Andrew-Hosie-GNS2-GH-(1)?maxsidesize=1920&resizemode=force"],
+    ],
+    "1984/valery-khristoforov": [
+      [1, "249e5cd2-66b5-41f0-9da9-1a8fe569c7e5/WPP-Archive_Limited-access.png", "In an operation lasting several hours, surgeon Ramaz Datiashvili reattaches Rasa's feet to her legs at the All-Union Research Surgery Centre. Rasa (3) had an accident while playing and both of her feet were cut off by a mowing machine.", "May 01, 1983", "https://web.archive.org/web/20240229195453id_/https://www.worldpressphoto.org/getmedia/249e5cd2-66b5-41f0-9da9-1a8fe569c7e5/WPP-Archive_Limited-access.png?maxsidesize=1920&resizemode=force"],
+      [2, "ad2e0637-9b03-4d06-97e6-fb0d35e515f0/1984-Valery-Khristoforov-STS-HM-BC-(1)", "In an operation lasting several hours, surgeon Ramaz Datiashvili reattaches Rasa's feet to her legs at the All-Union Research Surgery Centre. Rasa (3) had an accident while playing and both of her feet were cut off by a mowing machine.", "May 01, 1983", "https://web.archive.org/web/20210506122316id_/https://www.worldpressphoto.org/getmedia/ad2e0637-9b03-4d06-97e6-fb0d35e515f0/1984-Valery-Khristoforov-STS-HM-BC-(1)?maxsidesize=1920&resizemode=force"],
+    ],
+    "1985/sebastiao-ribeiro-salgado-gns": [
+      [8, "213598c4-97c1-401f-8994-c91897b6caba/1985-Sebastiao-Ribeiro-Salgado-GNS1-HL", "The refugee camps of Korem and Bathi in famine stricken Ethiopia.", "January 01, 1984", "https://web.archive.org/web/20240604211130id_/https://www.worldpressphoto.org/getmedia/213598c4-97c1-401f-8994-c91897b6caba/1985-Sebastiao-Ribeiro-Salgado-GNS1-HL?maxsidesize=1920&resizemode=force"],
+    ],
+    "1986/anthony-suau": [
+      [4, "cfcb3207-8d8f-44ff-a710-a75fd59ce1d7/1986-Anthony-Suau-SNS2-DH", "Rescue workers use hose-pipes to clean survivors of the eruption of Nevado del Ruiz volcano in Colombia. The eruption caused a massive avalanche of mud. Residents of Armero were notified not to be alarmed, but within minutes the town virtually disappeared and over 23,000 died.", "November 01, 1985", "https://web.archive.org/web/20201114105958id_/https://www.worldpressphoto.org/getmedia/cfcb3207-8d8f-44ff-a710-a75fd59ce1d7/1986-Anthony-Suau-SNS2-DH?maxsidesize=1920&resizemode=force"],
+      [5, "9f62898c-b9ce-4967-bd10-b7fb7e28df62/1986-Anthony-Suau-SNS2-EH", "Rescue workers use care for survivors of the eruption of Nevado del Ruiz volcano in Colombia. The volcano caused a massive avalanche of mud. Residents of Armero were notified not to be alarmed, but within minutes the town virtually disappeared and over 23,000 died.", "November 01, 1985", "https://web.archive.org/web/20201113174820id_/https://www.worldpressphoto.org/getmedia/9f62898c-b9ce-4967-bd10-b7fb7e28df62/1986-Anthony-Suau-SNS2-EH?maxsidesize=1920&resizemode=force"],
+      [7, "314da9d4-abaa-4232-bcc7-bef58a1da3da/1986-Anthony-Suau-SNS2-GH", "Rescue workers care for survivors of the eruption of Nevado del Ruiz volcano in Colombia. The volcano caused a massive avalanche of mud. Residents Armero were notified not to be alarmed, but within minutes the town virtually disappeared and over 23,000 died.", "November 01, 1985", "https://web.archive.org/web/20201114105955id_/https://www.worldpressphoto.org/getmedia/314da9d4-abaa-4232-bcc7-bef58a1da3da/1986-Anthony-Suau-SNS2-GH?maxsidesize=1920&resizemode=force"],
+      [8, "6c5c9801-b213-452d-a7d0-3cc03e9046e7/1986-Anthony-Suau-SNS2-HH", "Rescue workers use hose-pipes to clean survivors of the eruption of Nevado del Ruiz volcano in Colombia. The volcano caused a massive avalanche of mud. Residents of Armero were notified not to be alarmed, but within minutes the town virtually disappeared and over 23,000 died.", "November 01, 1985", "https://web.archive.org/web/20201119162343id_/https://www.worldpressphoto.org/getmedia/6c5c9801-b213-452d-a7d0-3cc03e9046e7/1986-Anthony-Suau-SNS2-HH?maxsidesize=1920&resizemode=force"],
+    ],
+    "1986/mary-ellen-mark-gns": [
+      [5, "359baf59-743e-4304-93f8-ecc3aebd77fc/1986-Mary-Ellen-Mark-GNS2-EK", "Chekole Debasser (4) died from starvation complicated by mumps and diarrhoea, in Korem Camp, a famine relief camp 250 miles north of Addis Ababa, Ethiopia.", "May 01, 1985", "https://web.archive.org/web/20201114165950id_/https://www.worldpressphoto.org/getmedia/359baf59-743e-4304-93f8-ecc3aebd77fc/1986-Mary-Ellen-Mark-GNS2-EK?maxsidesize=1920&resizemode=force"],
+      [11, "c56cc1bd-4ab7-4570-9bb3-652c192750a1/1986-Mary-Ellen-Mark-GNS2-KK", "The body of a 28-year-old woman is washed for a Muslim burial by her mother and aunt in Korem camp, a famine relief camp 250 miles north of Addis Ababa, Ethiopia.", "May 01, 1985", "https://web.archive.org/web/20201118100323id_/https://www.worldpressphoto.org/getmedia/c56cc1bd-4ab7-4570-9bb3-652c192750a1/1986-Mary-Ellen-Mark-GNS2-KK?maxsidesize=1920&resizemode=force"],
+    ],
+    "1986/vladimir-vyatkin-sats": [
+      [5, "c3f00d4f-61ec-40b5-993b-bd9a908a9137/1986-Vladimir-Vyatkin-STS1-EJ", "Vakhtang Nemsadze, chief pediatric surgeon at the Filatov Children's Hospital No. 13 in Moscow, checks the progress of a young patient who has lost a leg.", "October 01, 1985", "https://web.archive.org/web/20201116161054id_/https://www.worldpressphoto.org/getmedia/c3f00d4f-61ec-40b5-993b-bd9a908a9137/1986-Vladimir-Vyatkin-STS1-EJ?maxsidesize=1920&resizemode=force"],
+    ],
+    "1988/wolfgang-kunz": [
+      [3, "307ba850-2af3-4b3e-a376-ae8043747ad0/1988-Wolfgang-Kunz-STS2-CJ", "After undergoing a bone marrow transplant, Marcel (5) has to spend two weeks in a sterile tent, because the operation had left him defenseless against infection. Direct body contact, even with his mother, was strictly prohibited.", "January 01, 1987", "https://web.archive.org/web/20240604220652id_/https://www.worldpressphoto.org/getmedia/307ba850-2af3-4b3e-a376-ae8043747ad0/1988-Wolfgang-Kunz-STS2-CJ?maxsidesize=650&resizemode=force", "https://web.archive.org/web/20211124085832id_/https://www.worldpressphoto.org/getmedia/307ba850-2af3-4b3e-a376-ae8043747ad0/1988-Wolfgang-Kunz-STS2-CJ?maxsidesize=1920&resizemode=force"],
+      [4, "5f97694b-1267-4f51-ad38-14e978fac6ec/1988-Wolfgang-Kunz-STS2-DJ", "After undergoing a bone marrow transplant, Marcel (5) has to spend two weeks in a sterile tent, because the operation had left him defenseless against infection. Direct body contact, even with his mother, was strictly prohibited.", "January 01, 1987", "https://web.archive.org/web/20211124085832id_/https://www.worldpressphoto.org/getmedia/5f97694b-1267-4f51-ad38-14e978fac6ec/1988-Wolfgang-Kunz-STS2-DJ?maxsidesize=1920&resizemode=force"],
+      [6, "e518ef6e-2882-49ee-a2bf-cebd1406735b/1988-Wolfgang-Kunz-STS2-FJ", "After undergoing a bone marrow transplant, Marcel (5) has to spend two weeks in a sterile tent, because the operation had left him defenseless against infection. Direct body contact, even with his mother, was strictly prohibited.", "January 01, 1987", "https://web.archive.org/web/20211124085842id_/https://www.worldpressphoto.org/getmedia/e518ef6e-2882-49ee-a2bf-cebd1406735b/1988-Wolfgang-Kunz-STS2-FJ?maxsidesize=1920&resizemode=force"],
+    ],
+    "1990/miguel-fairbanks": [
+      [8, "31cb0ae7-0391-41f6-a4d4-71a60776dbd3/1990-Miguel-Fairbanks-DLS1-HJ", "Train surfing in Rio de Janeiro: Jose Minenes de Lira (14) was killed instantly when he hit the 3,300 volt wire and was thrown from the train while train surfing. For a 'surfista' this was a typical death. The sport of train surfing, cost 144 youths their lives in one year.", "January 01, 1989", "https://web.archive.org/web/20220115124505id_/https://www.worldpressphoto.org/getmedia/31cb0ae7-0391-41f6-a4d4-71a60776dbd3/1990-Miguel-Fairbanks-DLS1-HJ?maxsidesize=1920&resizemode=force"],
+    ],
+    "1994/ricardo-davila-wood": [
+      [1, "6e6bd3ac-5fc7-4ec3-8c2f-c5858f514c99/1994-Ricardo-Davila-Wood-PNS2-AK", "In the last three years, more than 12,000 children and some 1,700 adults from Ukraine, Russia and Belarus have traveled to Cuba to receive treatment for diseases resulting from the Chernobyl nuclear disaster. At a hospital in a seaside resort some 250 doctors and nurses work at the former summer camp, where the patients are treated free of charge. Most of them suffer from leukemia, other blood disorders and various types of cancer. They stay at the hospital, surrounded by parks and sandy beaches, for eight weeks to two years.", "January 01, 1993", "https://web.archive.org/web/20230307165634id_/https://www.worldpressphoto.org/getmedia/6e6bd3ac-5fc7-4ec3-8c2f-c5858f514c99/1994-Ricardo-Davila-Wood-PNS2-AK?maxsidesize=1920&resizemode=force"],
+    ],
+    "1994/ronald-frommann-sats": [
+      [6, "9cf1fdb1-1197-487d-b65e-d545acaf6cf8/1994-Ronald-Frommann-STS3-FL", "This neonatal center specializes in high-risk and premature births. Infants born three months early, some weighing as little as 500 grams, are no exception here. They are kept alive with the latest techniques and around-the-clock nursing care, but even so, most babies born before the 26th week of pregnancy suffer permanent damage.", "January 01, 1993", "https://web.archive.org/web/20211118095635id_/https://www.worldpressphoto.org/getmedia/9cf1fdb1-1197-487d-b65e-d545acaf6cf8/1994-Ronald-Frommann-STS3-FL?maxsidesize=1920&resizemode=force"],
+    ],
+    "1995/tom-stoddart": [
+      [7, "f4e2785f-5320-4f89-be1e-bc0feecceee1/1995-Tom-Stoddart-GNS1-GL", "Bodies are hastily shoveled into a mass grave. Chaos and suffering in the border area near Goma, where over a million Rwandans have sought sanctuary from the horrendous civil war in their own country. The Red Cross erected tents in this area for 4,000 abandoned children in dire need of help. Hospital facilities had not yet been established and without the equipment to drill wells or dig latrines, little could be done to stop the cholera epidemic spreading. Within 24 hours of the first case being confirmed, more than 800 people died of the disease.", "July 01, 1994", "https://web.archive.org/web/20220408032947id_/https://www.worldpressphoto.org/getmedia/f4e2785f-5320-4f89-be1e-bc0feecceee1/1995-Tom-Stoddart-GNS1-GL?maxsidesize=650&resizemode=force", "https://web.archive.org/web/20211118114440id_/https://www.worldpressphoto.org/getmedia/f4e2785f-5320-4f89-be1e-bc0feecceee1/1995-Tom-Stoddart-GNS1-GL?maxsidesize=1920&resizemode=force"],
+      [9, "f457b2dc-4bc8-4995-acf2-50d68cf0376c/1995-Tom-Stoddart-GNS1-IL", "An emaciated child is held upright by an aid worker. Chaos and suffering in the border area near Goma, where over a million Rwandans have sought sanctuary from the horrendous civil war in their own country. The Red Cross erected tents in this area for 4,000 abandoned children in dire need of help. Hospital facilities had not yet been established and without the equipment to drill wells or dig latrines, little could be done to stop the cholera epidemic spreading. Within 24 hours of the first case being confirmed, more than 800 people died of the disease.", "July 01, 1994", "https://web.archive.org/web/20211118114443id_/https://www.worldpressphoto.org/getmedia/f457b2dc-4bc8-4995-acf2-50d68cf0376c/1995-Tom-Stoddart-GNS1-IL?maxsidesize=1920&resizemode=force"],
+    ],
+    "1996/paul-lowe": [
+      [7, "f46fa0f3-1346-4012-88aa-af5844f548a8/1996-Paul-Lowe-SNS2-GL", "The aftermath of the tragedy. Violence had erupted anew when Tutsi soldiers of the Rwandan army massacred Hutus in a refugee camp. Plans to close the camp went badly wrong, and in the confusion the soldiers opened fire. The number of casualties, put at 2,000 by the media, was contested by the government who insisted no more than 300 were killed.", "April 01, 1995", "https://web.archive.org/web/20210715220258id_/https://www.worldpressphoto.org/getmedia/f46fa0f3-1346-4012-88aa-af5844f548a8/1996-Paul-Lowe-SNS2-GL?maxsidesize=1920&resizemode=force"],
+      [9, "56276a47-1941-4923-85c6-0b27957dfd67/1996-Paul-Lowe-SNS2-IL", "Orphaned children are watched over by a soldier. Violence had erupted anew when Tutsi soldiers of the Rwandan army massacred Hutus in a refugee camp. Plans to close the camp went badly wrong, and in the confusion the soldiers opened fire. The number of casualties, put at 2,000 by the media, was contested by the government who insisted no more than 300 were killed.", "April 01, 1995", "https://web.archive.org/web/20210715220539id_/https://www.worldpressphoto.org/getmedia/56276a47-1941-4923-85c6-0b27957dfd67/1996-Paul-Lowe-SNS2-IL?maxsidesize=1920&resizemode=force"],
+    ],
+    "1998/fernando-moleres": [
+      [9, "43531c53-3510-400b-86b7-28efdc7c6a3e/1998-Fernando-Moleres-DLS3-IL", "Teenage prostitutes wait for clients near the tourist hotels. Estimates from the International Labor Organization indicate that in 1997 250 million children - five times as many as 1992 - were involved in child labor all over the world. The problem is visualized in this story, shot in Central and South America, Africa and Asia.", "January 01, 1997", "https://web.archive.org/web/20211118104828id_/https://www.worldpressphoto.org/getmedia/43531c53-3510-400b-86b7-28efdc7c6a3e/1998-Fernando-Moleres-DLS3-IL?maxsidesize=1920&resizemode=force"],
+    ],
+    "1999/tom-stoddart": [
+      [1, "0a6cc47c-d352-43cb-befb-ed1145aaafcc/1999-Tom-Stoddart-GNS2-AL", "For 15 years Sudan has been gripped by civil war between the Muslim government in the north and the animist and Christian people of the south. More than a million have had to flee their homes in southern Sudan. Famine has resulted as refugees are unable to settle and produce their own food. The region around the village of Ajiep, inhabited by the Dinka tribe, was one of the worst hit. Thousands flocked to food centers set up in the village by UNICEF and Médecins Sans Frontières. Only children below 60 per cent of their ideal body weight were admitted. More than 100 people died a day at Ajiep.", "January 01, 1998", "https://web.archive.org/web/20211118095459id_/https://www.worldpressphoto.org/getmedia/0a6cc47c-d352-43cb-befb-ed1145aaafcc/1999-Tom-Stoddart-GNS2-AL?maxsidesize=1920&resizemode=force"],
+      [3, "53da48ef-d92f-4a89-9877-de4923c5d70b/1999-Tom-Stoddart-GNS2-CL", "For 15 years Sudan has been gripped by civil war between the Muslim government in the north and the animist and Christian people of the south. More than a million have had to flee their homes in southern Sudan. Famine has resulted as refugees are unable to settle and produce their own food. The region around the village of Ajiep, inhabited by the Dinka tribe, was one of the worst hit. Thousands flocked to food centers set up in the village by UNICEF and Médecins Sans Frontières. Only children below 60 per cent of their ideal body weight were admitted. More than 100 people died a day at Ajiep.", "January 01, 1998", "https://web.archive.org/web/20211118095450id_/https://www.worldpressphoto.org/getmedia/53da48ef-d92f-4a89-9877-de4923c5d70b/1999-Tom-Stoddart-GNS2-CL?maxsidesize=1920&resizemode=force"],
+      [4, "85bf8be1-0bc5-4ffb-a5f2-c704cb3d6c06/1999-Tom-Stoddart-GNS2-DL", "For 15 years Sudan has been gripped by civil war between the Muslim government in the north and the animist and Christian people of the south. More than a million have had to flee their homes in southern Sudan. Famine has resulted as refugees are unable to settle and produce their own food. The region around the village of Ajiep, inhabited by the Dinka tribe, was one of the worst hit. Thousands flocked to food centers set up in the village by UNICEF and Médecins Sans Frontières. Only children below 60 per cent of their ideal body weight were admitted. More than 100 people died a day at Ajiep.", "January 01, 1998", "https://web.archive.org/web/20211118095457id_/https://www.worldpressphoto.org/getmedia/85bf8be1-0bc5-4ffb-a5f2-c704cb3d6c06/1999-Tom-Stoddart-GNS2-DL?maxsidesize=1920&resizemode=force"],
+      [9, "5ef735d3-d897-43c3-bfcf-f6a056bbcf43/1999-Tom-Stoddart-GNS2-IL", "A woman gives birth as a man dies in the same hut. For 15 years Sudan has been gripped by civil war between the Muslim government in the north and the animist and Christian people of the south. More than a million have had to flee their homes in southern Sudan. Famine has resulted as refugees are unable to settle and produce their own food. The region around the village of Ajiep, inhabited by the Dinka tribe, was one of the worst hit. Thousands flocked to food centers set up in the village by UNICEF and Médecins Sans Frontières. Only children below 60 per cent of their ideal body weight were admitted. More than 100 people died a day at Ajiep.", "January 01, 1998", "https://web.archive.org/web/20211118095508id_/https://www.worldpressphoto.org/getmedia/5ef735d3-d897-43c3-bfcf-f6a056bbcf43/1999-Tom-Stoddart-GNS2-IL?maxsidesize=1920&resizemode=force"],
+      [11, "b2a94911-59f9-4be4-ac96-ea8c5f452e5d/1999-Tom-Stoddart-GNS2-KL", "For 15 years Sudan has been gripped by civil war between the Muslim government in the north and the animist and Christian people of the south. More than a million have had to flee their homes in southern Sudan. Famine has resulted as refugees are unable to settle and produce their own food. The region around the village of Ajiep, inhabited by the Dinka tribe, was one of the worst hit. Thousands flocked to food centers set up in the village by UNICEF and Médecins Sans Frontières. Only children below 60 per cent of their ideal body weight were admitted. More than 100 people died a day at Ajiep.", "January 01, 1998", "https://web.archive.org/web/20211118095448id_/https://www.worldpressphoto.org/getmedia/b2a94911-59f9-4be4-ac96-ea8c5f452e5d/1999-Tom-Stoddart-GNS2-KL?maxsidesize=1920&resizemode=force"],
+      [12, "5e541b4e-3a21-4d96-941b-005780b007cb/1999-Tom-Stoddart-GNS2-LL", "For 15 years Sudan has been gripped by civil war between the Muslim government in the north and the animist and Christian people of the south. More than a million have had to flee their homes in southern Sudan. Famine has resulted as refugees are unable to settle and produce their own food. The region around the village of Ajiep, inhabited by the Dinka tribe, was one of the worst hit. Thousands flocked to food centers set up in the village by UNICEF and Médecins Sans Frontières. Only children below 60 per cent of their ideal body weight were admitted. More than 100 people died a day at Ajiep.", "January 01, 1998", "https://web.archive.org/web/20211118095505id_/https://www.worldpressphoto.org/getmedia/5e541b4e-3a21-4d96-941b-005780b007cb/1999-Tom-Stoddart-GNS2-LL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2002/erik-refner-pns": [
+      [6, "f8b907a4-2d77-48d7-ace2-337b4845d37c/2002-Erik-Refner-PNS2-FI", "A child is being weighed in a Médecins sans Frontières clinic.", "June 09, 2001", "https://web.archive.org/web/20220313064352id_/https://www.worldpressphoto.org/getmedia/f8b907a4-2d77-48d7-ace2-337b4845d37c/2002-Erik-Refner-PNS2-FI?maxsidesize=1920&resizemode=force"],
+    ],
+    "2002/francesco-zizola": [
+      [3, "540b082d-dfe6-46e5-8a3c-48b11988375f/2002-Francesco-Zizola-DLS2-CL", "A Nuba woman carries water in Kalkada village, Nuba Mountains, Sudan. In the mountains of central Sudan, the Nuba people struggle to preserve a culture under threat. The Nuba have lived in the inaccessible and remote region for hundreds of years. However, their numbers are dwindling, as fierce fighting between government troops and the Sudan People's Liberation Army forces thousands to flee, moving to urban centers for food and shelter. Displaced, or forced to hide in caves, they also face hostility from the fundamentalist Muslim government who has declared Nuba Mountain Islam to be heretical.", "March 01, 1999", "https://web.archive.org/web/20211029065249id_/https://www.worldpressphoto.org/getmedia/540b082d-dfe6-46e5-8a3c-48b11988375f/2002-Francesco-Zizola-DLS2-CL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2004/philip-blenkinsop": [
+      [8, "353e4f4e-4638-434f-a430-b543095156bd/2004-Philip-Blenkinsop-PNS1-HL", "Yaeng Hua (9), has not spoken since a mortar attack killed his parents, and left him with multiple shrapnel injuries and a broken jaw, Laos. The Hmong ethnic minority sided with the United States army during the Vietnam War and follow-up conflicts in Laos and Cambodia. Members of a CIA-backed militia, they assisted downed US pilots and disrupted North Vietnamese supply routes. As the US government stopped its support for the Hmong after the war, a third of the Hmong population is thought to have left the country, those remaining suffering the consequences of their support for the Americans. Many were forced to migrate to areas where they were unable to carry out their traditional occupation of agriculture, and isolated pockets are reported to be fighting a low-level guerilla war against the Lao government. The leader of the aysomboune camp of Hmong, Moua Toua Ther, recorded his group as numbering 7,000 people in 1975. Today there are around 800 left.", "January 17, 2003", "https://web.archive.org/web/20210514013044id_/https://www.worldpressphoto.org/getmedia/353e4f4e-4638-434f-a430-b543095156bd/2004-Philip-Blenkinsop-PNS1-HL?maxsidesize=1920&resizemode=force"],
+      [12, "012da897-35e4-41c6-858d-7740d5bc087f/2004-Philip-Blenkinsop-PNS1-LL", "The Hmong ethnic minority sided with the United States army during the Vietnam War and follow-up conflicts in Laos and Cambodia. Members of a CIA-backed militia, they assisted downed US pilots and disrupted North Vietnamese supply routes. As the US government stopped its support for the Hmong after the war, a third of the Hmong population is thought to have left the country, those remaining suffering the consequences of their support for the Americans. Many were forced to migrate to areas where they were unable to carry out their traditional occupation of agriculture, and isolated pockets are reported to be fighting a low-level guerilla war against the Lao government. The leader of the aysomboune camp of Hmong, Moua Toua Ther, recorded his group as numbering 7,000 people in 1975. Today there are around 800 left.", "January 17, 2003", "https://web.archive.org/web/20210513022416id_/https://www.worldpressphoto.org/getmedia/012da897-35e4-41c6-858d-7740d5bc087f/2004-Philip-Blenkinsop-PNS1-LL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2005/jan-grarup": [
+      [3, "88b8a264-499f-4ece-8897-f4cd063aacd6/2005-Jan-Grarup-DLS1-CL", "Hundreds of Roma live in dilapidated housing complexes and makeshift settlements in eastern Slovakia. The Roma form the second largest minority group in Slovakia, yet as a group tend to suffer disproportionately high rates of unemployment, poverty and disease. Most live in extremely deprived conditions, often in camps in marginal or devastated zones, with few facilities. Improved social welfare and human rights legislation, passed by the Slovak government on the eve of the country's joining the European Union in May 2004, does not appear to have reached the ground. Slovak prejudice against the Roma is deep-rooted.", "May 01, 2004", "https://web.archive.org/web/20230815160932id_/https://www.worldpressphoto.org/getmedia/88b8a264-499f-4ece-8897-f4cd063aacd6/2005-Jan-Grarup-DLS1-CL?maxsidesize=650&resizemode=force"],
+    ],
+    "2007/q-sakamaki": [
+      [10, "6ce5ed0a-fa93-45bc-ab23-da26d0c815e4/2007-Q-Sakamaki-PNS1-JK", "Funeral workers prepare a child victim of the violence for mass burial. For decades Sri Lanka has suffered fighting between government forces and Tamil Tiger rebels, who want an independent homeland in the north and east. Despite a four-year-old ceasefire agreement, conflict once again broke out in late 2005 and continued to grow even though both sides at first reaffirmed their commitment to peace.", "June 16, 2006", "https://web.archive.org/web/20210513104411id_/https://www.worldpressphoto.org/getmedia/6ce5ed0a-fa93-45bc-ab23-da26d0c815e4/2007-Q-Sakamaki-PNS1-JK?maxsidesize=1920&resizemode=force"],
+    ],
+    "2008/tim-hetherington-gns": [
+      [10, "5ed1c35e-26ab-448a-a8bf-c124b9f6e6ee/2008-Tim-Hetherington-GNS2-JL", "September - October 2007: A wounded child is carried from a house, following the US air strike targeting insurgents in Yaka Chin village, Korengal Valley, Afghanistan. Nearly three-quarters of all bombs dropped by NATO forces in Afghanistan are dropped on and around the Korengal Valley. Yet much of the fighting is on foot, and ground gained is measured in yards, single hilltops, small patches of forest.", "January 01, 2007", "https://web.archive.org/web/20211226192114id_/https://www.worldpressphoto.org/getmedia/5ed1c35e-26ab-448a-a8bf-c124b9f6e6ee/2008-Tim-Hetherington-GNS2-JL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2009/pep-bonet": [
+      [3, "336d2118-33ed-4a7b-a3b2-c4af07c73ec8/2009-Pep-Bonet-POS2-CL", "'Escarlet Rubi' (12) has been working the streets of San Pedro Sula since he was nine. San Pedro Sula is the second largest city in Honduras and has one of the highest instances of HIV in the country. Transsexual sex workers are particularly vulnerable to infection. Conservative family and religious values mean that gays and transsexuals are often victims of rejection and violence", "May 22, 2008", "https://web.archive.org/web/20211023235258id_/https://www.worldpressphoto.org/getmedia/336d2118-33ed-4a7b-a3b2-c4af07c73ec8/2009-Pep-Bonet-POS2-CL?maxsidesize=1920&resizemode=force"],
+      [7, "37122821-0b69-4014-a4c2-dbe0305e2b11/2009-Pep-Bonet-POS2-GL", "'Escarlet Rubi' (12) was raped at the age of five, and has been a sex worker in San Pedro Sula for three years. San Pedro Sula is the second largest city in Honduras and has one of the highest instances of HIV in the country. Transsexual sex workers are particularly vulnerable to infection. Conservative family and religious values mean that gays and transsexuals are often victims of rejection and violence.", "May 25, 2008", "https://web.archive.org/web/20211026225138id_/https://www.worldpressphoto.org/getmedia/37122821-0b69-4014-a4c2-dbe0305e2b11/2009-Pep-Bonet-POS2-GL?maxsidesize=1920&resizemode=force"],
+      [12, "f8f4ecd6-1774-4085-b7cf-64d45da1f88c/2009-Pep-Bonet-POS2-LL", "'Escarlet Rubi' (12) has been working the streets of San Pedro Sula since he was nine, after being kicked out of the family home for being gay. San Pedro Sula is the second largest city in Honduras and has one of the highest instances of HIV in the country. Transsexual sex workers are particularly vulnerable to infection. Conservative family and religious values mean that gays and transsexuals are often victims of rejection and violence.", "May 19, 2008", "https://web.archive.org/web/20211023235306id_/https://www.worldpressphoto.org/getmedia/f8f4ecd6-1774-4085-b7cf-64d45da1f88c/2009-Pep-Bonet-POS2-LL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2010/gihan-tubbeh": [
+      [9, "25159e9c-22db-4c35-aee8-6b9a99199aa6/2010-Gihan-Tubbeh-DLS1-JK", "Adrian, 13, has autism and lives in Lima, Peru. His nanny washes him during his bath. Adrian loves water.", "July 18, 2009", "https://web.archive.org/web/20201026110142id_/https://www.worldpressphoto.org/getmedia/25159e9c-22db-4c35-aee8-6b9a99199aa6/2010-Gihan-Tubbeh-DLS1-JK?maxsidesize=1920&resizemode=force"],
+    ],
+    "2014/carla-kogelman": [
+      [2, "71f152a8-ccb8-4601-aec8-9cf9758d0c11/2014-Carla-Kogelman-POS1-BL", "Hannah (7) and Alena (9) are two sisters who live in Merkenbrechts, a village of 170 inhabitants in Waldviertel, an isolated rural area of Austria, near the Czech border. The girls have two older brothers, but spend much of their time together in a carefree life, swimming, playing outdoors, and engrossed in games around the house.", "August 08, 2012", "https://web.archive.org/web/20210422180556id_/https://www.worldpressphoto.org/getmedia/71f152a8-ccb8-4601-aec8-9cf9758d0c11/2014-Carla-Kogelman-POS1-BL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2014/nikita-shokhov": [
+      [2, "71d665d7-907e-4f63-a163-cdac847bfb4e/2014-Nikita-Shokhov-PSS3-BJ", "Utrish, Russia", "August 08, 2013", "https://web.archive.org/web/20210819035934id_/https://www.worldpressphoto.org/getmedia/71d665d7-907e-4f63-a163-cdac847bfb4e/2014-Nikita-Shokhov-PSS3-BJ?maxsidesize=1920&resizemode=force"],
+    ],
+    "2014/robin-hammond": [
+      [1, "e5a9b039-8eac-4a06-8eb6-78105cf4f174/2014-Robin-Hammond-CIS2-AL", "In areas of crisis—in failed states, in refugee camps, in countries where the infrastructure has collapsed—the mentally ill are frequently condemned to neglect or lives of misery.", "January 07, 2011", "https://web.archive.org/web/20230121095510id_/https://www.worldpressphoto.org/getmedia/e5a9b039-8eac-4a06-8eb6-78105cf4f174/2014-Robin-Hammond-CIS2-AL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2014/sara-naomi-lewkowicz": [
+      [9, "de49cfdb-51ac-4ceb-a758-07d846064d1d/2014-Sara-Lewkowicz-CIS1-IL", "", "September 02, 2012", "https://web.archive.org/web/20210524212605id_/https://www.worldpressphoto.org/getmedia/de49cfdb-51ac-4ceb-a758-07d846064d1d/2014-Sara-Lewkowicz-CIS1-IL?maxsidesize=1920&resizemode=force"],
+    ],
+    "2018/alain-schroeder": [
+      [9, "94ee4e60-233a-4bfd-b0ba-97fbb3f59d96/2018-Alain-Schroeder-SPS-IJ", "A horse is taken for a cooling bath after a day of racing in Maen Jaran horse races, on Sumbawa Island, Indonesia.", "September 17, 2017", "https://web.archive.org/web/20211211034118id_/https://www.worldpressphoto.org/getmedia/94ee4e60-233a-4bfd-b0ba-97fbb3f59d96/2018-Alain-Schroeder-SPS-IJ?maxsidesize=1920&resizemode=force"],
+    ],
+    "2018/carla-kogelman": [
+      [9, "35a294df-eede-440c-a543-7d195da5084b/2018-Carla-Kogelman-LTPG-EAD", "Celine and Alena watch as Hannah takes a pee.", "August 08, 2012", "https://web.archive.org/web/20210910031845id_/https://www.worldpressphoto.org/getmedia/35a294df-eede-440c-a543-7d195da5084b/2018-Carla-Kogelman-LTPG-EAD?maxsidesize=1920&resizemode=force"],
+    ],
+    "2018/fausto-podavini": [
+      [5, "044d9881-8487-465c-8bfa-e04faf93abe0/2018-Fausto-Podavini-LTPG-ADAD", "A child plays in the sand near a government storage depot, in Omorate, Omo Valley, Ethiopia.", "November 19, 2017", "https://web.archive.org/web/20211222034933id_/https://www.worldpressphoto.org/getmedia/044d9881-8487-465c-8bfa-e04faf93abe0/2018-Fausto-Podavini-LTPG-ADAD?maxsidesize=1920&resizemode=force"],
+    ],
+    "2018/heba-khamis": [
+      [1, "aa346eb7-064a-490d-8e23-9cca9c0c551c/2018-Heba-Khamis-CIS-AJ", "Veronica (28) massages the breasts of her daughter Michelle (10) while her other children watch, in East Cameroon.", "November 07, 2016", "https://web.archive.org/web/20230308152752id_/https://www.worldpressphoto.org/getmedia/aa346eb7-064a-490d-8e23-9cca9c0c551c/2018-Heba-Khamis-CIS-AJ?maxsidesize=1920&resizemode=force"],
+    ],
+    "2018/ivor-prickett-gns": [
+      [9, "21177076-e063-457f-9afa-fd3815bac3e5/2018-Ivor-Prickett-GNS-IJ", "An unidentified young boy, who was carried out of the last ISIS-controlled area of the Old City by a man suspected of being a militant, is washed and cared for by Iraqi Special Forces soldiers. The soldiers suspected that the man had used the boy as a human shield in order to try to escape, as he did not know the child’s name.", "July 12, 2017", "https://web.archive.org/web/20210419122912id_/https://www.worldpressphoto.org/getmedia/21177076-e063-457f-9afa-fd3815bac3e5/2018-Ivor-Prickett-GNS-IJ?maxsidesize=1920&resizemode=force"],
+    ],
+  
+  /* RESTORED:END */ };
+  const ARCHIVE = {};
+  for (const key in RESTORED) {
+    RESTORED[key].forEach(a => {
+      if (a[4] && /^[0-9a-f]{8}-/.test(a[1])) ARCHIVE[a[1].split('/')[0]] = { small: a[4], full: a[5] || a[4] };
+    });
+  }
   // the site has no usable copy of these files at one particular size: it answers with an empty file,
   // or with a redirect to its own error page. The next size up is fine in each case.
   // 2019 Chris McGrath at 800 px; at 1920 px the seven 2007 Braschler/Fischer files of the POS2 story,
@@ -699,9 +861,64 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   // the site's privacy notice and its reading list sit inside some story texts and captions
   const NOTICE = /^(More information$|Imaging Famine project|"Imaging Famine"|Through a Glass Darkly|How should vulnerable children|What.s the Point of Conflict|Why take and distribute|Too Young to Wed|Cry, the Pitiless Land|Photographer as Witness|Photographer Sara Naomi|In an assignment for TIME)/;
   function tidy(t) {
-    if (!t || t.indexOf('As part of a review of our online archive') < 0) return t || '';
+    if (!t) return '';
+    // the scraper kept the archive's own note in front of the original caption
+    t = String(t).replace(/^\s*Original caption from World Press Photo \(\d{4}\)\s*/i, '');
+    if (t.indexOf('As part of a review of our online archive') < 0) return t;
     const lines = t.split('\n').map(l => l.replace(/\s*As part of a review of our online archive.*$/, '').trim());
     return lines.filter((l, i) => l && !NOTICE.test(l) && lines.indexOf(l) === i).join('\n');
+  }
+  // Old entries repeat the story's own text at the end of every caption, after the part about this
+  // photograph. A sentence that most captions of the entry share is that repeated part: it is moved to
+  // its own paragraph, so the description of the photograph reads alone.
+  const ABBR = /(?:^|[\s(])(?:mr|mrs|ms|dr|prof|st|no|vs|jr|sr|e\.g|i\.e|u\.s|u\.k|u\.n|a\.m|p\.m)$/i;
+  function sentences(t) {
+    const out = [];
+    let buf = '';
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      buf += ch;
+      if (ch !== '.' && ch !== '!' && ch !== '?') continue;
+      let j = i + 1;
+      while (j < t.length && /["')\]’”]/.test(t[j])) { buf += t[j]; j++; }
+      if (j < t.length && !/\s/.test(t[j])) continue;
+      const tail = buf.trim().replace(/[.!?"')\]’”]+$/, '');
+      const word = (tail.match(/[A-Za-z.]+$/) || [''])[0];
+      if (ch === '.' && (ABBR.test(word) || /^[A-Za-z]$/.test(word))) continue;
+      out.push(buf.trim());
+      buf = '';
+      i = j - 1;
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out;
+  }
+  const flatCap = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  function boilerplate(caps) {
+    const n = caps.filter(c => c && c.trim()).length;
+    if (n < 3) return new Set();
+    const count = new Map();
+    caps.forEach(c => {
+      if (!c) return;
+      const seen = new Set();
+      sentences(c).forEach(s => {
+        const k = flatCap(s);
+        if (k.length < 60 || seen.has(k)) return;
+        seen.add(k);
+        count.set(k, (count.get(k) || 0) + 1);
+      });
+    });
+    const need = Math.max(3, Math.ceil(n / 2));
+    const out = new Set();
+    count.forEach((v, k) => { if (v >= need) out.add(k); });
+    return out;
+  }
+  function splitCaption(text, boiler) {
+    const ss = sentences(String(text || ''));
+    let keep = ss.length;
+    while (keep > 0 && boiler.has(flatCap(ss[keep - 1]))) keep--;
+    const spec = ss.slice(0, keep).join(' ').trim();
+    const rep = ss.slice(keep).join(' ').trim();
+    return spec ? [spec, rep] : ['', rep];
   }
   function expandYear(y, c) {
     const stories = (c.stories || []).map(st => {
@@ -710,20 +927,44 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       const photos = [];
       let date = '', n = 0;
       (st.p || []).forEach(a => {
-        const caption = typeof a[1] === 'number' ? photos[a[1]].caption : tidy(a[1]);
+        const caption = typeof a[1] === 'number' ? (photos[a[1]] ? photos[a[1]].caption : '') : tidy(a[1]);
         if (a[2] != null) date = a[2];
         n = a[3] || n + 1;
-        photos.push({ src: /^https?:/.test(a[0]) ? a[0] : IMG + a[0] + SIZE, caption: caption, href: base + n, date: date });
+        const key = String(a[0]).split('/')[0];
+        const place = (/^https?:/.test(a[0]) ? '' : (window.PLACES[key] || '')) ||
+                      (REGION_GROUPS[st.group] ? st.group : '');
+        photos.push({ src: /^https?:/.test(a[0]) ? a[0] : IMG + a[0] + SIZE, caption: caption, href: base + n, date: date, place: place, n: n });
+      });
+      // photographs of this entry that World Press Photo withholds and the scraper therefore never stored
+      if (RESTORED[y + '/' + st.id]) {
+        RESTORED[y + '/' + st.id].forEach(a => {
+          const key = a[1].split('/')[0];
+          if (photos.some(p => p.src.indexOf(key) >= 0)) return;
+          const place = (window.PLACES[key] || '') || (REGION_GROUPS[st.group] ? st.group : '');
+          photos.push({ src: IMG + a[1] + SIZE, caption: tidy(a[2]), href: base + a[0], date: a[3], place: place, n: a[0], withheld: true });
+        });
+        photos.sort((p, q) => (p.n || 0) - (q.n || 0));
+      }
+      const boiler = boilerplate(photos.map(p => p.caption));
+      photos.forEach(p => {
+        const parts = splitCaption(p.caption, boiler);
+        p.repeat = parts[0] ? parts[1] : '';
+        p.caption = parts[0] || parts[1];
       });
       return {
         id: st.id, title: st.title || '', author: st.author || '', company: (st.company || '').replace(/<[^>]*>/g, ''), award: st.award || '',
         group: st.group || '', category: st.category || '', prize: st.prize || '', href: href, also: st.also || [],
         y: st.y || 0, photos: photos, story: st.story === 0 ? (photos[0] ? photos[0].caption : '') : tidy(st.story)
       };
-    });
+    }).filter(st => st.photos.length);
     return { year: y, regional: !!c.regional, groups: c.groups || [], stories: stories };
   }
-  window.WPP_LOAD = (y, c) => { window.WPP[y] = expandYear(y, c); };
+  window.WPP_LOAD = (y, c) => { (window.WPP_RAW = window.WPP_RAW || {})[y] = c; window.WPP[y] = expandYear(y, c); };
+  // places: one file per contest year, data/places/<year>.js, loaded just before the year itself
+  window.PLACES = window.PLACES || {};
+  window.WPP_PLACES = (y, table) => { Object.assign(window.PLACES, table); };
+  // the contest's own regional groups double as the continent when a photograph names no country
+  const REGION_GROUPS = { 'Africa': 1, 'Asia-Pacific and Oceania': 1, 'Europe': 1, 'North and Central America': 1, 'South America': 1, 'West, Central, and South Asia': 1 };
   const loadingYears = {};
   function loadYear(y) {
     if (window.WPP[y]) return Promise.resolve(window.WPP[y]);
@@ -746,6 +987,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       };
       sc.onload = done;
       sc.onerror = done;
+      sc.async = false;
+      // the places of this year's photographs, a small optional file loaded first (a missing one is fine)
+      const places = document.createElement('script');
+      places.async = false;
+      places.src = 'data/places/' + (y === ALL ? 'winners' : y) + '.js';
+      places.onerror = () => places.remove();
+      document.head.appendChild(places);
       sc.src = 'data/' + (y === ALL ? 'winners' : y) + '.js';
       document.head.appendChild(sc);
     }));
@@ -776,6 +1024,27 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     renderPanel();
     if (started) { show(0); toast(yearName(y) + ' · ' + plural(stories.length, 'entry')); }
     setHash();
+  }
+  // the place tables arrive after the year: rebuild the open year in place, keeping the place
+  function reexpand() {
+    const raw = (window.WPP_RAW || {})[state.year];
+    if (!raw) return;
+    const keep = flat[state.idx] ? flat[state.idx].href : null;
+    const d = expandYear(state.year, raw);
+    window.WPP[state.year] = d;
+    DATA = d;
+    stories = d.stories;
+    orderChapters();
+    if (!chapters.some(c => c.key === state.chapter)) state.chapter = 'all';
+    rebuild('reset');
+    renderSide();
+    renderMain();
+    if (keep && started) {
+      const i = flat.findIndex(x => x.href === keep);
+      if (i >= 0) show(i);
+      else if (flat.length) show(Math.min(state.idx, flat.length - 1));
+    }
+    renderPanel();
   }
 
   /* ------------------------------------------------------------ views */
@@ -824,7 +1093,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     flat = []; storyStart = [];
     view.forEach((s, si) => {
       storyStart[si] = flat.length;
-      s.photos.forEach((p, pi) => flat.push({ src: p.src, caption: p.caption, href: p.href, date: p.date, si: si, pi: pi }));
+      s.photos.forEach((p, pi) => flat.push({ src: p.src, caption: p.caption, repeat: p.repeat, href: p.href, date: p.date, place: p.place, withheld: p.withheld, si: si, pi: pi }));
     });
     let i = 0, found = false;
     if (keep) { const f = flat.findIndex(p => p.href === keep); if (f >= 0) { i = f; found = true; } }
@@ -843,16 +1112,40 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
 
   /* ------------------------------------------------------------ library: sidebar */
+  // One size for whatever the year control shows, so "All winners" and a year number read the same:
+  // the largest size at which the longest word the label can carry ("winners") still fits the sidebar.
+  function fitYear() {
+    const b = $('yearBtn'), t = $('yearTxt');
+    if (!b || !t) return;
+    const side = b.parentElement;
+    const cs = getComputedStyle(side);
+    const room = side.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (room <= 0) return;
+    const text = t.textContent;
+    const long = state.year === ALL;
+    t.textContent = 'winners';
+    b.style.fontSize = '92px';
+    const wide = b.scrollWidth;
+    let size = 92;
+    if (wide > room + 1) size = Math.max(38, Math.min(92, Math.floor(92 * room / wide)));
+    b.style.fontSize = size + 'px';
+    t.textContent = text;
+    b.classList.toggle('long', long);
+  }
   function renderSide() {
     $('yearTxt').textContent = state.year === ALL ? 'All winners' : state.year;
-    $('yearBtn').classList.toggle('long', state.year === ALL);
+    fitYear();
     $('sideSub').textContent = state.year === ALL ? plural(stories.length, 'winner') + ' · ' + YEARS[YEARS.length - 1].year + ' to ' + YEARS[0].year : plural(stories.length, 'entry') + ' · ' + plural(nPhotos(stories), 'photograph');
-    $('playTxt').textContent = state.chapter === 'all' ? 'Play ' + (state.year === ALL ? 'all winners' : state.year) : 'Play ' + chapterLabel();
     const box = $('chapList');
     const had = [...box.children].indexOf(document.activeElement);
     box.replaceChildren();
-    $('chapLabel').textContent = state.year === ALL ? 'Decades' : DATA && DATA.regional ? 'Chapters' : 'Categories';
-    chapters.forEach((c, i) => {
+    // "All winners" groups the winners by decade in the main pane; a second row of decades here only looked
+    // like a year filter, so the chapter list is left out of that view
+    const list = state.year === ALL ? [] : chapters;
+    $('chapLabel').hidden = !list.length;
+    box.hidden = !list.length;
+    $('chapLabel').textContent = DATA && DATA.regional ? 'Chapters' : 'Categories';
+    list.forEach((c, i) => {
       const b = el('button', 'chap' + (c.key === state.chapter ? ' on' : ''));
       b.type = 'button';
       if (c.key === state.chapter) b.setAttribute('aria-current', 'true');
@@ -863,7 +1156,18 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (had >= 0 && box.children[had]) box.children[had].focus({ preventScroll: true });
     const on = box.querySelector('.chap.on');
     if (on && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 22;
-    $('themeBtn').textContent = state.theme === 'dark' ? 'Light mode' : 'Dark mode';
+    paintTheme();
+  }
+  // year tiles show how many photographs a contest has: the withheld ones are part of that count now
+  function adjustYears() {
+    YEARS.forEach(y => {
+      if (y.base === undefined) y.base = y.photos;
+      y.photos = y.base;
+    });
+    for (const key in RESTORED) {
+      const y = YEARS.find(v => String(v.year) === key.split('/')[0]);
+      if (y) y.photos += RESTORED[key].length;
+    }
   }
 
   /* ------------------------------------------------------------ library: main */
@@ -922,7 +1226,23 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const cur = currentStoryId();
     if (grouped) {
       const groups = [];
+      // an entry that won the Photo of the Year is also filed under its category as a separate single entry,
+      // so the same photograph appeared twice (top awards, then Singles). Single entries are deduplicated by
+      // photographer and caption; multi-photograph entries are stories in their own right and always stay.
+      const seenPhoto = new Set();
+      const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const photoKey = (s) => {
+        const p = s.photos[0];
+        const cap = norm(p && p.caption);
+        if (cap.length >= 40) return norm(s.author) + '|' + cap.slice(-110);
+        const m = p && String(p.src).match(/getmedia\/([0-9a-f-]{36})\//);
+        return m ? 'id:' + m[1] : 'story:' + s.id;
+      };
       view.forEach((s, si) => {
+        const single = s.photos.length === 1;
+        const id = single ? photoKey(s) : 'story:' + s.id;
+        if (single && seenPhoto.has(id)) return;
+        if (single) seenPhoto.add(id);
         const key = sections ? SECTIONS[rankOf(s)[0]] : s.group;
         let g = groups.find(x => x.key === key);
         if (!g) { g = { key: key, items: [] }; groups.push(g); }
@@ -1001,6 +1321,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if ($('yearPop').classList.contains('open')) { closePops(); return; }
     closePops();
     opener = anchor;
+    adjustYears();
     const pop = $('yearPop');
     pop.innerHTML = '<p class="cap">Contest year<button class="pclose" type="button">Close</button></p>';
     pop.querySelector('.pclose').addEventListener('click', closePops);
@@ -1070,41 +1391,25 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
   function renderPanel() {
     const p = $('panel');
+    adjustYears();
     const had = [...p.querySelectorAll('button')].indexOf(document.activeElement);
     p.replaceChildren();
-    const yr = el('div', 'prow pyr');
-    const cap = yr.appendChild(el('span', 'cap', 'Year<button class="pclose" type="button">Close</button>'));
-    cap.querySelector('.pclose').addEventListener('click', closePops);
-    const ys = el('div', 'pyears');
-    const allB = el('button', 'opt' + (state.year === ALL ? ' on' : ''), 'All winners');
-    allB.type = 'button';
-    allB.addEventListener('click', () => { if (state.year !== ALL) setYear(ALL); });
-    ys.appendChild(el('div')).appendChild(allB);
-    let row = null, dec = null;
-    YEARS.forEach(y => {
-      if (Math.floor(y.year / 10) !== dec) { dec = Math.floor(y.year / 10); row = ys.appendChild(el('div', 'pdec')); }
-      const b = el('button', 'opt' + (y.year === state.year ? ' on' : ''), String(y.year));
-      b.type = 'button';
-      b.addEventListener('click', () => { if (y.year !== state.year) setYear(y.year); });
-      row.appendChild(b);
-    });
-    yr.appendChild(ys);
-    p.appendChild(yr);
-    p.appendChild(optRow('Theme', [['dark', 'Dark'], ['light', 'Light']], state.theme, applyTheme));
+    const head = el('div', 'prow');
+    head.appendChild(el('span', 'cap', 'Settings'));
+    const closeB = el('button', 'pclose', 'Close');
+    closeB.type = 'button';
+    closeB.addEventListener('click', closePops);
+    head.appendChild(closeB);
+    p.appendChild(head);
     p.appendChild(optRow('Image size', QUALITY.map(q => [q, q === 'auto' ? 'Auto' : q]), state.quality, setQuality));
     p.appendChild(optRow('Motion', [['smooth', 'Smooth'], ['instant', 'Instant']], state.motion, (m) => { state.motion = m; store('motion', m); applyMotion(); }));
-    p.appendChild(optRow('Story link', [['0', 'Hidden'], ['1', 'Shown']], state.showLink ? '1' : '0', (v) => {
-      state.showLink = v === '1'; store('link', v);
-      if (flat[state.idx]) renderReader(flat[state.idx], view[flat[state.idx].si]);
-      refit();
-    }));
     const acts = el('div', 'pacts');
-    const lib = el('button', '', started ? 'Library<kbd>L</kbd>' : 'Close<kbd>Esc</kbd>');
+    const lib = el('button', '', started ? 'Gallery<kbd>L</kbd>' : 'Close<kbd>Esc</kbd>');
     lib.type = 'button';
     lib.addEventListener('click', () => { closePops(); if (started) leave(); });
     acts.append(lib);
     if (fsOk) {
-      const fs = el('button', '', (fsEl() ? 'Exit fullscreen' : 'Fullscreen') + '<kbd>F</kbd>');
+      const fs = el('button', '', (fsEl() ? 'Exit full screen' : 'Full screen') + '<kbd>F</kbd>');
       fs.type = 'button';
       fs.addEventListener('click', () => { toggleFs(); setTimeout(renderPanel, 200); });
       acts.append(fs);
@@ -1118,7 +1423,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
         ['Swipe up / down', 'Description on / off'],
         ['Read the story', 'Full story text'],
         ['Pinch', 'Zoom, drag to move, tap to reset'],
-        ['Exit', 'Back to the library']
+        ['Exit', 'Back to the gallery']
       ].map(([k, d]) => '<div class="krow"><span>' + esc(k) + '</span><span>' + esc(d) + '</span></div>').join('');
     } else keys.innerHTML = '<p class="cap">Keys</p>' + [
       [['←', '→'], 'Previous / next photograph'],
@@ -1127,29 +1432,39 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       [['PgUp', 'PgDn'], 'Previous / next entry'],
       [['1', '–', '9'], 'Chapters'],
       [['Y'], 'Change year'],
-      [['L'], 'Library'],
-      [['F'], 'Fullscreen'],
+      [['L'], 'Gallery'],
+      [['F'], 'Full screen'],
       [['D'], 'Light / dark'],
       [['Scroll'], 'Zoom at pointer, drag to move, 0 to reset'],
-      [['Esc'], 'Exit to the library']
+      [['Esc'], 'Exit to the gallery']
     ].map(([k, d]) => '<div class="krow"><span>' + k.map(x => x === '–' ? '–' : '<kbd>' + esc(x) + '</kbd>').join('') + '</span><span>' + esc(d) + '</span></div>').join('');
     p.appendChild(keys);
     if (had >= 0) { const b = p.querySelectorAll('button')[had]; if (b) b.focus({ preventScroll: true }); }
   }
 
   /* ------------------------------------------------------------ settings */
+  const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.3A8.6 8.6 0 0 1 9.7 3.6a8.7 8.7 0 1 0 10.7 10.7z"/></svg>';
+  function paintTheme() {
+    const b = $('themeBtn');
+    // the icon shows what pressing it gives you: a sun while dark, a moon while light
+    b.innerHTML = state.theme === 'dark' ? SUN : MOON;
+    b.title = state.theme === 'dark' ? 'Light mode (D)' : 'Dark mode (D)';
+    b.setAttribute('aria-label', state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
   function applyTheme(v) {
     state.theme = v === 'light' ? 'light' : 'dark';
     root.dataset.theme = state.theme;
     store('theme', state.theme);
-    $('themeBtn').textContent = state.theme === 'dark' ? 'Light mode' : 'Dark mode';
+    paintTheme();
     document.querySelector('meta[name=theme-color]').content = state.theme === 'dark' ? '#0f0f0e' : '#f4f2ec';
     refit();
   }
   function refit() {
+    fitYear();
     if (!started) return;
     fitKey = '';
-    if (readerOpen) layoutReader(true);
+    if (readerOpen) layoutReader();
     if (storyOpen) fitStory();
   }
   const toggleTheme = () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); renderPanel(); };
@@ -1173,6 +1488,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   // Two dozen is still a whole story back and forth, and stays inside a normal memory budget.
   const KEEP_FULL = 24;
   const PARALLEL = 5;
+  const STALL = 15000;         // ms before a silent request is tried again
   function entry(url) {
     let r = cache.get(url);
     if (!r) { r = { url: url, img: null, status: 'idle', waiters: [], tries: 0, used: 0 }; cache.set(url, r); }
@@ -1203,7 +1519,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
   function begin(r) {
     r.status = 'loading';
-    r.startedAt = Date.now();
     const im = new Image();
     im.className = 'layer';
     im.draggable = false;
@@ -1212,11 +1527,11 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     // the request may be cancelled while the picture is still decoding: then it is not loaded
     // a decode that never finishes (a backgrounded tab does not decode) must not hold the queue
     let guard = 0, settled = false;
-    const ok = () => { if (!settled) { settled = true; clearTimeout(guard); if (r.img === im && r.status === 'loading') settle(r, true); } };
+    const finish = () => { settled = true; clearTimeout(guard); clearTimeout(r.stall); };
+    const ok = () => { if (!settled && r.img === im) { finish(); if (r.status === 'loading') settle(r, true); } };
     const failed = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(guard);
+      if (settled || r.img !== im) return;
+      finish();
       if (r.tries++ < 2) { r.status = 'idle'; setTimeout(pump, 600); }
       else settle(r, false);
     };
@@ -1228,14 +1543,21 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       im.decode().then(ok, () => { if (im.naturalWidth && im.naturalHeight) ok(); else failed(); });
     };
     im.onerror = failed;
+    // a request that stalls reports neither success nor failure: give up on it and ask again
+    r.stall = setTimeout(() => { im.onload = im.onerror = null; failed(); im.src = ''; }, STALL);
     im.fetchPriority = wanted[0] === r.url ? 'high' : 'low';
     im.src = nextSource(r);
   }
-  // first the address itself, then another size
+  // first the address itself, then the archive copy of a withheld photograph, then another size
   function nextSource(r) {
-    return r.tries ? retryUrl(r.url) : r.url;
+    if (!r.tries) return r.url;
+    const m = r.url.match(/getmedia\/([0-9a-f-]{36})\//);
+    const copy = m && ARCHIVE[m[1]];
+    if (r.tries === 1 && copy) return copy.full || copy.small;
+    return retryUrl(r.url);
   }
   function cancel(r) {
+    clearTimeout(r.stall);
     r.img.onload = r.img.onerror = null;
     r.img.src = '';
     r.img = null;
@@ -1251,13 +1573,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
   function pump() {
     let active = 0;
-    const now = Date.now();
-    // an entry that has been loading for far longer than any request takes would block the queue for good
-    cache.forEach(r => {
-      if (r.status !== 'loading') return;
-      if (r.startedAt && now - r.startedAt > 25000) { cancel(r); return; }
-      active++;
-    });
+    cache.forEach(r => { if (r.status === 'loading') active++; });
     const first = wanted.length ? cache.get(wanted[0]) : null;
     // while the photograph on screen is missing, only it and its preview may load
     const limit = first && first.status !== 'ok' && first.status !== 'err' ? 2 : PARALLEL;
@@ -1328,32 +1644,19 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (visible && state.motion !== 'instant') fadeTimer = setTimeout(showFront, FADE);
     else showFront();
   }
-  let loadT0 = 0, loadRaf = 0, loadId = 0;
-  function loadingShow(text, low) {
-    const l = $('loader');
+  let loadId = 0;
+  function loadingShow(text) {
     $('lb-txt').textContent = text;
-    l.classList.toggle('low', !!low);
+    const l = $('loader');
     if (l.classList.contains('show')) return;
     loadId++;
-    loadT0 = performance.now();
     l.classList.add('show');
-    cancelAnimationFrame(loadRaf);
-    const step = () => {
-      const t = (performance.now() - loadT0) / 1000;
-      setBar('lb', 0.92 * (1 - Math.exp(-t / 1.3)));
-      loadRaf = requestAnimationFrame(step);
-    };
-    step();
   }
-  function loadingDone(ok) {
-    const l = $('loader');
-    cancelAnimationFrame(loadRaf);
-    if (!l.classList.contains('show')) return;
+  function loadingDone() {
     const id = loadId;
-    if (ok) setBar('lb', 1);
-    setTimeout(() => { if (id === loadId) l.classList.remove('show'); }, ok ? 160 : 0);
+    setTimeout(() => { if (id === loadId) $('loader').classList.remove('show'); }, 120);
   }
-  function loadingReset() { clearTimeout(loadTimer); cancelAnimationFrame(loadRaf); loadId++; $('loader').classList.remove('show'); }
+  function loadingReset() { clearTimeout(loadTimer); loadId++; $('loader').classList.remove('show'); }
   function blank() { clearTimeout(fadeTimer); fadeTimer = 0; [...frame.children].forEach(c => c.classList.remove('on')); }
   let skipped = 0;
   // best available version of a photograph: full if in memory, else preview, then full
@@ -1364,12 +1667,12 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       if (my !== token || level <= shown) return;
       shown = level;
       skipped = 0;
-      if (level === 2) { clearTimeout(loadTimer); loadingDone(true); }
-      else if ($('loader').classList.contains('show')) loadingShow('Loading full resolution', true);
+      if (level === 2) { clearTimeout(loadTimer); loadingDone(); }
+      else if ($('loader').classList.contains('show')) loadingShow('Loading full resolution');
       img.alt = it.caption || titleOf(s);
       img.dataset.href = it.href;
       putOnStage(img);
-      if (readerOpen) layoutReader(true);
+      if (readerOpen) layoutReader();
     };
     $('error').classList.remove('show');
     loadingReset();
@@ -1378,8 +1681,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     // only for waits that are noticeable
     loadTimer = setTimeout(() => {
       if (my !== token || shown === 2) return;
-      if (shown === 1) loadingShow('Loading full resolution', true);
-      else { blank(); loadingShow('Loading photograph', false); }
+      if (shown === 1) loadingShow('Loading full resolution');
+      else { blank(); loadingShow('Loading photograph'); }
     }, 250);
     whenLoaded(smallUrl, (ok, img) => { if (ok) put(img, 1); });
     whenLoaded(fullUrl, (ok, img) => {
@@ -1403,10 +1706,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (upgraded === url + my) return;
     upgraded = url + my;
     want([url].concat(wanted));
-    const slow = ready(url) ? 0 : setTimeout(() => { if (my === token) loadingShow('Loading full resolution', true); }, 250);
+    const slow = ready(url) ? 0 : setTimeout(() => { if (my === token) loadingShow('Loading full resolution'); }, 250);
     whenLoaded(url, (ok, img) => {
       clearTimeout(slow);
-      if (my === token) loadingDone(ok);
+      if (my === token) loadingDone();
       if (!ok || my !== token || zoom <= 1) return;
       img.dataset.href = it.href;
       img.classList.add('on');
@@ -1428,8 +1731,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const my = ++token;
     want(planFor());
     lastStoryId = s.id;
-    renderReader(it, s);         // with the description open the text swaps in place, sized for the whole entry
-    if (readerOpen) fitReader();
+    swapReader(it, s);
     updateChrome();
     flashCard();
     paint(it, s, my);
@@ -1519,12 +1821,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     yb.title = 'Change year (Y)';
     yb.addEventListener('click', (e) => { e.stopPropagation(); openYearPop(yb); });
     cr.appendChild(yb);
-    cr.appendChild(el('span', 'sep', '/'));
-    const cb = el('button', 'ch', esc(chapterLabel()));
-    cb.type = 'button';
-    cb.title = 'Library (L)';
-    cb.addEventListener('click', (e) => { e.stopPropagation(); leave(); });
-    cr.appendChild(cb);
+    const chLab = chapterLabel();
+    // in the all-winners view the chapter repeats the year label; one segment is enough
+    if (chLab !== yearName(state.year)) {
+      cr.appendChild(el('span', 'sep', '/'));
+      const cb = el('button', 'ch', esc(chLab));
+      cb.type = 'button';
+      cb.title = 'Gallery (L)';
+      cb.addEventListener('click', (e) => { e.stopPropagation(); leave(); });
+      cr.appendChild(cb);
+    }
     cr.appendChild(el('span', 'sep', '/'));
     cr.appendChild(el('span', 'ti', esc(titleOf(s))));
 
@@ -1564,19 +1870,56 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (si < 0) { state.chapter = 'all'; state.kind = 'all'; rebuild('reset'); renderSide(); si = view.findIndex(s => s.id === id); }
     if (si < 0) return;
     lastStoryId = null;
-    start(storyStart[si] + (pi || 0), true);
+    start(storyStart[si] + (pi || 0));
   }
 
   /* ------------------------------------------------------------ reader */
+  // ms for each half of the fade when the photograph changes under an open description. 0 = swap at once, no fade.
+  const TEXT_FADE = 160;
+  root.style.setProperty('--text-fade', TEXT_FADE + 'ms');
+  let textTimer = 0, textOf = '', textSeq = 0;
+  // within one entry only the date and caption fade, so the title stands still; a new entry fades as a whole
+  function swapReader(it, s) {
+    const card = document.querySelector('.reader-card');
+    const seq = ++textSeq;                  // a swap that is overtaken by a newer one never applies
+    const apply = () => {
+      if (seq !== textSeq) return;
+      // the text is replaced while the card is still at opacity 0, and only after the layout has been
+      // fitted; the class is dropped in the next frame, so the first painted frame is already the new text
+      renderReader(it, s);       // sized for the whole entry
+      if (readerOpen) fitReader();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (seq === textSeq) card.classList.remove('swap', 'swap-all');
+      }));
+    };
+    clearTimeout(textTimer);
+    if (!TEXT_FADE || !readerOpen || state.motion === 'instant') { apply(); return; }
+    const all = textOf !== s.id;
+    card.classList.toggle('swap-all', all);
+    card.classList.toggle('swap', !all);
+    // a little longer than the fade itself, so the swap never lands on a half-faded card
+    textTimer = setTimeout(apply, TEXT_FADE + 40);
+  }
+  function renderCaption(it) {
+    const cap = $('r-cap');
+    cap.replaceChildren();
+    if (it.caption) cap.appendChild(el('p', '', esc(it.caption)));
+    // what the entry repeats on every one of its photographs sits apart, under a hairline
+    if (it.repeat) cap.appendChild(el('p', 'rep', esc(it.repeat)));
+  }
   function renderReader(it, s) {
+    textOf = s.id;
     const also = alsoLines(s);
     $('r-award').textContent = [awardLine(s)].concat(also).join('  ·  ');
     $('r-title').textContent = titleOf(s);
     const comp = (s.company || '').replace(/^for\s+/i, '');
     $('r-by').textContent = !s.title ? comp : s.author ? 'By ' + s.author + (comp ? ', ' + comp : '') : '';
-    $('r-date').textContent = it.date || '';
+    $('r-date').textContent = [it.date, it.place || 'Unknown'].filter(Boolean).join(', ');
     $('r-meta').textContent = 'Entry ' + (it.si + 1) + ' of ' + view.length + (s.photos.length > 1 ? ' · Photograph ' + (it.pi + 1) + ' of ' + s.photos.length : '');
-    $('r-cap').textContent = it.caption || '';
+    renderCaption(it);
+    $('r-note').textContent = it.withheld
+      ? 'World Press Photo keeps this photograph behind its research-access card, on grounds of the privacy of the people in it. It is shown here from the site’s own file address, for private research; an Internet Archive copy stands in if that address fails.'
+      : '';
     const link = $('r-link');
     link.href = it.href || s.href || '#';
     link.classList.toggle('show', state.showLink && !!(it.href || s.href));
@@ -1588,15 +1931,19 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function fitReader() {
     const it = flat[state.idx], s = it && view[it.si];
     const r = $('reader'), card = document.querySelector('.reader-card'), cap = $('r-cap');
-    const key = [s ? s.id : '', r.clientWidth, r.clientHeight, r.classList.contains('beside'), state.theme, $('r-story').className, $('r-link').className].join('|');
+    const key = [s ? s.id : '', r.clientWidth, r.clientHeight, state.theme, $('r-story').className, $('r-link').className].join('|');
     if (key === fitKey) return;
     fitKey = key;
     const real = cap.textContent;
+    const realHTML = cap.innerHTML;
     card.style.minHeight = '';
-    const longest = s ? s.photos.reduce((a, p) => ((p.caption || '').length > a.length ? p.caption : a), '') : '';
-    if (longest.length > real.length) cap.textContent = longest;
+    const whole = (p) => (p.caption || '') + (p.repeat ? '\n\n' + p.repeat : '');
+    const longest = s ? s.photos.reduce((a, p) => (whole(p).length > whole(a).length ? p : a), s.photos[0] || { caption: '' }) : null;
+    const longestText = longest ? whole(longest) : '';
+    const longestLen = longestText.length;
+    if (longestLen > real.length) cap.textContent = longestText;
     // very long captions (some long-term projects) read better in two columns than very small
-    cap.classList.toggle('cols', longest.length > 1100 && !r.classList.contains('beside') && r.clientWidth > 1000);
+    cap.classList.toggle('cols', longestLen > 1100 && r.clientWidth > 1000);
     const fits = () => {
       const cs = getComputedStyle(r);
       return card.offsetHeight <= r.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) &&
@@ -1618,45 +1965,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     // long texts shrink first; the block only moves up as a last resort
     if (!search(0.6)) { r.style.setProperty('--top', '12vh'); if (!search(0.5)) { r.style.setProperty('--top', '56px'); search(0.3); } }
     card.style.minHeight = card.offsetHeight + 'px';   // the light card keeps one size too
-    cap.textContent = real;
+    // while the description is fading out for the next photograph, the old text stays until the swap
+    if (card.classList.contains('swap') || card.classList.contains('swap-all')) cap.innerHTML = realHTML;
+    else renderCaption(it);
   }
-  // place the image, size the text while invisible, then fade it in once the image has arrived
-  function hideReaderNow() {
-    const r = $('reader');
-    r.style.transition = 'none';
-    r.classList.remove('open');
-    void r.offsetWidth;
-    r.style.transition = '';
-  }
-  function layoutReader(instant) {
-    const it = flat[state.idx];
-    if (!readerOpen || !it || !front || !front.naturalWidth || front.dataset.href !== it.href) return;
-    const ar = front.naturalWidth / front.naturalHeight;
-    const W = stage.clientWidth, H = stage.clientHeight;
-    const dispW = Math.min(W, H * ar);
-    const rightW = Math.max(dispW + 56, W * 0.4);
-    const leftW = Math.floor(W - rightW);
-    const split = ar < 1 && leftW >= 460 && dispW <= W * 0.62;
-    const shift = split ? Math.round(leftW + rightW / 2 - W / 2) + 'px' : '';
-    const was = stage.classList.contains('split') ? stage.style.getPropertyValue('--shift') : '';
-    const moves = was !== shift;
-    if (moves && instant) {
-      // changing photograph: the layout switches at once, the text stays visible
-      [...frame.children].forEach(c => { if (c !== front) c.remove(); });
-      frame.style.transition = 'none';
-    } else if (moves) hideReaderNow();
-    const r = $('reader');
-    r.classList.toggle('beside', split);
-    r.style.width = split ? leftW + 'px' : '';
-    r.style.setProperty('--tcap', split ? Math.round(leftW * 0.13) + 'px' : '100px');
-    if (split) stage.style.setProperty('--shift', shift);
-    stage.classList.toggle('split', split);
-    stage.classList.toggle('veil', !split);
+  // the description fades in over the photograph, the same way for every shape of photograph
+  function layoutReader() {
+    if (!readerOpen || !flat[state.idx]) return;
+    stage.classList.add('veil');
     fitReader();
-    r.style.setProperty('--delay', moves && !instant ? '.5s' : '0s');
-    void r.offsetWidth;
-    frame.style.transition = '';
-    r.classList.add('open');
+    $('reader').classList.add('open');
   }
   function setReader(open) {
     if (!open && storyOpen) setStory(false);
@@ -1670,8 +1988,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       closePops();
       layoutReader();
     } else {
-      r.classList.remove('open');           // width stays, so the text never reflows while leaving
-      stage.classList.remove('split', 'veil');
+      r.classList.remove('open');
+      stage.classList.remove('veil');
     }
   }
 
@@ -1725,17 +2043,15 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
     } catch (e) {}
   }
-  let stayOnFsExit = false;            // set when leaving fullscreen is meant to keep the photograph
   async function toggleFs() {
     try {
       if (!fsEl()) return requestFs();
-      stayOnFsExit = true;
       if (document.exitFullscreen) await document.exitFullscreen();
       else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
     } catch (e) {}
   }
   let startedAt = 0;
-  function start(at, wantFs) {
+  function start(at) {
     if (typeof at === 'number') state.idx = at;
     lastDir = 1;
     closePops();
@@ -1756,7 +2072,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       setTimeout(off, 5200);
       setTimeout(() => stage.addEventListener('touchstart', off, { passive: true }), 900);
     }
-    if (wantFs) requestFs();
     stage.focus({ preventScroll: true });
     poke();
   }
@@ -1803,7 +2118,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   // continues where the viewer was left, otherwise from the first photograph
   function playAll() {
     lastStoryId = null;
-    start(flat[state.idx] ? state.idx : 0, true);
+    start(flat[state.idx] ? state.idx : 0);
   }
   function setHash() {
     let h = '#' + state.year;
@@ -1831,18 +2146,28 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     body.classList.remove('idle');
     clearTimeout(idleTimer);
     if (!started) return;
-    idleTimer = setTimeout(() => { if (started && !readerOpen && !anyPop()) body.classList.add('idle'); }, 2600);
+    // like a video player: the pointer disappears when it rests, unless it rests on a control
+    idleTimer = setTimeout(() => { if (started && !anyPop() && !stage.querySelector('button:hover,a:hover')) body.classList.add('idle'); }, 2200);
+  }
+  // some browsers report a mouse move when only the picture under the pointer changed: that must not bring it back
+  let mouseAt = '';
+  function mouseMoved(e) {
+    const at = [e.screenX, e.screenY, e.clientX, e.clientY].join();
+    if (at === mouseAt) return;
+    mouseAt = at;
+    poke();
   }
 
   /* ------------------------------------------------------------ events */
   $('yearBtn').addEventListener('click', (e) => { e.stopPropagation(); openYearPop($('yearBtn')); });
-  $('playBtn').addEventListener('click', playAll);
   $('themeBtn').addEventListener('click', toggleTheme);
   $('setBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('setBtn')); });
   $('esc').addEventListener('click', (e) => { e.stopPropagation(); leave(); });
-  if (TOUCH) { $('esc').innerHTML = '<svg viewBox="0 0 12 12"><path d="M8 1.5 3.5 6 8 10.5"/></svg>Library'; $('thint').style.display = 'block'; }
+  if (TOUCH) { $('esc').innerHTML = '<svg viewBox="0 0 12 12"><path d="M8 1.5 3.5 6 8 10.5"/></svg>Gallery'; $('thint').style.display = 'block'; }
   $('r-story').addEventListener('click', (e) => { e.stopPropagation(); setStory(true); });
   $('chevBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('chevBtn')); });
+  $('fsBtn').addEventListener('click', (e) => { e.stopPropagation(); requestFs(); });
+  if (!fsOk) $('fsBtn').hidden = true;
   $('crumb').addEventListener('click', (e) => e.stopPropagation());
   document.addEventListener('click', (e) => {
     if (!anyPop() || e.target.closest('.pop')) return;
@@ -1858,12 +2183,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     }, 0);
   }, true);
   ['yearPop', 'panel'].forEach(id => $(id).addEventListener('click', (e) => e.stopPropagation()));
-  window.addEventListener('mousemove', poke, { passive: true });
+  window.addEventListener('mousemove', mouseMoved, { passive: true });
+  window.addEventListener('mousedown', poke, { passive: true });
   let seenW = innerWidth;
   window.addEventListener('resize', () => {
-    if (TOUCH && innerWidth === seenW) { fitKey = ''; if (readerOpen) layoutReader(true); if (storyOpen) fitStory(); return; }
+    if (TOUCH && innerWidth === seenW) { fitKey = ''; if (readerOpen) layoutReader(); if (storyOpen) fitStory(); return; }
     seenW = innerWidth;
-    resetZoom(false); closePops(); fitKey = ''; if (readerOpen) layoutReader(true); if (storyOpen) fitStory(); }, { passive: true });
+    resetZoom(false); closePops(); fitKey = ''; if (readerOpen) layoutReader(); if (storyOpen) fitStory(); }, { passive: true });
   if (TOUCH) {
     let rotT = 0, anchor = null, lastW = innerWidth;
     const mark = () => {
@@ -1874,7 +2200,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     // ignore the scroll the browser makes itself while the size is changing
     window.addEventListener('scroll', () => { requestAnimationFrame(() => { if (innerWidth === lastW && !body.classList.contains('rotating')) mark(); }); }, { passive: true });
     const settle = () => {
-      fitKey = ''; if (readerOpen) layoutReader(true); if (storyOpen) fitStory(); clampPan();
+      fitKey = ''; if (readerOpen) layoutReader(); if (storyOpen) fitStory(); clampPan();
       if (anchor && anchor.n.isConnected && !started) scrollBy(0, anchor.n.getBoundingClientRect().top - anchor.y);
     };
     window.addEventListener('resize', () => {
@@ -1886,16 +2212,22 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       rotT = setTimeout(() => { settle(); body.classList.remove('rotating'); }, 350);
     }, { passive: true });
   }
+  let fsHintT = 0;
+  function fsHintEnter() {
+    const h = $('fsHint');
+    h.classList.add('show');
+    clearTimeout(fsHintT);
+    fsHintT = setTimeout(() => h.classList.remove('show'), 4200);
+  }
+  // fullscreen is a mode now, not the way in, so leaving it keeps the photograph on screen
   ['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, () => {
     resetZoom(false); poke();
-    if (fsEl()) { stayOnFsExit = false; return; }
-    if (!stayOnFsExit && started) leave();
-    stayOnFsExit = false;
+    body.classList.toggle('fs', !!fsEl());
+    if (fsEl()) { fsHintEnter(); return; }
+    clearTimeout(fsHintT); $('fsHint').classList.remove('show');
   }));
   stage.addEventListener('click', (e) => { if (e.detail && e.target.closest('button') && !anyPop()) stage.focus({ preventScroll: true }); });
   $('crumb').addEventListener('click', (e) => { if (e.detail && !anyPop()) stage.focus({ preventScroll: true }); }, true);
-  // following a link out of the viewer also ends fullscreen, but should keep the place
-  stage.addEventListener('click', (e) => { if (fsEl() && e.target.closest('a[target=_blank]')) stayOnFsExit = true; }, true);
 
   stage.addEventListener('wheel', (e) => {
     if (readerOpen || !started || e.target.closest('.pop')) return;
@@ -2074,13 +2406,15 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     // Enter and Space press the button or link that has the focus
     if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('button, a')) return;
 
+    if (k === 'Escape' && fsEl()) { e.preventDefault(); closePops(); toggleFs(); return; }
     if (k === 'Escape' && anyPop()) { e.preventDefault(); closePops(); return; }
+    if (k === 'Escape' && storyOpen) { e.preventDefault(); setStory(false); return; }
     if (anyPop() && (k === 'Enter' || k === ' ')) return;
     if (lk === 'd') { e.preventDefault(); toggleTheme(); return; }
     if (lk === 'f') { e.preventDefault(); toggleFs(); return; }
     if (lk === 'y') { e.preventDefault(); openYearPop(started ? $('crumb').querySelector('.yr') : $('yearBtn')); return; }
     if (k === '?') { e.preventDefault(); openPanel(started ? $('chevBtn') : $('setBtn')); return; }
-    if (num && num <= chapters.length) { e.preventDefault(); setChapter(chapters[num - 1].key); return; }
+    if (num && state.year !== ALL && num <= chapters.length) { e.preventDefault(); setChapter(chapters[num - 1].key); return; }
 
     if (!started) {
       if (k === 'Enter') {
@@ -2108,7 +2442,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       case '+': case '=': e.preventDefault(); if (!readerOpen) zoomAt(1.25, innerWidth / 2, innerHeight / 2); break;
       case '-': e.preventDefault(); if (!readerOpen) zoomAt(0.8, innerWidth / 2, innerHeight / 2); break;
       case 'l': case 'L': case 'm': case 'M': case 'g': case 'G': e.preventDefault(); leave(); break;
-      case 'Escape': e.preventDefault(); leave(); break;
+      case 'Escape': e.preventDefault(); if (fsEl()) toggleFs(); else leave(); break;
       default: return;
     }
   });
@@ -2128,7 +2462,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   if (!YEARS.length) { $('mainIn').innerHTML = '<p class="empty">No contest data in this file.</p>'; window.__booted = true; $('boot').remove(); return; }
   const m = (location.hash.length > 1 ? location.hash : saved('last') || '').match(/^#(\d{4})(?:\/([^/]+)(?:\/(\d+))?)?/);
   const known = (n) => n === ALL || YEARS.some(y => y.year === n);
-  const wantedYear = m && known(Number(m[1])) ? Number(m[1]) : (known(Number(saved('year'))) ? Number(saved('year')) : YEARS[0].year);
+  const wantedYear = m && known(Number(m[1])) ? Number(m[1]) : ALL;
   // reopening always starts in the library, at the last photograph looked at
   const spot = (saved('spot') || '').match(/^#(\d{4})\/([^/]+)\/(\d+)/);
   const at = m && m[2] ? m : spot;

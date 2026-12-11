@@ -251,8 +251,10 @@ body.viewing #stage{box-shadow:0 0 0 8px #000}
 /* chrome */
 .chrome{transition:opacity .35s ease}
 body:not(.reading) #stage .chrome{opacity:0!important;visibility:hidden;pointer-events:none}
-/* the way into full screen stays available on the clean photograph; Settings waits for the description */
-body:not(.reading) #stage #topRight{opacity:1!important;visibility:visible;pointer-events:auto}
+/* the way into full screen on the clean photograph comes and goes like the title: it shows on a new photograph or
+   a mouse move and then fades. Settings waits for the description */
+body:not(.reading) #stage #topRight{opacity:0!important;visibility:visible;pointer-events:none;transition:opacity .7s ease}
+body:not(.reading) #stage #topRight.show,body:not(.reading) #stage #topRight:focus-within{opacity:1!important;pointer-events:auto;transition-duration:.15s}
 body:not(.reading) #topRight #chevBtn{display:none}
 #stage .chrome{z-index:16;transition:opacity .35s ease,visibility .35s ease}
 #crumb{
@@ -271,7 +273,7 @@ body:not(.reading) #topRight #chevBtn{display:none}
 #topRight{
   position:absolute;top:14px;right:16px;z-index:13;display:flex;align-items:center;gap:20px;padding:6px 0;
 }
-#topRight button{padding:0;font:500 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+#topRight button{padding:0;font:500 13px/1 var(--sans);letter-spacing:.01em;
   color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s;
 }
 #topRight button:hover,#chevBtn[aria-expanded=true]{color:#fff}
@@ -470,7 +472,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   #crumb{left:calc(max(10px,env(safe-area-inset-left)) + 100px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 170px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow:hidden}
   #crumb .ti{min-width:0;flex:1 1 auto}
   #topRight{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));gap:16px}
-  #topRight button{font-size:11px}
+  #topRight button{font-size:13px}
   #thint{position:absolute;left:50%;bottom:calc(max(11px,env(safe-area-inset-bottom)) + 34px);z-index:17;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);
     padding:9px 15px 10px;border-radius:10px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     font:400 13px/1.45 var(--sans);color:rgba(255,255,255,.92);text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
@@ -1758,7 +1760,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     $('tstory').classList.toggle('show', storyOpen);
   }
 
+  let topTimer = 0;
+  function flashTop() {
+    const t = $('topRight');
+    t.classList.add('show');
+    clearTimeout(topTimer);
+    // stays while the pointer rests on it
+    topTimer = setTimeout(() => { if (t.querySelector('button:hover')) flashTop(); else t.classList.remove('show'); }, 3000);
+  }
   function flashCard() {
+    flashTop();
     $('tcard').classList.add('show');
     $('esc').classList.add('show');
     clearTimeout(cardTimer);
@@ -2134,6 +2145,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (at === mouseAt) return;
     mouseAt = at;
     poke();
+    if (started) flashTop();
   }
 
   /* ------------------------------------------------------------ events */

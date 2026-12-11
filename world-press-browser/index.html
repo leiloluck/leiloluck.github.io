@@ -1240,6 +1240,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   $('main').addEventListener('scroll', pumpThumbs, { passive: true });
   window.addEventListener('scroll', pumpThumbs, { passive: true });
   window.addEventListener('resize', pumpThumbs, { passive: true });
+  // a tab opened in the background draws no animation frames, so the queue waited for nothing:
+  // nudge it the moment the gallery is looked at again
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pumpThumbs(); });
   new MutationObserver(pumpThumbs).observe($('mainIn'), { childList: true });
   setInterval(() => {
     if (document.hidden || started) return;
@@ -1744,7 +1747,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function setStory(open) {
     const it = flat[state.idx];
     const s = it && view[it.si];
-    open = !!open && !!s && hasStory(s);
+    const asked = !!open;
+    open = asked && !!s && hasStory(s);
+    if (asked && !open) { toast('No story text for this entry'); return; }   // silent before
     if (open && !readerOpen) setReader(true);
     storyOpen = open;
     body.classList.toggle('story-open', storyOpen);
@@ -2046,7 +2051,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (fromBack !== true && history.state && history.state.wpp) { popping = true; history.back(); }
   }
   // history entries are marked: lib = the gallery, wpp = a photograph; an unmarked one is a newly typed link
+  let hashTaken = location.hash;
   window.addEventListener('popstate', (e) => {
+    hashTaken = location.hash;         // a step through history fires hashchange too: it is handled here only
     if (popping) {                       // our own step back; the viewer may have been reopened meanwhile
       popping = false;
       if (started) { try { history.pushState({ wpp: 1 }, ''); } catch (err) {} }
@@ -2061,7 +2068,28 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
         return;
       }
     } else if (started && !e.state.wpp) leave(true);
+    else if (e.state.wpp && !started) {
+      // Forward into a photograph that Back had left: open it again, as its address says
+      const link = location.hash.match(/^#(\d{4})(?:\/([^/]+)(?:\/(\d+))?)?/);
+      const asked = link ? Number(link[1]) : NaN;
+      if (asked !== ALL && !YEARS.some(y => y.year === asked)) { setHash(); return; }
+      const openIt = () => { if (goTo(link) && flat[state.idx]) start(state.idx); };
+      if (asked !== state.year) setYear(asked).then(openIt); else openIt();
+      return;
+    }
     setHash();
+  });
+  // a link pasted or typed into the address bar of the open page changes only the fragment, and that fires
+  // no popstate: without this the viewer ignored the link and quietly rewrote the address back
+  window.addEventListener('hashchange', () => {
+    if (hashTaken === location.hash) return;
+    hashTaken = location.hash;
+    const link = location.hash.match(/^#(\d{4})(?:\/([^/]+)(?:\/(\d+))?)?/);
+    const asked = link ? Number(link[1]) : NaN;
+    if (asked !== ALL && !YEARS.some(y => y.year === asked)) { setHash(); return; }
+    leave(true);
+    if (asked !== state.year) setYear(asked).then(() => goTo(link));
+    else goTo(link);
   });
   // continues where the viewer was left, otherwise from the first photograph
   function playAll() {
@@ -2072,6 +2100,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     let h = '#' + state.year;
     if (started && flat[state.idx]) { const it = flat[state.idx]; h += '/' + view[it.si].id + '/' + (it.pi + 1); }
     try { history.replaceState(history.state, '', h); } catch (e) {}
+    hashTaken = h;               // the same link pasted again must still be handled
     store('last', h);            // reopening the page without a link returns to this year
     if (started) store('spot', h);   // ... and to the last photograph looked at
   }
@@ -2131,6 +2160,24 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     }, 0);
   }, true);
   ['yearPop', 'panel'].forEach(id => $(id).addEventListener('click', (e) => e.stopPropagation()));
+  // arrow keys walk the year grid; without them a keyboard user had to tab through seventy tiles
+  $('yearPop').addEventListener('keydown', (e) => {
+    const tiles = [...$('yearPop').querySelectorAll('.ytile')];
+    const i = tiles.indexOf(document.activeElement);
+    if (i < 0) return;
+    const top = tiles[0].offsetTop;
+    const cols = tiles.filter(b => b.offsetTop === top).length || 1;
+    let j = -1;
+    if (e.key === 'ArrowRight') j = i + 1;
+    else if (e.key === 'ArrowLeft') j = i - 1;
+    else if (e.key === 'ArrowDown') j = i + cols;
+    else if (e.key === 'ArrowUp') j = i - cols;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = tiles.length - 1;
+    else return;
+    e.preventDefault();
+    if (j >= 0 && j < tiles.length) tiles[j].focus();
+  });
   window.addEventListener('mousemove', mouseMoved, { passive: true });
   window.addEventListener('mousedown', poke, { passive: true });
   let seenW = innerWidth;

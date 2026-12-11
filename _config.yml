@@ -6,6 +6,15 @@
 # retired soundtrack files, and an unreferenced PDF. They stay in the repo,
 # they are just not copied into the published site. Everything the apps load at
 # runtime (including meditation-timer/resources/random/) is still published.
+#
+# pig-game's music is excluded too (894 MB of it, 19 hours of tracks, by far the
+# largest thing in the repo). It made every deploy a ~1 GB upload that ran into
+# the deploy step's 10-minute limit, so half of them failed. The tracks stay in
+# the repo and the app plays them from the repository's raw address
+# (raw.githubusercontent.com, which serves audio/mpeg with Range and CORS);
+# audio/audio-files.json holds those absolute addresses. Only the small sound
+# effects stay published, so they still precache for offline play. A new music
+# folder must be added here and to that manifest.
 exclude:
   - "meditation-timer/resources/bells"
   - "meditation-timer/resources/sources"
@@ -16,3 +25,7 @@ exclude:
   - "meditation-timer/resources/random/bell-2-c3.flac"
   - "meditation-timer/resources/random/bell-2-c3.mp3"
   - "roveredo/MAGMA ELEKTRO.pdf"
+  - "pig-game/audio/start game"
+  - "pig-game/audio/mid game"
+  - "pig-game/audio/end game"
+  - "pig-game/audio/victory"

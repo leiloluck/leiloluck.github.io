@@ -1664,7 +1664,9 @@
 
     const urlFor = (file) => encodeURI(file);
     // The exact key the audio cache stores a file under (what the SW and the download use).
-    const absUrl = (file) => new URL(encodeURI('./' + file), location.href).href;
+    // a path can be an absolute address (the big music lives outside the Pages artifact); encode it once,
+    // the same way a relative path is encoded, so nothing gets double-escaped
+    const absUrl = (file) => (/^https?:\/\//i.test(file) ? encodeURI(file) : new URL(encodeURI('./' + file), location.href).href);
 
     let currentTab = 'all';       // the tab on screen; All is the one the app opens on
     // Music / SFX balance, shared by every balance slider, remembered between launches.

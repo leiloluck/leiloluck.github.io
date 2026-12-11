@@ -7,7 +7,7 @@
       "files": [
         {
           "filename": "funny.mp3",
-          "path": "audio/start game/funny.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/funny.mp3",
           "displayName": "funny",
           "icon": "😂",
           "color": "#f04f3d",
@@ -15,7 +15,7 @@
         },
         {
           "filename": "Happy Music.mp3",
-          "path": "audio/start game/Happy Music.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/Happy Music.mp3",
           "displayName": "Happy Music",
           "icon": "😊",
           "color": "#e26600",
@@ -23,7 +23,7 @@
         },
         {
           "filename": "Jeopardy.mp3",
-          "path": "audio/start game/Jeopardy.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/Jeopardy.mp3",
           "displayName": "Jeopardy",
           "icon": "🧠",
           "color": "#be8400",
@@ -31,7 +31,7 @@
         },
         {
           "filename": "Rich.mp3",
-          "path": "audio/start game/Rich.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/Rich.mp3",
           "displayName": "Rich",
           "icon": "💰",
           "color": "#819e00",
@@ -39,7 +39,7 @@
         },
         {
           "filename": "Root Beer Rag.mp3",
-          "path": "audio/start game/Root Beer Rag.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/Root Beer Rag.mp3",
           "displayName": "Root Beer Rag",
           "icon": "🍺",
           "color": "#00ae44",
@@ -47,7 +47,7 @@
         },
         {
           "filename": "Spanish Flea.mp3",
-          "path": "audio/start game/Spanish Flea.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/Spanish Flea.mp3",
           "displayName": "Spanish Flea",
           "icon": "🎺",
           "color": "#00b393",
@@ -55,7 +55,7 @@
         },
         {
           "filename": "Spinning Monkeys.mp3",
-          "path": "audio/start game/Spinning Monkeys.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/Spinning Monkeys.mp3",
           "displayName": "Spinning Monkeys",
           "icon": "🐒",
           "color": "#00abd1",
@@ -63,7 +63,7 @@
         },
         {
           "filename": "elevator.mp3",
-          "path": "audio/start game/elevator.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/elevator.mp3",
           "displayName": "elevator",
           "icon": "⏹",
           "color": "#0098fa",
@@ -71,7 +71,7 @@
         },
         {
           "filename": "game_show.mp3",
-          "path": "audio/start game/game_show.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/game_show.mp3",
           "displayName": "game show",
           "icon": "🎤",
           "color": "#6181ff",
@@ -79,7 +79,7 @@
         },
         {
           "filename": "kahoot.mp3",
-          "path": "audio/start game/kahoot.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/start game/kahoot.mp3",
           "displayName": "kahoot",
           "icon": "🎓",
           "color": "#a36af4",
@@ -94,7 +94,7 @@
       "files": [
         {
           "filename": "Millionaire 1.mp3",
-          "path": "audio/mid game/Millionaire 1.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/Millionaire 1.mp3",
           "displayName": "Millionaire 1",
           "icon": "💰",
           "color": "#f04f3d",
@@ -102,7 +102,7 @@
         },
         {
           "filename": "baba box.mp3",
-          "path": "audio/mid game/baba box.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/baba box.mp3",
           "displayName": "baba box",
           "icon": "📦",
           "color": "#da6f00",
@@ -110,7 +110,7 @@
         },
         {
           "filename": "baba wall.mp3",
-          "path": "audio/mid game/baba wall.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/baba wall.mp3",
           "displayName": "baba wall",
           "icon": "🎵",
           "color": "#9f9300",
@@ -118,7 +118,7 @@
         },
         {
           "filename": "casino.mp3",
-          "path": "audio/mid game/casino.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/casino.mp3",
           "displayName": "casino",
           "icon": "🎰",
           "color": "#00ac35",
@@ -126,7 +126,7 @@
         },
         {
           "filename": "dark_night.mp3",
-          "path": "audio/mid game/dark_night.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/dark_night.mp3",
           "displayName": "dark night",
           "icon": "🌙",
           "color": "#00b29d",
@@ -134,7 +134,7 @@
         },
         {
           "filename": "epic.mp3",
-          "path": "audio/mid game/epic.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/epic.mp3",
           "displayName": "epic",
           "icon": "🎶",
           "color": "#00a4e6",
@@ -142,7 +142,7 @@
         },
         {
           "filename": "jazz.mp3",
-          "path": "audio/mid game/jazz.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/jazz.mp3",
           "displayName": "jazz",
           "icon": "🎷",
           "color": "#4388ff",
@@ -150,7 +150,7 @@
         },
         {
           "filename": "medival.mp3",
-          "path": "audio/mid game/medival.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/mid game/medival.mp3",
           "displayName": "medival",
           "icon": "⚔️",
           "color": "#a36af4",
@@ -165,7 +165,7 @@
       "files": [
         {
           "filename": "Millionaire 2.mp3",
-          "path": "audio/end game/Millionaire 2.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/end game/Millionaire 2.mp3",
           "displayName": "Millionaire 2",
           "icon": "💰",
           "color": "#f04f3d",
@@ -173,7 +173,7 @@
         },
         {
           "filename": "Millionaire 3.mp3",
-          "path": "audio/end game/Millionaire 3.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/end game/Millionaire 3.mp3",
           "displayName": "Millionaire 3",
           "icon": "💰",
           "color": "#819e00",
@@ -181,7 +181,7 @@
         },
         {
           "filename": "O Fortuna 2.mp3",
-          "path": "audio/end game/O Fortuna 2.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/end game/O Fortuna 2.mp3",
           "displayName": "O Fortuna 2",
           "icon": "🎵",
           "color": "#00abd1",
@@ -189,7 +189,7 @@
         },
         {
           "filename": "O Fortuna.mp3",
-          "path": "audio/end game/O Fortuna.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/end game/O Fortuna.mp3",
           "displayName": "O Fortuna",
           "icon": "🎵",
           "color": "#a36af4",
@@ -204,7 +204,7 @@
       "files": [
         {
           "filename": "Family_Feud.mp3",
-          "path": "audio/victory/Family_Feud.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/victory/Family_Feud.mp3",
           "displayName": "Family Feud",
           "icon": "👪",
           "color": "#f04f3d",
@@ -212,7 +212,7 @@
         },
         {
           "filename": "Millionaire Win.mp3",
-          "path": "audio/victory/Millionaire Win.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/victory/Millionaire Win.mp3",
           "displayName": "Millionaire Win",
           "icon": "💰",
           "color": "#c77e00",
@@ -220,7 +220,7 @@
         },
         {
           "filename": "Price is right.mp3",
-          "path": "audio/victory/Price is right.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/victory/Price is right.mp3",
           "displayName": "Price is right",
           "icon": "🎉",
           "color": "#45a902",
@@ -228,7 +228,7 @@
         },
         {
           "filename": "credits.mp3",
-          "path": "audio/victory/credits.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/victory/credits.mp3",
           "displayName": "credits",
           "icon": "🎓",
           "color": "#00b1ae",
@@ -236,7 +236,7 @@
         },
         {
           "filename": "shop.mp3",
-          "path": "audio/victory/shop.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/victory/shop.mp3",
           "displayName": "shop",
           "icon": "🛍️",
           "color": "#0094ff",
@@ -244,7 +244,7 @@
         },
         {
           "filename": "violin.mp3",
-          "path": "audio/victory/violin.mp3",
+          "path": "https://raw.githubusercontent.com/leiloluck/leiloluck.github.io/main/pig-game/audio/victory/violin.mp3",
           "displayName": "violin",
           "icon": "🎻",
           "color": "#a36af4",

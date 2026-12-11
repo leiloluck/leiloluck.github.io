@@ -1,20 +1,17 @@
-# GitHub Pages builds this repository with Jekyll and publishes every file in
-# it. GitHub's limit for a published Pages site is 1 GB; on 2026-11-07 the
-# artifact reached 1.14 GB and the deploy step hit its 10-minute timeout.
+# GitHub Pages limits, from the documentation (docs.github.com/pages/.../github-pages-limits):
+# a published site may be no larger than 1 GB, and a deployment that takes longer than
+# 10 minutes fails. Both bit us in December 2026: the artifact was 936 MB (894 MB of it
+# pig-game music at 96-256 kbps) and the deploy step gave up after ten minutes on about
+# half of the runs.
 #
-# The paths below are development-only material: bell studies and papers, the
-# retired soundtrack files, and an unreferenced PDF. They stay in the repo,
-# they are just not copied into the published site. Everything the apps load at
-# runtime (including meditation-timer/resources/random/) is still published.
+# The music is now published again, re-encoded from the originals to 48 kbps mono MP3 at
+# 32 kHz (19 hours, 894 MB -> 394 MB, no audible difference on a phone or a party speaker),
+# so the whole site is about 430 MB and a deploy finishes in a couple of minutes.
 #
-# pig-game's music is excluded too (894 MB of it, 19 hours of tracks, by far the
-# largest thing in the repo). It made every deploy a ~1 GB upload that ran into
-# the deploy step's 10-minute limit, so half of them failed. The tracks stay in
-# the repo and the app plays them from the repository's raw address
-# (raw.githubusercontent.com, which serves audio/mpeg with Range and CORS);
-# audio/audio-files.json holds those absolute addresses. Only the small sound
-# effects stay published, so they still precache for offline play. A new music
-# folder must be added here and to that manifest.
+# The paths below are development-only material: bell studies and papers, the retired
+# soundtrack files, and an unreferenced PDF. They stay in the repo, they are just not
+# copied into the published site. Everything the apps load at runtime (including
+# meditation-timer/resources/random/) is still published.
 exclude:
   - "meditation-timer/resources/bells"
   - "meditation-timer/resources/sources"
@@ -24,8 +21,3 @@ exclude:
   - "meditation-timer/resources/sources.md"
   - "meditation-timer/resources/random/bell-2-c3.flac"
   - "meditation-timer/resources/random/bell-2-c3.mp3"
-  - "roveredo/MAGMA ELEKTRO.pdf"
-  - "pig-game/audio/start game"
-  - "pig-game/audio/mid game"
-  - "pig-game/audio/end game"
-  - "pig-game/audio/victory"

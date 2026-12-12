@@ -87,52 +87,35 @@ kbd{display:inline-block;min-width:20px;padding:2px 5px;border:1px solid var(--l
 .opt.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1.5px;background:var(--accent)}
 .opt small{margin-left:4px;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums}
 
-/* ============================== library ============================== */
-#library{position:fixed;inset:0;display:flex;background:var(--bg)}
-body.viewing #library{visibility:hidden}
-body.landing #library{display:none}
-.side{flex:0 0 auto;width:clamp(270px,21vw,330px);display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:26px 28px 26px 32px;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-.side::-webkit-scrollbar{width:6px}
-.side::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px}
-body.side-hidden .side{display:none}
-.side-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px}
-.side-toggle{flex:none;margin-right:-5px}
-.kicker{display:inline-flex;align-items:center;margin:0;padding:6px 9px 5px;border-radius:2px;background:var(--accent);color:#fff;font:600 9.5px/1 var(--sans);letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;transition:opacity .2s}
+/* ============================== header bar ============================== */
+:root{--barh:52px}
+#bar{position:fixed;top:0;left:0;right:0;height:var(--barh);z-index:40;display:flex;align-items:center;gap:14px;padding:0 clamp(14px,2vw,26px);background:var(--bg);border-bottom:1px solid var(--line)}
+body.viewing #bar{display:none}
+.kicker{display:inline-flex;align-items:center;flex:none;margin:0;padding:6px 9px 5px;border-radius:2px;background:var(--accent);color:#fff;font:600 9.5px/1 var(--sans);letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;transition:opacity .2s}
 .kicker:hover{opacity:.85}
-.yearbtn.long{line-height:.9}
-.yearbtn{display:inline-flex;align-items:baseline;max-width:100%;margin:14px 0 0 -3px;font:300 92px/.84 var(--serif);letter-spacing:-.035em;font-variation-settings:"opsz" 72;font-variant-numeric:lining-nums;transition:color .2s}
-#yearTxt{white-space:nowrap}
-.yearbtn.long #yearTxt{white-space:normal;overflow-wrap:break-word}
-.yearbtn{text-align:left}
-.ylabel{display:inline-flex;align-items:center;gap:7px;align-self:flex-end;white-space:nowrap;margin:0 0 6px 18px;padding:7px 13px;border:1px solid var(--line2);border-radius:99px;background:var(--bg2);font:500 12.5px/1.15 var(--sans);letter-spacing:.02em;color:var(--fg);transition:color .2s,border-color .2s,background-color .2s}
-.ylabel .chev{width:.7em;height:.7em;margin:0;opacity:.7}
-.yearbtn:hover,.yearbtn[aria-expanded=true]{color:var(--accent)}
-.yearbtn:hover .ylabel,.yearbtn:focus-visible .ylabel,.yearbtn[aria-expanded=true] .ylabel{color:var(--accent);border-color:var(--accent);background:transparent}
-.yearbtn:hover .ylabel .chev,.yearbtn[aria-expanded=true] .ylabel .chev{opacity:1}
-.side-label{margin:34px 0 8px}
-.chap{display:grid;grid-template-columns:22px 1fr;align-items:baseline;gap:6px;width:100%;padding:8px 0 8px 2px;border-top:1px solid var(--line);text-align:left;color:var(--muted);transition:color .15s}
-.chap:last-child{border-bottom:1px solid var(--line)}
-.chap .n{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
-.chap .t{font:400 14.5px/1.3 var(--sans);color:var(--fg);opacity:.72;transition:opacity .15s}
-.chap:hover .t{opacity:1}
-.chap.on .t{opacity:1}
-.chap.on .n{color:var(--accent)}
-.chap.on{box-shadow:inset 2px 0 0 var(--accent);padding-left:10px}
-.side-foot{margin-top:auto;padding-top:24px;display:flex;flex-wrap:wrap;gap:6px 18px}
-.foot-tools{display:flex;align-items:center;gap:4px;margin:0 0 2px -6px}
+.bcur{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--fg);font:500 13px/1 var(--sans);letter-spacing:.01em;padding:7px 2px;border-bottom:1px solid transparent;white-space:nowrap}
+.bcur:hover{color:var(--accent)}
+.bcur .chev{width:.62em;height:.62em;margin:0;opacity:.4}
+.bcur.plain{color:var(--muted);pointer-events:none}
+.bcur.plain .chev{display:none}
+.bact{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.bdonate{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid var(--accent);border-radius:2px;color:var(--accent);font:600 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background-color .18s,color .18s}
+.bdonate:hover{background:var(--accent);color:#fff}
+#tload{display:none;flex-direction:column;justify-content:center;gap:4px;width:86px;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#tload.show{display:flex}
+#tload i{display:block;height:2px;background:var(--line);overflow:hidden}
+#tload b{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .25s ease}
 .iconbtn{width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);transition:color .18s,border-color .18s,background-color .18s}
 .iconbtn:hover,.iconbtn[aria-expanded=true]{color:var(--fg);border-color:var(--line2);background:var(--hover)}
 .iconbtn:focus-visible{outline:none;color:var(--fg);border-color:var(--accent)}
 .iconbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.side-foot button{color:var(--muted);font-size:12.5px}
-.side-foot button:hover{color:var(--fg)}
-.side-note{width:100%;margin:10px 0 0;font-size:10.5px;line-height:1.45;color:var(--faint)}
 
+/* ============================== library ============================== */
+#library{position:fixed;inset:var(--barh) 0 0;display:flex;background:var(--bg)}
+body.viewing #library{visibility:hidden}
+body.landing #library{display:none}
 .main{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain}
-.main-in{max-width:1680px;margin:0 auto;padding:30px clamp(28px,3.8vw,72px) 12vh}
-.side-show{position:fixed;left:16px;top:16px;z-index:20;display:none;width:34px;height:34px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px}
-body.side-hidden .side-show{display:grid}
-body.side-hidden .main-in{padding-top:68px}
+.main-in{max-width:1680px;margin:0 auto;padding:34px clamp(28px,3.8vw,72px) 12vh}
 
 .group{margin-top:56px}
 .ghead{display:flex;align-items:baseline;gap:14px;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -163,25 +146,19 @@ body.viewing #tnote{display:none}
 .card:focus-visible{outline:none}
 .card .aw{margin-top:12px;font:600 9.5px/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .aw b{font-weight:600;color:var(--accent)}
-.card .ti{margin-top:5px;font:500 16.5px/1.28 var(--sans);letter-spacing:-.002em;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.56em}
+.card .ti{margin-top:5px;font:500 16.5px/1.28 var(--sans);letter-spacing:-.002em;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card .by{margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side-note+.side-note{margin-top:0}
-.side-note a{color:var(--muted)}
 .empty{margin:60px 0;color:var(--muted)}
 
 /* story page */
 
 /* ============================== landing ============================== */
-#landing{position:fixed;inset:0;z-index:5;display:none;overflow-y:auto;background:var(--bg);overscroll-behavior:contain}
+#landing{position:fixed;inset:var(--barh) 0 0;z-index:5;display:none;overflow-y:auto;background:var(--bg);overscroll-behavior:contain}
 body.landing #landing{display:block}
-.land-in{max-width:1560px;margin:0 auto;padding:clamp(28px,4.4vw,72px) clamp(22px,3.8vw,64px) 10vh}
-.land-head{padding-bottom:24px;border-bottom:1px solid var(--line)}
-.land-title{margin:16px 0 0;font:600 clamp(40px,6vw,80px)/.95 var(--sans);letter-spacing:-.035em}
-.land-sub{margin:12px 0 0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-.land-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 24px;margin-top:34px}
+.land-in{max-width:1560px;margin:0 auto;padding:clamp(24px,3.6vw,52px) clamp(22px,3.8vw,64px) 10vh}
+.land-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 24px}
 .land-grid .ytile .y{font:400 30px/1 var(--serif);margin-top:9px}
 .land-grid .ytile.all .im{outline:1px solid var(--accent);outline-offset:-1px}
-.land-note{margin:56px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.5;color:var(--faint);max-width:70ch}
 
 /* ============================== popovers ============================== */
 .pop{
@@ -204,6 +181,8 @@ body.landing #landing{display:block}
 @media (max-width:480px){.pyears .pdec{grid-template-columns:repeat(5,1fr)}}
 .ytile{display:flex;flex-direction:column;text-align:left}
 .ytile .im{display:block;aspect-ratio:3/2;background:var(--bg2);overflow:hidden}
+.ytile .im.grid9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;background:var(--line)}
+.ytile .im.grid9 img{width:100%;height:100%;object-fit:cover;opacity:.9}
 .ytile img{display:block;width:100%;height:100%;object-fit:cover;opacity:.78;transition:opacity .2s}
 .ytile:hover img,.ytile.on img{opacity:1}
 .ytile .y{white-space:nowrap;margin-top:6px;font:400 21px/1 var(--serif);font-variation-settings:"opsz" 30;font-variant-numeric:lining-nums}
@@ -218,6 +197,11 @@ body.landing #landing{display:block}
 #shade{position:fixed;inset:0;z-index:89;display:none;background:rgba(0,0,0,.45)}
 body.panel-open #shade{display:block}
 #panel{width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow-y:auto;padding:22px 24px 20px;scrollbar-width:thin}
+#infoPop{width:min(420px,calc(100vw - 24px));padding:18px 20px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+#infoPop .cap{margin:0 0 10px}
+#infoPop p{margin:0 0 10px}
+#infoPop p:last-child{margin:0}
+#infoPop a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor}
 .prow{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
 .prow:first-child{padding-top:0}
 .prow .cap{font-size:9.5px}
@@ -426,40 +410,27 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   .frame{transition:none}
 }
 
-/* wide screens: the label sits under the year, so a long title like "All winners" never squeezes it */
-@media (min-width:901px){
-  .yearbtn{flex-direction:column;align-items:flex-start}
-  .ylabel{align-self:flex-start;margin:12px 0 0 3px}
-}
-
+/* wide screens: the header year sits on one line, nothing to fit */
 @media (max-width:900px){
+  :root{--barh:48px}
   body{overflow:auto}
-  /* one column: header, categories, photographs, and the settings and note last */
-  #library{position:static;display:flex;flex-direction:column;align-items:stretch}
-  .side{display:contents}
-  body.side-hidden .side{width:auto}
-  body.side-hidden .side-show{display:none}
-  .side-toggle{display:none}
-  .side>*{margin-left:22px;margin-right:22px;order:0}
-  .side>.kicker{margin-top:26px}
-  .side>.yearbtn{align-self:flex-start}
-  .side>#chapList{margin:0;border-bottom:1px solid var(--line);padding-bottom:18px}
-  .main{order:1;min-width:0}
-  .side>.side-foot{order:2;margin-top:0;padding:24px 0 40px;border-top:1px solid var(--line)}
-  .main{overflow:visible}
+  #library{position:static;padding-top:var(--barh);display:flex;flex-direction:column;align-items:stretch}
+  .main{min-width:0;overflow:visible}
   .main-in{padding:18px 22px 40px}
   .group{margin-top:24px}
   .group:first-of-type .ghead{margin-top:0}
-  .yearbtn{max-width:100%}
-  #chapList{display:flex;gap:8px;overflow-x:auto;padding-left:22px;padding-right:22px;scrollbar-width:none;flex:none}
-  #chapList::-webkit-scrollbar{display:none}
-  #chapList .chap{display:flex;flex:none;width:auto;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
-  #chapList .chap.on{border-color:var(--accent);box-shadow:none;padding-left:14px}
-  #chapList .chap .n{display:none}
-  .side-label{margin-top:24px}
+  .bcur{font-size:12px}
+  .bdonate{padding:6px 9px;font-size:9.5px}
+  #tload{display:none!important}
   .ygrid{grid-template-columns:repeat(3,1fr)}
   .land-grid{grid-template-columns:repeat(3,1fr)}
-  .land-in{padding:24px 22px 8vh}
+  .land-in{padding:18px 22px 8vh}
+}
+@media (max-width:560px){
+  #bar{gap:8px;padding:0 10px}
+  .kicker{font-size:8.5px;letter-spacing:.1em;padding:5px 7px}
+  .bdonate{padding:5px 7px;font-size:9px}
+  .iconbtn{width:28px;height:28px}
 }
 
 /* ============================== touch screens (phones, tablets); mouse screens never match */
@@ -512,38 +483,25 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 </script>
 <div id="archive" aria-hidden="true"><div class="lb"><span class="lb-top"><span id="ar-txt">Loading archive</span><span class="pct" id="ar-pct">0%</span></span><i><b id="ar-bar"></b></i></div></div>
 
+<header id="bar">
+  <button class="kicker" id="homeBtn" type="button" title="All contests">World Press Photo</button>
+  <button class="bcur" id="curBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Change year (Y)"><span id="curTxt">Archive</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></button>
+  <div class="bact">
+    <a class="bdonate" id="donateBtn" href="https://www.worldpressphoto.org/support" target="_blank" rel="noopener noreferrer" title="Support World Press Photo">Donate</a>
+    <div id="tload" role="status"><span id="tl-txt"></span><i><b id="tl-bar"></b></i></div>
+    <button type="button" class="iconbtn" id="themeBtn" aria-label="Light mode" title="Light / dark (D)"></button>
+    <button type="button" class="iconbtn" id="setBtn" aria-label="Settings and keys" title="Settings and keys (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button type="button" class="iconbtn" id="infoBtn" aria-label="About this page" title="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+</header>
+
 <div id="landing" aria-hidden="true">
   <div class="land-in">
-    <header class="land-head">
-      <p class="kicker">World Press Photo</p>
-      <h1 class="land-title">Archive</h1>
-    </header>
     <div id="landGrid" class="land-grid"></div>
-    <p class="land-note">Private, non-commercial viewer. Not affiliated with World Press Photo. Photographs and texts &copy; the photographers and World Press Photo, loaded from worldpressphoto.org.</p>
   </div>
 </div>
 
 <div id="library">
-  <aside class="side">
-    <div class="side-top">
-      <button class="kicker" id="homeBtn" type="button" title="Choose a year">World Press Photo</button>
-      <button class="iconbtn side-toggle" id="sideToggle" type="button" title="Hide sidebar" aria-label="Hide sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/><path d="M16 10l-2.4 2 2.4 2"/></svg></button>
-    </div>
-    <button class="yearbtn" id="yearBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Change year (Y)">
-      <span id="yearTxt"></span><span class="ylabel">Change year <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg></span>
-    </button>
-    <p class="side-label cap" id="chapLabel">Chapters</p>
-    <nav id="chapList"></nav>
-    <div class="side-foot">
-      <div class="foot-tools">
-        <button type="button" class="iconbtn" id="themeBtn" aria-label="Light mode" title="Light / dark (D)"></button>
-        <button type="button" class="iconbtn" id="setBtn" aria-label="Settings and keys" title="Settings and keys (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-        <div id="tload" role="status"><span id="tl-txt"></span><i><b id="tl-bar"></b></i></div>
-      </div>
-      <p class="side-note">Private, non-commercial viewer. Not affiliated with World Press Photo. Photographs and texts &copy; the photographers and World Press Photo, loaded from worldpressphoto.org.</p>
-    </div>
-  </aside>
-  <button class="iconbtn side-show" id="sideShow" type="button" title="Show sidebar" aria-label="Show sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/><path d="M13 9l3 3-3 3"/></svg></button>
   <main class="main" id="main"><div class="main-in" id="mainIn"></div></main>
 </div>
 
@@ -596,6 +554,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 <div id="yearPop" class="pop" role="dialog" aria-label="Contest year"></div>
 <div id="shade"></div>
 <div id="panel" class="pop" role="dialog" aria-modal="true" aria-label="Settings and keys" tabindex="-1"></div>
+<div id="infoPop" class="pop" role="dialog" aria-label="About this page"></div>
 
 <script>
 (() => {
@@ -621,8 +580,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 
   const state = {
     year: 0,
-    chapter: 'all',
-    kind: 'all',
     // one fixed order: winners first within a contest, newest first across all winners
     sort: 'winners',
     wsort: 'newest',
@@ -635,19 +592,17 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 
   let DATA = null;
   let stories = [];
-  let chapters = [];
   let view = [];
   let flat = [];
   let storyStart = [];
   let front = null, lastDir = 1, upgraded = '';
   let started = false, readerOpen = false, storyOpen = false;
-  let token = 0, loadTimer = 0, idleTimer = 0, toastTimer = 0, cardTimer = 0, sideTimer = 0;
+  let token = 0, loadTimer = 0, idleTimer = 0, toastTimer = 0, cardTimer = 0;
   let lastStoryId = null;
   let zoom = 1, panX = 0, panY = 0, drag = null, suppressClick = false;
   const TOUCH = matchMedia('(pointer: coarse)').matches;
   let pinch = null, pinched = false;
   const stacked = () => TOUCH && matchMedia('(max-width:900px)').matches;
-  const showMain = () => { if (stacked()) $('main').scrollIntoView({ block: 'start' }); };
 
   /* ------------------------------------------------------------ helpers */
   const isPoy = (s) => s.group === 'Photo of the Year';
@@ -898,13 +853,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     state.year = y;
     store('year', String(y));
     stories = d.stories;
-    orderChapters();
-    if (!chapters.some(c => c.key === state.chapter)) state.chapter = 'all';
-    state.kind = 'all';
     lastStoryId = null;
     rebuild(opts.keep ? null : 'reset');
     $('main').scrollTop = 0;
-    renderSide();
+    renderHeader();
     renderMain();
     renderPanel();
     if (started) { show(0); toast(yearName(y) + ' · ' + plural(stories.length, 'entry')); }
@@ -920,10 +872,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     window.WPP[state.year] = d;
     DATA = d;
     stories = d.stories;
-    orderChapters();
-    if (!chapters.some(c => c.key === state.chapter)) state.chapter = 'all';
     rebuild('reset');
-    renderSide();
+    renderHeader();
     renderMain();
     if (keep && started) {
       const i = flat.findIndex(x => x.href === keep);
@@ -934,10 +884,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
 
   /* ------------------------------------------------------------ views */
-  function inChapter(s, key) {
-    if (key === 'all') return true;
-    return s.group === key || (s.also || []).some(a => a.group === key);
-  }
   const sortKey = () => (state.year === ALL ? state.wsort : state.sort);
   // "Winners first": top awards, then all singles, then all stories, each from 1st prize downwards
   const SECTIONS = ['Top awards', 'Singles', 'Stories', 'Long-Term Projects', 'Open Format'];
@@ -952,11 +898,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const place = /^[123]/.test(p) ? Number(p[0]) : (/nominee/i.test(p) ? 4 : (/mention/i.test(p) ? 5 : 0));
     return [k === 'Singles' ? 1 : k === 'Stories' ? 2 : k === 'Long-Term Project' ? 3 : 4, place];
   }
-  function orderChapters() {
-    const groups = (DATA.groups || []).slice();
-    if (state.year === ALL) { groups.sort(); if (state.wsort !== 'oldest') groups.reverse(); }   // decades newest first
-    chapters = [{ key: 'all', label: state.year === ALL ? 'All winners' : 'All entries' }].concat(groups.map(g => ({ key: g, label: g })));
-  }
   function sortStories(list) {
     const arr = list.slice();
     const key = sortKey();
@@ -970,12 +911,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     else if (key === 'photos') arr.sort((a, b) => b.photos.length - a.photos.length || collator.compare(titleOf(a), titleOf(b)));
     return arr;
   }
-  function filtered(chapter, kind) {
-    return stories.filter(s => inChapter(s, chapter) && (kind === 'all' || kindOf(s) === kind));
-  }
   function rebuild(mode) {
     const keep = mode !== 'reset' && flat[state.idx] ? flat[state.idx].href : null;
-    view = sortStories(filtered(state.chapter, state.kind));
+    view = sortStories(stories);
     flat = []; storyStart = [];
     view.forEach((s, si) => {
       storyStart[si] = flat.length;
@@ -986,65 +924,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (!found && !started) lastStoryId = null;
     state.idx = Math.min(i, Math.max(0, flat.length - 1));
   }
-  function chapterLabel() { return (chapters.find(c => c.key === state.chapter) || chapters[0]).label; }
-  function setChapter(key) {
-    if (!chapters.some(c => c.key === key)) return;
-    state.chapter = key;
-    if (state.kind !== 'all' && !filtered(key, state.kind).length) state.kind = 'all';
-    rebuild(started ? null : 'reset');
-    renderSide(); renderMain();
-    $('main').scrollTop = 0;
-    if (started) { setReader(false); show(state.idx); toast(chapterLabel() + ' · ' + view.length); }
-  }
-
-  /* ------------------------------------------------------------ library: sidebar */
-  // One size for whatever the year control shows, so "All winners" and a year number read the same:
-  // the largest size at which the longest word the label can carry ("winners") still fits the sidebar.
-  function fitYear() {
-    const b = $('yearBtn'), t = $('yearTxt');
-    if (!b || !t) return;
-    const side = b.parentElement;
-    const cs = getComputedStyle(side);
-    const room = side.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    if (room <= 0) return;
-    const text = t.textContent;
-    const long = state.year === ALL;
-    // measure the text itself: the flex box's scrollWidth equals its width, so it never reports the overflow
-    b.classList.remove('long');
-    t.style.whiteSpace = 'nowrap';
-    t.textContent = 'winners';
-    b.style.fontSize = '92px';
-    const wide = t.getBoundingClientRect().width;
-    let size = 92;
-    if (wide > room) size = Math.max(34, Math.min(92, Math.floor(92 * room / wide)));
-    b.style.fontSize = size + 'px';
-    t.style.whiteSpace = '';
-    t.textContent = text;
-    b.classList.toggle('long', long);
-  }
-  function renderSide() {
-    $('yearTxt').textContent = state.year === ALL ? 'All winners' : state.year;
-    fitYear();
-    const box = $('chapList');
-    const had = [...box.children].indexOf(document.activeElement);
-    box.replaceChildren();
-    // "All winners" groups the winners by decade in the main pane; a second row of decades here only looked
-    // like a year filter, so the chapter list is left out of that view
-    const list = state.year === ALL ? [] : chapters;
-    $('chapLabel').hidden = !list.length;
-    box.hidden = !list.length;
-    $('chapLabel').textContent = DATA && DATA.regional ? 'Chapters' : 'Categories';
-    list.forEach((c, i) => {
-      const b = el('button', 'chap' + (c.key === state.chapter ? ' on' : ''));
-      b.type = 'button';
-      if (c.key === state.chapter) b.setAttribute('aria-current', 'true');
-      b.innerHTML = '<span class="n">' + (i < 9 ? i + 1 : '') + '</span><span class="t">' + esc(c.label) + '</span>';
-      b.addEventListener('click', () => { setChapter(c.key); showMain(); });
-      box.appendChild(b);
-    });
-    if (had >= 0 && box.children[had]) box.children[had].focus({ preventScroll: true });
-    const on = box.querySelector('.chap.on');
-    if (on && box.scrollWidth > box.clientWidth) box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 22;
+  /* ------------------------------------------------------------ library: header */
+  // one compact line: the red World Press Photo box, the current year (or Archive), Donate, theme, settings, about
+  function renderHeader() {
+    const onLanding = body.classList.contains('landing');
+    $('curTxt').textContent = onLanding ? 'Archive' : yearName(state.year);
+    $('curBtn').classList.toggle('plain', onLanding);
+    $('curBtn').setAttribute('aria-expanded', 'false');
     paintTheme();
   }
 
@@ -1055,52 +941,43 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 
     if (!view.length) { box.appendChild(el('p', 'empty', 'Nothing in this selection.')); return; }
     const sections = sortKey() === 'winners';
-    const grouped = sections || (state.chapter === 'all' && /^(contest|oldest|newest)$/.test(sortKey()));
     const cur = currentStoryId();
-    if (grouped) {
-      const groups = [];
-      // an entry that won the Photo of the Year is also filed under its category as a separate single entry,
-      // so the same photograph appeared twice (top awards, then Singles). Single entries are deduplicated by
-      // photographer and caption; multi-photograph entries are stories in their own right and always stay.
-      const seenPhoto = new Set();
-      const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-      const photoKey = (s) => {
-        const p = s.photos[0];
-        const cap = norm(p && p.caption);
-        if (cap.length >= 40) return norm(s.author) + '|' + cap.slice(-110);
-        const m = p && String(p.src).match(/getmedia\/([0-9a-f-]{36})\//);
-        return m ? 'id:' + m[1] : 'story:' + s.id;
-      };
-      view.forEach((s, si) => {
-        const single = s.photos.length === 1;
-        const id = single ? photoKey(s) : 'story:' + s.id;
-        if (single && seenPhoto.has(id)) return;
-        if (single) seenPhoto.add(id);
-        const key = sections ? SECTIONS[rankOf(s)[0]] : s.group;
-        let g = groups.find(x => x.key === key);
-        if (!g) { g = { key: key, items: [] }; groups.push(g); }
-        g.items.push(si);
-      });
-      groups.forEach(g => {
-        const sec = el('section', 'group');
-        sec.appendChild(el('div', 'ghead', '<h3>' + esc(g.key) + '</h3>'));
-        const grid = el('div', 'grid');
-        g.items.forEach(si => grid.appendChild(card(view[si], si, sections ? sectionLine(view[si]) : shortLine(view[si], true), cur)));
-        sec.appendChild(grid);
-        box.appendChild(sec);
-      });
-    } else {
-      const wrap = el('div', 'flat');
+    const groups = [];
+    // an entry that won the Photo of the Year is also filed under its category as a separate single entry,
+    // so the same photograph appeared twice (top awards, then Singles). Single entries are deduplicated by
+    // photographer and caption; multi-photograph entries are stories in their own right and always stay.
+    const seenPhoto = new Set();
+    const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const photoKey = (s) => {
+      const p = s.photos[0];
+      const cap = norm(p && p.caption);
+      if (cap.length >= 40) return norm(s.author) + '|' + cap.slice(-110);
+      const m = p && String(p.src).match(/getmedia\/([0-9a-f-]{36})\//);
+      return m ? 'id:' + m[1] : 'story:' + s.id;
+    };
+    view.forEach((s, si) => {
+      const single = s.photos.length === 1;
+      const id = single ? photoKey(s) : 'story:' + s.id;
+      if (single && seenPhoto.has(id)) return;
+      if (single) seenPhoto.add(id);
+      const key = sections ? SECTIONS[rankOf(s)[0]] : s.group;
+      let g = groups.find(x => x.key === key);
+      if (!g) { g = { key: key, items: [] }; groups.push(g); }
+      g.items.push(si);
+    });
+    groups.forEach(g => {
+      const sec = el('section', 'group');
+      sec.appendChild(el('div', 'ghead', '<h3>' + esc(g.key) + '</h3>'));
       const grid = el('div', 'grid');
-      view.forEach((s, si) => grid.appendChild(card(s, si, shortLine(s, false), cur)));
-      wrap.appendChild(grid);
-      box.appendChild(wrap);
-    }
+      g.items.forEach(si => grid.appendChild(card(view[si], si, sections ? sectionLine(view[si]) : shortLine(view[si], true), cur)));
+      sec.appendChild(grid);
+      box.appendChild(sec);
+    });
   }
   // card caption under a "Singles" / "Stories" heading: category or region, and the prize
   function sectionLine(s) {
     if (rankOf(s)[0] === 0) return awardLine(s);
-    const group = state.chapter === s.group || /^long-term/i.test(s.group) ? '' : s.group;
+    const group = /^long-term/i.test(s.group) ? '' : s.group;
     return [group, s.prize].filter(Boolean).join(' · ') || s.group;
   }
   function card(s, si, line, cur) {
@@ -1220,16 +1097,29 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const m = String(h || '').match(/^#(?:(\d{4})|winners|9999)(?:\/([^/]+)(?:\/(\d+))?)?/);
     return m ? [m[0], m[1] || String(ALL), m[2], m[3]] : null;
   }
+  // the All winners tile: the nine newest Photo of the Year covers in a 3x3 grid, no generated composite
+  function winnersTile(cls) {
+    const b = el('button', 'ytile' + (cls ? ' ' + cls : ''));
+    b.type = 'button';
+    const box = el('span', 'im grid9');
+    YEARS.slice(0, 9).forEach(y => {
+      if (!y.cover) return;
+      const im = document.createElement('img');
+      im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      retryOnce(im); im.src = thumb(y.cover);
+      box.appendChild(im);
+    });
+    b.appendChild(box);
+    b.appendChild(el('span', 'y', 'All winners'));
+    b.title = 'The Photo of the Year of every contest';
+    return b;
+  }
   // the year chooser shown when the page is opened without a link
   function buildLanding() {
     const grid = $('landGrid');
     if (grid.childElementCount) return;
     const frag = document.createDocumentFragment();
-    const all = el('button', 'ytile all');
-    all.type = 'button';
-    all.innerHTML = '<span class="im"><img alt=""></span><span class="y">All winners</span>';
-    all.title = 'The Photo of the Year of every contest';
-    if (YEARS[0].cover) { const im = all.querySelector('img'); retryOnce(im); im.src = thumb(YEARS[0].cover); }
+    const all = winnersTile('all');
     all.addEventListener('click', () => openYear(ALL));
     frag.appendChild(all);
     YEARS.forEach(y => {
@@ -1253,6 +1143,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     $('landing').setAttribute('aria-hidden', 'false');
     $('library').setAttribute('aria-hidden', 'true');
     $('landing').scrollTop = 0;
+    renderHeader();
     try { history.replaceState({ lib: 1 }, '', location.pathname + location.search); } catch (e) {}
     hashTaken = '';
     store('last', '');
@@ -1262,6 +1153,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     body.classList.remove('landing');
     $('landing').setAttribute('aria-hidden', 'true');
     $('library').removeAttribute('aria-hidden');
+    renderHeader();
     refit();
   }
   function openYear(y) {
@@ -1272,23 +1164,18 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       poke();
     });
   }
-  function setSide(show) {
-    body.classList.toggle('side-hidden', !show);
-    store('side', show ? '1' : '0');
-    clearTimeout(sideTimer);
-    sideTimer = setTimeout(refit, 300);
-    if (show) $('sideToggle').focus({ preventScroll: true });
-  }
 
   /* ------------------------------------------------------------ popovers */
   function placePop(pop, anchor, align) {
     pop.classList.add('open');
     const r = anchor.getBoundingClientRect();
     const w = pop.offsetWidth, h = pop.offsetHeight;
+    const bar = $('bar');
+    const minY = (!started && bar && bar.offsetHeight ? bar.offsetHeight + 6 : 12);
     let x = align === 'right' ? r.right - w : r.left;
-    let y = r.bottom + 10;
+    let y = Math.max(minY, r.bottom + 10);
     x = Math.max(12, Math.min(innerWidth - w - 12, x));
-    if (y + h > innerHeight - 12) y = Math.max(12, innerHeight - h - 12);
+    if (y + h > innerHeight - 12) y = Math.max(minY, innerHeight - h - 12);
     pop.style.left = x + 'px';
     pop.style.top = y + 'px';
   }
@@ -1296,13 +1183,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function closePops() {
     const inside = !!(document.activeElement && document.activeElement.closest('.pop'));
     const wasOpen = anyPop();
-    $('library').inert = $('stage').inert = false;
-    ['yearPop', 'panel'].forEach(id => $(id).classList.remove('open'));
+    $('library').inert = $('stage').inert = $('bar').inert = false;
+    ['yearPop', 'panel', 'infoPop'].forEach(id => $(id).classList.remove('open'));
     body.classList.remove('panel-open');
     document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
-    if (wasOpen && inside) (started ? stage : opener && opener.isConnected ? opener : $('yearBtn')).focus({ preventScroll: true });
+    if (wasOpen && inside) (started ? stage : opener && opener.isConnected ? opener : $('curBtn')).focus({ preventScroll: true });
   }
-  const anyPop = () => $('yearPop').classList.contains('open') || $('panel').classList.contains('open');
+  const anyPop = () => $('yearPop').classList.contains('open') || $('panel').classList.contains('open') || $('infoPop').classList.contains('open');
   function openYearPop(anchor) {
     if ($('yearPop').classList.contains('open')) { closePops(); return; }
     closePops();
@@ -1312,11 +1199,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     pop.querySelector('.pclose').addEventListener('click', closePops);
     const grid = el('div', 'ygrid');
     // first slot: the winners of all years at once
-    const all = el('button', 'ytile' + (state.year === ALL ? ' on' : ''));
-    all.type = 'button';
-    all.innerHTML = '<span class="im"><img alt=""></span><span class="y">All winners</span>';
-    all.title = 'The Photo of the Year of every contest';
-    if (YEARS[0].cover) { const ai = all.querySelector('img'); retryOnce(ai); ai.src = thumb(YEARS[0].cover); }
+    const all = winnersTile(state.year === ALL ? 'on' : '');
     all.addEventListener('click', () => { closePops(); if (state.year !== ALL) setYear(ALL); });
     all.addEventListener('pointerenter', () => { if (!window.WPP[ALL]) loadYear(ALL).catch(() => {}); });
     grid.appendChild(all);
@@ -1356,9 +1239,22 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     body.classList.add('panel-open');
     p.style.left = Math.max(12, (innerWidth - p.offsetWidth) / 2) + 'px';
     p.style.top = Math.max(12, (innerHeight - p.offsetHeight) / 2) + 'px';
-    $('library').inert = $('stage').inert = true;
+    $('library').inert = $('stage').inert = $('bar').inert = true;
     p.focus({ preventScroll: true });
     poke();
+  }
+  // the private, non-commercial note, kept out of the way behind an icon
+  function openInfo(anchor) {
+    if ($('infoPop').classList.contains('open')) { closePops(); return; }
+    closePops();
+    opener = anchor;
+    const p = $('infoPop');
+    p.innerHTML = '<p class="cap">About</p>' +
+      '<p>Private, non-commercial viewer. Not affiliated with World Press Photo.</p>' +
+      '<p>Photographs and texts belong to the photographers and World Press Photo, loaded from worldpressphoto.org. Photographers, titles and the source are shown on every screen.</p>' +
+      '<p>Not a publication, not indexed, shared with friends only.</p>';
+    anchor.setAttribute('aria-expanded', 'true');
+    placePop(p, anchor, 'right');
   }
   function optRow(label, items, current, onPick) {
     const row = el('div', 'prow');
@@ -1414,7 +1310,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       [['↑', '↓', 'Space'], 'Description on / off'],
       [['S'], 'Full story text'],
       [['PgUp', 'PgDn'], 'Previous / next entry'],
-      [['1', '–', '9'], 'Chapters'],
       [['Y'], 'Change year'],
       [['L'], 'Gallery'],
       [['F'], 'Full screen'],
@@ -1445,7 +1340,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     refit();
   }
   function refit() {
-    fitYear();
     if (!started) return;
     fitKey = '';
     if (readerOpen) layoutReader();
@@ -1814,16 +1708,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     yb.title = 'Change year (Y)';
     yb.addEventListener('click', (e) => { e.stopPropagation(); openYearPop(yb); });
     cr.appendChild(yb);
-    const chLab = chapterLabel();
-    // in the all-winners view the chapter repeats the year label; one segment is enough
-    if (chLab !== yearName(state.year)) {
-      cr.appendChild(el('span', 'sep', '/'));
-      const cb = el('button', 'ch', esc(chLab));
-      cb.type = 'button';
-      cb.title = 'Gallery (L)';
-      cb.addEventListener('click', (e) => { e.stopPropagation(); leave(); });
-      cr.appendChild(cb);
-    }
     cr.appendChild(el('span', 'sep', '/'));
     cr.appendChild(el('span', 'ti', esc(titleOf(s))));
 
@@ -1860,7 +1744,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
   function playStory(id, pi) {
     let si = view.findIndex(s => s.id === id);
-    if (si < 0) { state.chapter = 'all'; state.kind = 'all'; rebuild('reset'); renderSide(); si = view.findIndex(s => s.id === id); }
+    if (si < 0) { rebuild('reset'); si = view.findIndex(s => s.id === id); }
     if (si < 0) return;
     lastStoryId = null;
     start(storyStart[si] + (pi || 0));
@@ -2079,7 +1963,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     ++token;
     loadingReset();
     want([]);
-    renderSide();
+    renderHeader();
     renderMain();
     const c = $('mainIn').querySelector('.card.cur');
     if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); }
@@ -2174,11 +2058,12 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
 
   /* ------------------------------------------------------------ events */
-  $('yearBtn').addEventListener('click', (e) => { e.stopPropagation(); openYearPop($('yearBtn')); });
+  $('curBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!body.classList.contains('landing')) openYearPop($('curBtn'));
+  });
   $('homeBtn').addEventListener('click', showLanding);
-  $('sideToggle').addEventListener('click', () => setSide(false));
-  $('sideShow').addEventListener('click', () => setSide(true));
-  if (saved('side') === '0') body.classList.add('side-hidden');
+  $('infoBtn').addEventListener('click', (e) => { e.stopPropagation(); openInfo($('infoBtn')); });
   $('themeBtn').addEventListener('click', toggleTheme);
   $('setBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('setBtn')); });
   $('esc').addEventListener('click', (e) => { e.stopPropagation(); leave(); });
@@ -2231,7 +2116,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     let rotT = 0, anchor = null, lastW = innerWidth;
     const mark = () => {
       if (started || !stacked()) { anchor = null; return; }
-      const items = $('library').querySelectorAll('.chap, .card');
+      const items = $('library').querySelectorAll('.card');
       for (const n of items) { const r = n.getBoundingClientRect(); if (r.bottom > 0) { anchor = { n: n, y: r.top }; return; } }
     };
     // ignore the scroll the browser makes itself while the size is changing
@@ -2436,7 +2321,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     const lk = k.length === 1 ? k.toLowerCase() : k;
-    const num = /^[1-9]$/.test(k) ? Number(k) : 0;
     // holding a key down repeats movement only, never an on / off switch
     if (e.repeat && !/^(Arrow(Left|Right)|Arrow(Up|Down)|PageUp|PageDown|Tab|\+|=|-)$/.test(k)) { if (k === ' ') e.preventDefault(); return; }
     if (e.repeat && started && /^Arrow(Up|Down)$/.test(k)) { e.preventDefault(); return; }
@@ -2449,9 +2333,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (anyPop() && (k === 'Enter' || k === ' ')) return;
     if (lk === 'd') { e.preventDefault(); toggleTheme(); return; }
     if (lk === 'f') { e.preventDefault(); toggleFs(); return; }
-    if (lk === 'y') { e.preventDefault(); openYearPop(started ? $('crumb').querySelector('.yr') : $('yearBtn')); return; }
+    if (lk === 'y') { e.preventDefault(); openYearPop(started ? $('crumb').querySelector('.yr') : $('curBtn')); return; }
     if (k === '?') { e.preventDefault(); openPanel(started ? $('chevBtn') : $('setBtn')); return; }
-    if (num && state.year !== ALL && num <= chapters.length) { e.preventDefault(); setChapter(chapters[num - 1].key); return; }
 
     if (!started) {
       if (body.classList.contains('landing')) return;   // the chooser: a tile takes Enter itself
@@ -2517,12 +2400,12 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function goTo(at) {
     const s = at && Number(at[1]) === state.year ? stories.find(x => x.id === at[2]) : null;
     if (!s) { setHash(); return false; }
-    if (!view.some(x => x.id === s.id)) { state.chapter = 'all'; state.kind = 'all'; rebuild('reset'); }
     const si = view.findIndex(x => x.id === s.id);
+    if (si < 0) { rebuild('reset'); return goTo(at); }
     const pi = Math.min(s.photos.length - 1, Math.max(0, Number(at[3] || 1) - 1));
     state.idx = storyStart[si] + pi;
     lastStoryId = s.id;
-    renderSide();
+    renderHeader();
     renderMain();
     revealCard();
     setHash();
@@ -2534,6 +2417,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     body.classList.add('landing');
     $('landing').setAttribute('aria-hidden', 'false');
     $('library').setAttribute('aria-hidden', 'true');
+    renderHeader();
     finishBoot();
   } else {
     setYear(wantedYear).then(() => {

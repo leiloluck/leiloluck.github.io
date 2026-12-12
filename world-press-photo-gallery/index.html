@@ -114,6 +114,7 @@ body.viewing #bar{display:none}
 #library{position:fixed;inset:var(--barh) 0 0;display:flex;background:var(--bg)}
 body.viewing #library{visibility:hidden}
 body.landing #library{display:none}
+body.landing #fsTop{display:none}
 .main{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;scroll-behavior:smooth;overscroll-behavior:contain}
 .main-in{max-width:1680px;margin:0 auto;padding:34px clamp(28px,3.8vw,72px) 12vh}
 
@@ -263,12 +264,17 @@ body:not(.reading) #topRight #chevBtn{display:none}
 #crumb .ti{overflow:hidden;text-overflow:ellipsis;color:var(--c-muted)}
 #crumb .back svg{width:11px;height:11px;margin-right:6px;vertical-align:-1px}
 #topRight{
-  position:absolute;top:14px;right:16px;z-index:13;display:flex;align-items:center;gap:20px;padding:6px 0;
+  position:absolute;top:0;right:0;z-index:13;display:flex;align-items:stretch;gap:0;
 }
-#topRight button{padding:0;font:500 13px/1 var(--sans);letter-spacing:.01em;
-  color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s;
+#topRight button{padding:0 16px;font:500 13px/1 var(--sans);letter-spacing:.01em;
+  color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s,background-color .15s;
 }
 #topRight button:hover,#chevBtn[aria-expanded=true]{color:#fff}
+/* the box mirrors the entry title in the top left corner: same size, same glass, opposite corner */
+#topRight #fsBtn{padding:2px 10px 3px;border-radius:0 0 0 6px;background:rgba(0,0,0,.36);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);text-shadow:0 0 3px rgba(0,0,0,.7);
+  font:500 clamp(13px,.95vw,17px)/1.35 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.62)}
+#topRight #fsBtn:hover{color:#fff;background:rgba(0,0,0,.45)}
 body.fs #topRight,body.fs #esc,body.fs #thint{display:none}
 #fsHint{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));z-index:18;transform:translate(-50%,6px);
   padding:8px 14px 9px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;
@@ -296,7 +302,7 @@ body.story-open #reader.open{opacity:0;visibility:hidden;pointer-events:none;tra
 
 /* the entry's title, top left corner of the screen: shown while browsing, gone 1.5 s after the last move */
 #tcard{position:absolute;left:0;top:0;z-index:11;max-width:min(720px,60vw);margin:0;padding:2px 7px 3px;border-radius:0 0 6px 0;
-  background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 0 3px rgba(0,0,0,.7);
+  background:rgba(0,0,0,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);text-shadow:0 0 3px rgba(0,0,0,.7);
   font:500 clamp(13px,.95vw,17px)/1.35 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.93);
   pointer-events:none;opacity:0;transition:opacity .7s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tcard.show{opacity:1;transition-duration:.15s}
@@ -427,10 +433,21 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   .land-in{padding:18px 22px 8vh}
 }
 @media (max-width:560px){
-  #bar{gap:8px;padding:0 10px}
-  .kicker{font-size:8.5px;letter-spacing:.1em;padding:5px 7px}
-  .bdonate{padding:3px 5px;font-size:7px}
-  .iconbtn{width:28px;height:28px}
+  #bar{gap:6px;padding:0 8px}
+  .kicker{font-size:8px;letter-spacing:.06em;padding:5px 6px}
+  .bcur{font-size:11.5px}
+  .bact{gap:4px}
+  .bdonate{padding:3px 5px;font-size:6.8px;letter-spacing:0;line-height:1.3}
+  .iconbtn{width:26px;height:26px}
+}
+@media (max-width:380px){
+  #bar{gap:4px;padding:0 6px}
+  .kicker{font-size:7px;letter-spacing:.04em;padding:4px 5px}
+  .bcur{font-size:11px}
+  .bact{gap:3px}
+  .bdonate{padding:2px 4px;font-size:6px;line-height:1.35}
+  .iconbtn{width:22px;height:22px}
+  .iconbtn svg{width:14px;height:14px}
 }
 
 /* ============================== touch screens (phones, tablets); mouse screens never match */
@@ -444,11 +461,15 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   #stage{touch-action:none}
   #esc{left:max(10px,env(safe-area-inset-left));right:auto;top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:5px;padding:8px 13px 9px 9px;font-size:13px;color:#fff}
   #esc svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #tcard{left:calc(max(10px,env(safe-area-inset-left)) + 96px);top:max(9px,env(safe-area-inset-top));padding:3px 8px 4px;border-radius:6px;font-size:13px;max-width:calc(100vw - 120px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+  #tcard{left:calc(max(10px,env(safe-area-inset-left)) + 96px);top:max(9px,env(safe-area-inset-top));padding:3px 8px 4px;border-radius:6px;font-size:13px;max-width:calc(100vw - 96px - 150px - env(safe-area-inset-left) - env(safe-area-inset-right))}
   #crumb{left:calc(max(10px,env(safe-area-inset-left)) + 100px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 170px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow:hidden}
   #crumb .ti{min-width:0;flex:1 1 auto}
-  #topRight{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));gap:16px}
+  /* the year is enough on a phone; the description already shows the title */
+  #crumb .ti,#crumb .sep{display:none}
+  #topRight{top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));gap:0}
   #topRight button{font-size:13px}
+  #topRight #fsBtn{padding:3px 9px 4px;font-size:13px;font-family:var(--sans);line-height:1.35}
+  #chevBtn{padding:0 10px}
   #thint{position:absolute;left:50%;bottom:calc(max(11px,env(safe-area-inset-bottom)) + 34px);z-index:17;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);
     padding:9px 15px 10px;border-radius:10px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     font:400 13px/1.45 var(--sans);color:rgba(255,255,255,.92);text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
@@ -489,6 +510,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   <div class="bact">
     <a class="bdonate" id="donateBtn" href="https://www.worldpressphoto.org/support" target="_blank" rel="noopener noreferrer" title="Support World Press Photo">Donate to<br>World Press Photo</a>
     <div id="tload" role="status"><span id="tl-txt"></span><i><b id="tl-bar"></b></i></div>
+    <button type="button" class="iconbtn" id="fsTop" aria-label="Start full screen" title="Start from the first photograph, full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" class="iconbtn" id="themeBtn" aria-label="Light mode" title="Light / dark (D)"></button>
     <button type="button" class="iconbtn" id="setBtn" aria-label="Settings and keys" title="Settings and keys (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     <button type="button" class="iconbtn" id="infoBtn" aria-label="About this page" title="About"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></button>
@@ -525,8 +547,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   <button id="esc" type="button" title="Back to the gallery">Esc to exit</button>
   <p id="thint" aria-hidden="true">Swipe to browse · tap for the description<br>pinch to zoom · ‹ Gallery to go back</p>
   <div id="topRight" class="chrome">
-    <button id="fsBtn" type="button" title="Full screen (F)">Full screen</button>
     <button id="chevBtn" type="button" title="Settings and keys (?)" aria-haspopup="true" aria-expanded="false">Settings</button>
+    <button id="fsBtn" type="button" title="Full screen (F)">Full screen</button>
   </div>
   <p id="fsHint" aria-live="polite">Press Esc to leave full screen</p>
 
@@ -1139,6 +1161,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     closePops();
     if (started) leave();
     buildLanding();
+    // a focused card inside the library would fight aria-hidden: drop the focus first, then make it inert
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#library')) document.activeElement.blur();
+    $('library').inert = true;
     body.classList.add('landing');
     $('landing').setAttribute('aria-hidden', 'false');
     $('library').setAttribute('aria-hidden', 'true');
@@ -1151,6 +1176,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function hideLanding() {
     if (!body.classList.contains('landing')) return;
     body.classList.remove('landing');
+    $('library').inert = false;
     $('landing').setAttribute('aria-hidden', 'true');
     $('library').removeAttribute('aria-hidden');
     renderHeader();
@@ -1184,6 +1210,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const inside = !!(document.activeElement && document.activeElement.closest('.pop'));
     const wasOpen = anyPop();
     $('library').inert = $('stage').inert = $('bar').inert = false;
+    if (body.classList.contains('landing')) $('library').inert = true;
     ['yearPop', 'panel', 'infoPop'].forEach(id => $(id).classList.remove('open'));
     body.classList.remove('panel-open');
     document.querySelectorAll('[aria-expanded=true]').forEach(b => b.setAttribute('aria-expanded', 'false'));
@@ -2017,6 +2044,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     lastStoryId = null;
     start(flat[state.idx] ? state.idx : 0);
   }
+  // the header button: first photograph of what is on screen, straight into full screen
+  function playFromStart() {
+    if (started || !view.length) return;
+    lastStoryId = null;
+    start(0);
+    requestFs();
+  }
   function setHash() {
     let h = '#' + (state.year === ALL ? 'winners' : state.year);
     if (started && flat[state.idx]) { const it = flat[state.idx]; h += '/' + view[it.si].id + '/' + (it.pi + 1); }
@@ -2071,7 +2105,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   $('r-story').addEventListener('click', (e) => { e.stopPropagation(); setStory(true); });
   $('chevBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('chevBtn')); });
   $('fsBtn').addEventListener('click', (e) => { e.stopPropagation(); requestFs(); });
+  $('fsTop').addEventListener('click', (e) => { e.stopPropagation(); playFromStart(); });
   if (!fsOk) $('fsBtn').hidden = true;
+  if (!fsOk) $('fsTop').hidden = true;
   $('crumb').addEventListener('click', (e) => e.stopPropagation());
   document.addEventListener('click', (e) => {
     if (!anyPop() || e.target.closest('.pop')) return;
@@ -2148,6 +2184,12 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (fsEl()) { fsHintEnter(); return; }
     clearTimeout(fsHintT); $('fsHint').classList.remove('show');
   }));
+  // some browsers drop the change event when full screen ends (Esc handled by the browser):
+  // re-check on the first sign of life so the mode never goes stale
+  ['pointermove', 'keydown', 'click'].forEach(t => window.addEventListener(t, () => {
+    const on = !!fsEl();
+    if (body.classList.contains('fs') !== on) body.classList.toggle('fs', on);
+  }, { passive: true }));
   stage.addEventListener('click', (e) => { if (e.detail && e.target.closest('button') && !anyPop()) stage.focus({ preventScroll: true }); });
   $('crumb').addEventListener('click', (e) => { if (e.detail && !anyPop()) stage.focus({ preventScroll: true }); }, true);
 
@@ -2229,6 +2271,20 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     }
   }, { passive: true });
   stage.addEventListener('touchmove', (e) => {
+    if (pinch && e.touches.length === 2) {
+      // two fingers: every move scales the photograph around the midpoint between them
+      e.preventDefault();
+      const [a, b] = e.touches;
+      const d = tdist(a, b);
+      if (pinch.d > 0 && d > 0) {
+        const f = d / pinch.d;
+        if (Math.abs(f - 1) > 0.004) {
+          zoomAt(f, (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+          pinch.d = d;
+        }
+      }
+      return;
+    }
     if (pinch || !g || e.touches.length !== 1) return;
     const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy, now = Date.now();
     if (!g.axis) {
@@ -2414,6 +2470,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   if (!wantedYear) {
     // no link: the year chooser is the landing page
     buildLanding();
+    $('library').inert = true;
     body.classList.add('landing');
     $('landing').setAttribute('aria-hidden', 'false');
     $('library').setAttribute('aria-hidden', 'true');

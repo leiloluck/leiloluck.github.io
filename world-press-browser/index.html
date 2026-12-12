@@ -752,13 +752,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   const IMG = 'https://www.worldpressphoto.org/getmedia/', SIZE = '?maxsidesize=2560&resizemode=force';
   // the site's privacy notice and its reading list sit inside some story texts and captions
   const NOTICE = /^(More information$|Imaging Famine project|"Imaging Famine"|Through a Glass Darkly|How should vulnerable children|What.s the Point of Conflict|Why take and distribute|Too Young to Wed|Cry, the Pitiless Land|Photographer as Witness|Photographer Sara Naomi|In an assignment for TIME)/;
+  // the site appends a fundraising paragraph to some story texts; it is not part of the story
+  const APPEAL = /(?:make a donation to world press photo|donate to world press photo|strengthen photojournalism|support world press photo|donations? from people like you)/i;
   function tidy(t) {
     if (!t) return '';
     // the scraper kept the archive's own note in front of the original caption
     t = String(t).replace(/^\s*Original caption from World Press Photo \(\d{4}\)\s*/i, '');
-    if (t.indexOf('As part of a review of our online archive') < 0) return t;
+    const drop = (l) => !l || APPEAL.test(l);
+    if (t.indexOf('As part of a review of our online archive') < 0) return t.split('\n').filter(l => !drop(l)).join('\n');
     const lines = t.split('\n').map(l => l.replace(/\s*As part of a review of our online archive.*$/, '').trim());
-    return lines.filter((l, i) => l && !NOTICE.test(l) && lines.indexOf(l) === i).join('\n');
+    return lines.filter((l, i) => !drop(l) && !NOTICE.test(l) && lines.indexOf(l) === i).join('\n');
   }
   // Old entries repeat the story's own text at the end of every caption, after the part about this
   // photograph. A sentence that most captions of the entry share is that repeated part: it is moved to

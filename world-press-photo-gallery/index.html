@@ -2,8 +2,7 @@
 <!--
   world-press-photo-gallery: private, non-commercial viewer for the World Press Photo contest archive (1955 onwards).
   Not affiliated with World Press Photo. Photographs load from worldpressphoto.org; titles, credits, captions and
-  story texts come from the same site and are credited on every screen. The photographs the site keeps behind its
-  research-access card are shown from its own file addresses for private research, each with a note saying so.
+  story texts come from the same site and are credited on every screen. Photographs withheld for research access are excluded.
   Every photograph shows the country it was taken in when one can be established, water or a landscape when no
   country applies, and the date alone when nothing can.
   Not meant to be published or indexed.
@@ -278,6 +277,9 @@ body.fs #topRight,body.fs #esc,body.fs #thint{display:none}
 /* full story text, always fitted to one screen */
 #tstory{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;padding:64px clamp(36px,7vw,140px) 52px;
   background:rgba(0,0,0,.9);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+#tstory.scroll{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#tstory.scroll .ts-in{margin:0}
+#tstory.scroll .ts-text{padding-bottom:30px}
 #tstory.show{opacity:1;visibility:visible}
 .ts-in{width:100%;max-width:1600px;margin:auto 0}
 .ts-aw{margin:0 0 10px;font:600 11px/1.4 var(--sans);letter-spacing:.17em;text-transform:uppercase;color:#ff7468}
@@ -355,6 +357,7 @@ body.viewing #archive:not(.wait){opacity:0}
 :root[data-theme=light] #scrim{background:rgba(0,0,0,.6)}
 #reader{position:absolute;left:0;top:0;bottom:0;width:100%;z-index:15;display:flex;align-items:flex-start;padding:var(--top,clamp(96px,19vh,240px)) clamp(32px,8.5vw,170px) 44px;opacity:0;visibility:hidden;pointer-events:none;color:#f0eee9;
   transition:opacity .14s ease,visibility 0s linear .14s}
+#reader{overflow-y:auto;overscroll-behavior:contain}
 #reader.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
 .reader-card{position:relative;width:min(1440px,100%);overflow-wrap:break-word}
 :root[data-theme=light] .reader-card{background:#f7f5f0;color:#1b1a18;padding:calc(var(--k,1) * clamp(28px,3.4vw,56px));box-shadow:0 24px 90px rgba(0,0,0,.35)}
@@ -362,7 +365,7 @@ body.viewing #archive:not(.wait){opacity:0}
 .r-title{margin:0;font:400 calc(var(--k,1) * min(clamp(44px,5.6vw,100px),var(--tcap,100px)))/1.02 var(--serif);letter-spacing:-.025em;font-variation-settings:"opsz" 72}
 .r-by{margin:calc(var(--k,1) * 20px) 0 0;font-size:max(12px,calc(var(--k,1) * 17px));line-height:1.4;color:#cbc8c0}
 .r-date{margin:calc(var(--k,1) * 16px) 0 0;font-size:max(11px,calc(var(--k,1) * 13.5px));letter-spacing:.05em;color:#d8d4cb}
-.r-cap{margin:calc(var(--k,1) * 38px) 0 0;font-size:calc(var(--k,1) * clamp(18px,1.35vw,26px));line-height:1.5;max-width:62ch}
+.r-cap{margin:calc(var(--k,1) * 38px) 0 0;font-size:max(14px,calc(var(--k,1) * clamp(18px,1.35vw,26px)));line-height:1.5;max-width:62ch}
 .r-cap.cols{column-count:2;column-gap:clamp(28px,3vw,56px);max-width:none}
 .r-cap p{margin:0}
 /* the part the entry repeats on every photograph: apart, under a hairline */
@@ -386,6 +389,7 @@ body.viewing #archive:not(.wait){opacity:0}
 :root[data-theme=light] .r-by,:root[data-theme=light] .r-date{color:#3d3b37}
 
 body.idle #stage,body.idle #stage *{cursor:none!important}
+body.no-motion .main{scroll-behavior:auto}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-delay:0s!important;transition-duration:.01s!important;animation-duration:.01s!important}
 
 /* "reduce motion" in the system settings: fades stay, things that move do not */
@@ -456,9 +460,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   #hud{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(11px,env(safe-area-inset-bottom))}
   body.story-open #hud,body.story-open #segs{opacity:0}
   #tstory.phone{padding:64px max(22px,env(safe-area-inset-right)) 40px max(22px,env(safe-area-inset-left))}
-  #tstory.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
-  #tstory.scroll .ts-in{margin:0}
-  #tstory.scroll .ts-text{padding-bottom:30px}
 }
 @media (pointer:coarse) and (max-width:700px){
   #reader{padding-left:24px;padding-right:24px}
@@ -840,18 +841,21 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const ask = ++yearAsked;
     let d;
     try { d = await loadYear(y); } catch (e) {
+      if (ask !== yearAsked) return false;
       toast('Could not load ' + yearName(y).toLowerCase() + '. Check the connection.');
       if (!DATA) $('mainIn').innerHTML = '<p class="empty">Could not load ' + esc(yearName(y).toLowerCase()) + '. Check the connection and reload.</p>';
       return false;
     }
-    if (ask !== yearAsked) return;
+    if (ask !== yearAsked) return false;
     DATA = d;
     state.year = y;
+    hideLanding();
     store('year', String(y));
     stories = d.stories;
     lastStoryId = null;
     rebuild(opts.keep ? null : 'reset');
-    $('main').scrollTop = 0;
+    $('main').scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
     renderHeader();
     renderMain();
     renderPanel();
@@ -926,6 +930,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const onLanding = body.classList.contains('landing');
     $('curTxt').textContent = onLanding ? 'Archive' : yearName(state.year);
     $('curBtn').classList.toggle('plain', onLanding);
+    $('curBtn').disabled = onLanding;
     $('curBtn').setAttribute('aria-expanded', 'false');
     paintTheme();
   }
@@ -1134,6 +1139,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function showLanding() {
     closePops();
     if (started) leave();
+    ++yearAsked;
     buildLanding();
     // a focused card inside the library would fight aria-hidden: drop the focus first, then make it inert
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#library')) document.activeElement.blur();
@@ -1143,35 +1149,31 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     $('library').setAttribute('aria-hidden', 'true');
     $('landing').scrollTop = 0;
     renderHeader();
-    try { history.replaceState({ lib: 1 }, '', location.pathname + location.search); } catch (e) {}
-    hashTaken = '';
-    store('last', '');
+    if (!popping) setHash();
   }
   function hideLanding() {
     if (!body.classList.contains('landing')) return;
     body.classList.remove('landing');
     $('library').inert = false;
+    if ($('landing').contains(document.activeElement)) document.activeElement.blur();
     $('landing').setAttribute('aria-hidden', 'true');
     $('library').removeAttribute('aria-hidden');
     renderHeader();
     refit();
   }
   function openYear(y) {
-    setYear(y).then(ok => {
-      if (ok === false) return;
-      hideLanding();
-      $('main').scrollTop = 0;
-      poke();
-    });
+    setYear(y).then(ok => { if (ok) poke(); });
   }
 
   /* ------------------------------------------------------------ popovers */
   function placePop(pop, anchor, align) {
     pop.classList.add('open');
     const r = anchor.getBoundingClientRect();
-    const w = pop.offsetWidth, h = pop.offsetHeight;
+    const w = pop.offsetWidth;
     const bar = $('bar');
     const minY = (!started && bar && bar.offsetHeight ? bar.offsetHeight + 6 : 12);
+    if (pop === $('yearPop')) pop.style.maxHeight = Math.min(620, innerHeight - minY - 12) + 'px';
+    const h = pop.offsetHeight;
     let x = align === 'right' ? r.right - w : r.left;
     let y = Math.max(minY, r.bottom + 10);
     x = Math.max(12, Math.min(innerWidth - w - 12, x));
@@ -1183,6 +1185,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function closePops() {
     const inside = !!(document.activeElement && document.activeElement.closest('.pop'));
     const wasOpen = anyPop();
+    $('landing').inert = $('tnote').inert = false;
     $('library').inert = $('stage').inert = $('bar').inert = false;
     if (body.classList.contains('landing')) $('library').inert = true;
     ['yearPop', 'panel', 'infoPop'].forEach(id => $(id).classList.remove('open'));
@@ -1198,10 +1201,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const pop = $('yearPop');
     pop.innerHTML = '<p class="cap">Contest year<button class="pclose" type="button">Close</button></p>';
     pop.querySelector('.pclose').addEventListener('click', closePops);
+    const choose = y => {
+      closePops();
+      if (body.classList.contains('landing')) openYear(y);
+      else if (state.year !== y) setYear(y);
+      else ++yearAsked;
+    };
     const grid = el('div', 'ygrid');
     // first slot: the winners of all years at once
     const all = winnersTile(state.year === ALL ? 'on' : '');
-    all.addEventListener('click', () => { closePops(); if (state.year !== ALL) setYear(ALL); });
+    all.addEventListener('click', () => choose(ALL));
     all.addEventListener('pointerenter', () => { if (!window.WPP[ALL]) loadYear(ALL).catch(() => {}); });
     grid.appendChild(all);
     // one heading per decade, only when there is more than one decade
@@ -1215,7 +1224,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       const im = b.querySelector('img');
       im.loading = 'lazy'; im.decoding = 'async';      // covers load as the list is scrolled
       if (y.cover) { retryOnce(im); im.src = thumb(y.cover); }
-      b.addEventListener('click', () => { closePops(); if (y.year !== state.year) setYear(y.year); });
+      b.addEventListener('click', () => choose(y.year));
       b.addEventListener('pointerenter', () => { if (!window.WPP[y.year]) loadYear(y.year).catch(() => {}); });
       grid.appendChild(b);
     });
@@ -1240,6 +1249,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     body.classList.add('panel-open');
     p.style.left = Math.max(12, (innerWidth - p.offsetWidth) / 2) + 'px';
     p.style.top = Math.max(12, (innerHeight - p.offsetHeight) / 2) + 'px';
+    $('landing').inert = $('tnote').inert = true;
     $('library').inert = $('stage').inert = $('bar').inert = true;
     p.focus({ preventScroll: true });
     poke();
@@ -1561,10 +1571,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       if (shown === 1) loadingShow('Loading full resolution');
       else { blank(); loadingShow('Loading photograph'); }
     }, 250);
-    whenLoaded(smallUrl, (ok, img) => { if (ok) put(img, 1); });
-    whenLoaded(fullUrl, (ok, img) => {
-      if (ok) return put(img, 2);
+    // A failed full image must not skip a preview that is still on its way.
+    let pending = 2;
+    const received = level => (ok, img) => {
       if (my !== token) return;
+      pending--;
+      if (ok) put(img, level);
+      if (pending || shown === 2) return;
       loadingReset();
       if (shown) return;
       // a photograph that cannot be loaded is passed over; several in a row means the connection or the site
@@ -1573,7 +1586,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       blank();
       $('error').classList.add('show');
       $('err-link').href = it.href || s.href || '#';
-    });
+    };
+    whenLoaded(smallUrl, received(1));
+    whenLoaded(fullUrl, received(2));
   }
   // sharper original once the viewer zooms in
   function upgradeForZoom() {
@@ -1625,13 +1640,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     $('ts-date').textContent = it ? [it.date, it.place].filter(Boolean).join(', ') : '';
     $('ts-text').replaceChildren(...storyText(s).split('\n').filter(Boolean).map(t => el('p', '', esc(t))));
   }
-  // largest type size at which the whole text fits on one screen, no scrolling
+  // Fit the story on one screen when possible.
   function fitStory() {
     const box = $('tstory'), inner = $('ts-in'), text = $('ts-text');
     const cs = getComputedStyle(box);
     const room = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const W = box.clientWidth, len = text.textContent.length;
-    const phone = TOUCH && (W < 700 || box.clientHeight < 500);
+    const phone = W < 700 || box.clientHeight < 500;
     box.classList.toggle('phone', phone);
     box.classList.remove('scroll');
     if (phone) {
@@ -1646,7 +1661,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       }
       text.style.fontSize = lo + 'px';
       if (inner.offsetHeight > room2) { text.style.columnCount = 1; text.style.maxWidth = '62ch'; box.classList.add('scroll'); }
-      box.scrollTop = 0;
       return;
     }
     let cols = len <= 700 ? 1 : len <= 1500 ? 2 : 3;
@@ -1656,7 +1670,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       text.style.maxWidth = c === 1 ? '62ch' : c === 2 ? '74em' : 'none';
       text.style.fontSize = size + 'px';
     };
-    for (; cols <= 5; cols++) {
+    for (; cols <= Math.min(5, Math.floor(W / 230)); cols++) {
       let lo = 11, hi = cols === 1 ? 27 : 22;
       while (hi - lo > 0.25) {
         const mid = (lo + hi) / 2;
@@ -1666,7 +1680,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       apply(cols, lo);
       if (inner.offsetHeight <= room) return;
     }
-    for (let size = 11; size > 7 && inner.offsetHeight > room; size -= 0.5) apply(5, size);
+    apply(1, 15);
+    box.classList.add('scroll');
   }
   // the entry's full story text on its own screen, opened from the description
   function setStory(open) {
@@ -1678,7 +1693,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (open && !readerOpen) setReader(true);
     storyOpen = open;
     body.classList.toggle('story-open', storyOpen);
-    if (storyOpen) { fillStory(s); closePops(); fitStory(); }
+    if (storyOpen) { $('tstory').scrollTop = 0; fillStory(s); closePops(); fitStory(); }
     $('tstory').classList.toggle('show', storyOpen);
   }
 
@@ -1776,6 +1791,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (it.repeat) cap.appendChild(el('p', 'rep', esc(it.repeat)));
   }
   function renderReader(it, s) {
+    $('reader').scrollTop = 0;
     textOf = s.id;
     const also = alsoLines(s);
     $('r-award').textContent = [awardLine(s)].concat(also).join('  ·  ');
@@ -1789,7 +1805,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     link.classList.toggle('show', state.showLink && !!(it.href || s.href));
     $('r-story').classList.toggle('show', hasStory(s));
   }
-  // every part of the description scales together until it fits; nothing scrolls.
+  // Fit the description first, then allow scrolling if it exceeds the screen at readable sizes.
   // Sized once per entry, for its longest caption, so the title stays put while flipping through it.
   let fitKey = '';
   function fitReader() {
@@ -1827,7 +1843,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     };
     r.style.removeProperty('--top');           // the title stays at its usual height if possible
     // long texts shrink first; the block only moves up as a last resort
-    if (!search(0.6)) { r.style.setProperty('--top', '12vh'); if (!search(0.5)) { r.style.setProperty('--top', '56px'); search(0.3); } }
+    if (!search(0.6)) { r.style.setProperty('--top', '12vh'); if (!search(0.5)) { r.style.setProperty('--top', '56px'); search(0.5); } }
     card.style.minHeight = card.offsetHeight + 'px';   // the light card keeps one size too
     // while the description is fading out for the next photograph, the old text stays until the swap
     if (card.classList.contains('swap') || card.classList.contains('swap-all')) cap.innerHTML = realHTML;
@@ -1844,6 +1860,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (!open && storyOpen) setStory(false);
     readerOpen = !!open;
     const r = $('reader');
+    if (!readerOpen && r.contains(document.activeElement)) stage.focus({ preventScroll: true });
     r.setAttribute('aria-hidden', readerOpen ? 'false' : 'true');
     body.classList.toggle('reading', readerOpen);
     if (readerOpen) {
@@ -1916,6 +1933,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
   let startedAt = 0;
   function start(at) {
+    ++yearAsked;
     if (typeof at === 'number') state.idx = at;
     lastDir = 1;
     closePops();
@@ -1942,11 +1960,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   let popping = false;
   function leave(fromBack) {
     if (!started) return;
+    ++yearAsked;
     started = false;
     mayRest();
     body.classList.remove('viewing', 'idle', 'reading');
     clearTimeout(cardTimer); $('esc').classList.remove('show');
     clearTimeout(toastTimer); $('toast').classList.remove('show');
+    if (stage.contains(document.activeElement)) document.activeElement.blur();
     stage.setAttribute('aria-hidden', 'true');
     resetZoom(false);
     setReader(false);
@@ -1958,11 +1978,18 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     renderMain();
     const c = $('mainIn').querySelector('.card.cur');
     if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); }
-    setHash();
+    // Keep the photograph address intact for Forward. The popstate handler updates the gallery.
     if (fromBack !== true && history.state && history.state.wpp) { popping = true; history.back(); }
+    else setHash();
   }
   // history entries are marked: lib = the gallery, wpp = a photograph; an unmarked one is a newly typed link
   let hashTaken = location.hash;
+  function followLink(asked, link) {
+    closePops();
+    leave(true);
+    if (asked !== state.year) setYear(asked).then(ok => { if (ok) goTo(link); });
+    else { ++yearAsked; hideLanding(); goTo(link); }
+  }
   window.addEventListener('popstate', (e) => {
     hashTaken = location.hash;         // a step through history fires hashchange too: it is handled here only
     if (popping) {                       // our own step back; the viewer may have been reopened meanwhile
@@ -1972,10 +1999,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       const link = hashMatch(location.hash);
       const asked = link ? Number(link[1]) : NaN;
       try { history.replaceState({ lib: 1 }, ''); } catch (err) {}
-      if ((asked === ALL || YEARS.some(y => y.year === asked)) && (asked !== state.year || (link && link[2]))) {
-        leave(true);
-        if (asked !== state.year) setYear(asked).then(() => { hideLanding(); goTo(link); });
-        else { hideLanding(); goTo(link); }
+      if (!location.hash) { leave(true); showLanding(); return; }
+      if (known(asked)) {
+        followLink(asked, link);
         return;
       }
     } else if (started && !e.state.wpp) leave(true);
@@ -1985,7 +2011,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       const asked = link ? Number(link[1]) : NaN;
       if (asked !== ALL && !YEARS.some(y => y.year === asked)) { setHash(); return; }
       const openIt = () => { if (goTo(link) && flat[state.idx]) start(state.idx); };
-      if (asked !== state.year) setYear(asked).then(openIt); else openIt();
+      if (asked !== state.year) setYear(asked).then(ok => { if (ok) openIt(); });
+      else { hideLanding(); openIt(); }
       return;
     }
     setHash();
@@ -1998,10 +2025,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const link = hashMatch(location.hash);
     const asked = link ? Number(link[1]) : NaN;
     if (asked !== ALL && !YEARS.some(y => y.year === asked)) { setHash(); return; }
-    leave(true);
-    hideLanding();
-    if (asked !== state.year) setYear(asked).then(() => goTo(link));
-    else goTo(link);
+    followLink(asked, link);
   });
   // continues where the viewer was left, otherwise from the first photograph
   function playAll() {
@@ -2016,6 +2040,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     requestFs();
   }
   function setHash() {
+    if (body.classList.contains('landing')) {
+      try { history.replaceState({ lib: 1 }, '', location.pathname + location.search); } catch (e) {}
+      hashTaken = '';
+      store('last', '');
+      return;
+    }
+    if (!DATA) return;
     let h = '#' + (state.year === ALL ? 'winners' : state.year);
     if (started && flat[state.idx]) { const it = flat[state.idx]; h += '/' + view[it.si].id + '/' + (it.pi + 1); }
     try { history.replaceState(history.state, '', h); } catch (e) {}
@@ -2089,13 +2120,23 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const tiles = [...$('yearPop').querySelectorAll('.ytile')];
     const i = tiles.indexOf(document.activeElement);
     if (i < 0) return;
-    const top = tiles[0].offsetTop;
-    const cols = tiles.filter(b => b.offsetTop === top).length || 1;
+    // The winners tile occupies its own row. Decade headings also break the grid.
+    const vertical = dir => {
+      const here = tiles[i];
+      let best = -1, distance = Infinity;
+      tiles.forEach((tile, n) => {
+        const dy = dir * (tile.offsetTop - here.offsetTop);
+        if (dy <= 0) return;
+        const score = dy * innerWidth + Math.abs(tile.offsetLeft - here.offsetLeft);
+        if (score < distance) { best = n; distance = score; }
+      });
+      return best;
+    };
     let j = -1;
     if (e.key === 'ArrowRight') j = i + 1;
     else if (e.key === 'ArrowLeft') j = i - 1;
-    else if (e.key === 'ArrowDown') j = i + cols;
-    else if (e.key === 'ArrowUp') j = i - cols;
+    else if (e.key === 'ArrowDown') j = vertical(1);
+    else if (e.key === 'ArrowUp') j = vertical(-1);
     else if (e.key === 'Home') j = 0;
     else if (e.key === 'End') j = tiles.length - 1;
     else return;
@@ -2223,7 +2264,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   stage.addEventListener('touchstart', (e) => {
     if (e.touches.length === 1) {
       const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); pinched = false;
-      g = (zoom > 1 || storyOpen || e.target.closest('button, a, .pop')) ? null : { axis: null, last: t.clientX, lt: st, v: 0 };
+      g = (zoom > 1 || storyOpen || (readerOpen && rdr().scrollHeight > rdr().clientHeight) || e.target.closest('button, a, .pop')) ? null : { axis: null, last: t.clientX, lt: st, v: 0 };
     }
     if (e.touches.length === 2 && !readerOpen) {
       gReset();
@@ -2346,6 +2387,15 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     const lk = k.length === 1 ? k.toLowerCase() : k;
+    if (k === 'Tab' && $('panel').classList.contains('open')) {
+      const buttons = [...$('panel').querySelectorAll('button')].filter(b => b.offsetWidth);
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (e.shiftKey ? e.target === first || e.target === $('panel') : e.target === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+      return;
+    }
     // holding a key down repeats movement only, never an on / off switch
     if (e.repeat && !/^(Arrow(Left|Right)|Arrow(Up|Down)|PageUp|PageDown|Tab|\+|=|-)$/.test(k)) { if (k === ' ') e.preventDefault(); return; }
     if (e.repeat && started && /^Arrow(Up|Down)$/.test(k)) { e.preventDefault(); return; }
@@ -2359,7 +2409,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (lk === 'd') { e.preventDefault(); toggleTheme(); return; }
     if (lk === 'f') { e.preventDefault(); toggleFs(); return; }
     if (lk === 'y') { e.preventDefault(); openYearPop(started ? $('crumb').querySelector('.yr') : $('curBtn')); return; }
-    if (lk === 'h') { e.preventDefault(); if (!body.classList.contains('landing')) showLanding(); return; }
+    if (lk === 'h') { e.preventDefault(); showLanding(); return; }
     if (k === '?') { e.preventDefault(); openPanel(started ? $('chevBtn') : $('setBtn')); return; }
 
     if (!started) {
@@ -2450,7 +2500,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     renderHeader();
     finishBoot();
   } else {
-    setYear(wantedYear).then(() => {
+    setYear(wantedYear).then(ok => {
+      if (!ok) return;
       if (goTo(at)) {
         // fonts arriving late move things a little; correct it unless the reader has already acted
         let acted = false;

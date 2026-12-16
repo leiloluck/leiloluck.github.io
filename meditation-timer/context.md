@@ -35,7 +35,7 @@ silence between bells); the end bell is selectable (Long / Warm / Bright, always
 strikes) with a Test button; every strike audible for under 18 s is dropped from sessions
 (`MIN_RING`).
 
-**Version:** v26.12.17a (format `vYY.MM.DD` — year.month.day; bump on every change, in
+**Version:** v26.12.17b (format `vYY.MM.DD` — year.month.day; bump on every change, in
 lockstep across `index.html`, `sw.js` `VERSION`, `js/app.js` `APP_VERSION` and this file).
 
 ---

@@ -18,7 +18,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.12.17a';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
+const APP_VERSION = 'v26.12.17b';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
 
 const PAUSE_FADE_OUT = 2;    // user-initiated stop/pause: each sounding bell fades over this
 
@@ -85,7 +85,13 @@ function ensureAudio() {
   // minutes ahead of when it rings. renderSizeHint (Chrome 153+) aligns the render
   // quantum with the device burst; unknown dictionary members are simply ignored.
   try       { audioCtx = new Ctx({ latencyHint: 'playback', renderSizeHint: 'hardware' }); }
-  catch (e) { audioCtx = new Ctx(); }
+  catch {
+    try { audioCtx = new Ctx(); }
+    catch {
+      setStatus(Ctx ? 'Audio unavailable. Tap Begin to retry.' : 'Use a browser with Web Audio for bells.');
+      return;
+    }
+  }
 
   // iOS/Safari only (16.4+). WebKit interrupts an AudioContext as soon as the page is
   // backgrounded *unless* the audio session type is 'playback' — that exact property is
@@ -764,6 +770,7 @@ function startSession() {
   // back after 3.5 s), or a stopped bell may still be fading: fade, never cut.
   releaseSources();
   ensureAudio();
+  if (!audioCtx) return;
   audioCtx.resume();
 
   sessionDurationMs = selectedMinutes * 60 * 1000;

@@ -691,7 +691,7 @@ body.running .btn-launch:active:not(:disabled) {
   font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  color: var(--warn);
+  color: #505000;
   font-weight: bold;
 }
 .interval-btn.selected {

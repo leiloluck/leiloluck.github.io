@@ -200,7 +200,7 @@
 
     <!-- Version + offline status (version is tappable: checks for an update) -->
     <section class="section settings-meta">
-      <button class="version" id="version" type="button" title="Check for updates">v26.11.22a</button>
+      <button class="version" id="version" type="button" title="Check for updates">v26.12.17</button>
       <span class="offline-badge" id="offline-badge">✓ works offline</span>
     </section>
 
@@ -210,7 +210,7 @@
 
 <!-- Custom interval modal -->
 <div class="modal-layer hidden" id="custom-modal-layer">
-  <button class="modal-backdrop" id="custom-modal-dismiss" aria-label="Close custom interval dialog"></button>
+  <button tabindex="-1" class="modal-backdrop" id="custom-modal-dismiss" aria-label="Close custom interval dialog"></button>
 
   <section class="custom-modal" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title" tabindex="-1">
     <p class="custom-modal-kicker">Custom interval</p>
@@ -240,7 +240,7 @@
         <button type="button" class="custom-keypad-btn custom-keypad-btn-muted" data-action="backspace">Del</button>
       </div>
 
-      <p class="custom-modal-error" id="custom-error"></p>
+      <p class="custom-modal-error" role="alert" id="custom-error"></p>
 
       <div class="custom-modal-actions">
         <button type="button" class="btn-cancel custom-modal-btn" id="custom-cancel">Cancel</button>
@@ -252,7 +252,7 @@
 
 <!-- Help modal -->
 <div class="modal-layer hidden" id="help-modal-layer">
-  <button class="modal-backdrop" id="help-modal-dismiss" aria-label="Close help dialog"></button>
+  <button tabindex="-1" class="modal-backdrop" id="help-modal-dismiss" aria-label="Close help dialog"></button>
   <section class="help-modal" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" tabindex="-1">
     <p class="help-modal-kicker">How it works</p>
     <h2 id="help-modal-title">poltergeist.exe</h2>
@@ -274,7 +274,7 @@
 <!-- Install instructions modal (shown when the OS can't fire a native install prompt,
      e.g. iPhone Safari). The steps are filled in per-platform by app.js. -->
 <div class="modal-layer hidden" id="install-modal-layer">
-  <button class="modal-backdrop" id="install-modal-dismiss" aria-label="Close install dialog"></button>
+  <button tabindex="-1" class="modal-backdrop" id="install-modal-dismiss" aria-label="Close install dialog"></button>
   <section class="help-modal" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" tabindex="-1">
     <p class="help-modal-kicker">Install</p>
     <h2 id="install-modal-title">Add to your home screen</h2>

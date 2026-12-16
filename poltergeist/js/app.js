@@ -53,7 +53,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.11.22a';
+const APP_VERSION = 'v26.12.17';
 
 // ── Sound catalogue ──────────────────────────────────────────────────────────
 // Drop real files into resources/ (see resources/README.md). Until a matching file
@@ -1321,6 +1321,8 @@ function renderSounds() {
 
     const page = document.createElement('div');
     page.className = 'page';
+    page.id = 'sound-page-' + pageRefs.length;
+    tab.setAttribute('aria-controls', page.id);
     page.setAttribute('role', 'tabpanel');
     page.setAttribute('aria-label', pageName);
     const grid = document.createElement('div');
@@ -1389,6 +1391,7 @@ function wirePager(pager, startIndex) {
     pageRefs.forEach((r, k) => {
       r.tab.setAttribute('aria-selected', String(k === i));
       r.tab.tabIndex = k === i ? 0 : -1;
+      r.page.inert = k !== i;
     });
   };
   // The height follows the page in view, but only once a swipe has come to rest, so nothing
@@ -1401,7 +1404,16 @@ function wirePager(pager, startIndex) {
     settle = setTimeout(fit, 140);
   }, { passive: true });
 
-  pageRefs.forEach((r, i) => r.tab.addEventListener('click', () => goTo(i, true)));
+  pageRefs.forEach((r, i) => {
+    r.tab.addEventListener('click', () => goTo(i, !matchMedia('(prefers-reduced-motion: reduce)').matches));
+    r.tab.addEventListener('keydown', e => {
+      const j = tabDestination(e, i, pageRefs.length);
+      if (j === null) return;
+      goTo(j, false);
+      mark(j);
+      pageRefs[j].tab.focus();
+    });
+  });
 
   // Re-seat on a WIDTH change (rotation, window resize); our own height changes must not
   // re-seat anything. A page changing height (the grid reflowing) refits the pager.
@@ -1474,6 +1486,10 @@ function refreshSoundBtn(sound) {
 }
 
 function toggleSound(id) {
+  if (armed.has(id) && armed.size === 1) {
+    flashStatus('arm another sound first');
+    return;
+  }
   if (armed.has(id)) armed.delete(id); else armed.add(id);
   saveState();
   const sound = SOUNDS.find(s => s.id === id);
@@ -1543,6 +1559,7 @@ if (window.ResizeObserver) {
 function makeIntervalBtn(label, tag, selected) {
   const btn = document.createElement('button');
   btn.type = 'button';
+  btn.setAttribute('aria-pressed', String(selected));
   btn.className = 'interval-btn' + (selected ? ' selected' : '');
   const main = document.createElement('span');
   main.textContent = label;
@@ -1565,6 +1582,7 @@ function setInterval_(ms) {
   selectedIntervalMs = ms;
   saveState();
   renderIntervals();
+  elIntervalGroup.querySelector('.selected')?.focus();
   rescheduleFromNow();   // a running session picks the new gap up straight away
 }
 
@@ -1589,7 +1607,8 @@ const elCustomUnitBtn = document.getElementById('custom-unit-btn');
 function openCustomModal() {
   // Convert stored seconds to display unit
   if (customSeconds) {
-    if (customUnit === 'min' && customSeconds % 60 === 0) {
+    if ((customUnit === 'min' || customSeconds > 3600) && customSeconds % 60 === 0) {
+      customUnit = 'min';
       customDraft = String(customSeconds / 60);
     } else {
       customUnit  = 'sec';
@@ -1601,13 +1620,15 @@ function openCustomModal() {
   elCustomError.textContent = '';
   renderCustomDisplay();
   elModalLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   requestAnimationFrame(() => elModal.focus());
 }
 
 function closeCustomModal() {
+  if (elModalLayer.classList.contains('hidden')) return;
   elModalLayer.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  setModalOpen(false);
+  elCustomCell.focus();
   elCustomError.textContent = '';
 }
 
@@ -1629,9 +1650,12 @@ function renderCustomDisplay() {
 function toggleCustomUnit() {
   const val = parseInt(customDraft, 10);
   if (customUnit === 'min') {
-    customUnit  = 'sec';
-    // min -> sec is exact, but the seconds field allows at most 3600.
-    customDraft = (val && val > 0) ? String(Math.min(val * 60, 3600)) : '';
+    if (val > 60) {
+      elCustomError.textContent = 'Use minutes for gaps over 3600 seconds.';
+      return;
+    }
+    customUnit = 'sec';
+    customDraft = (val && val > 0) ? String(val * 60) : '';
   } else {
     customUnit = 'min';
     // sec -> min used to blank the field for anything that wasn't a whole number of
@@ -1678,13 +1702,15 @@ elCustomUnitBtn.addEventListener('click', toggleCustomUnit);
 
 function openHelpModal() {
   elHelpModalLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   requestAnimationFrame(() => elHelpModal.focus());
 }
 
 function closeHelpModal() {
+  if (elHelpModalLayer.classList.contains('hidden')) return;
   elHelpModalLayer.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  setModalOpen(false);
+  elHelpBtn.focus();
 }
 
 elHelpBtn.addEventListener('click', openHelpModal);
@@ -1709,6 +1735,7 @@ function showTab(name) {
   const target = TABS.some(t => t.name === name) ? name : 'annoy';
   TABS.forEach(t => {
     const on = t.name === target;
+    t.tab().tabIndex = on ? 0 : -1;
     t.panel().classList.toggle('hidden', !on);
     t.tab().setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -1716,7 +1743,25 @@ function showTab(name) {
   window.scrollTo(0, 0);
 }
 
-TABS.forEach(t => t.tab().addEventListener('click', () => showTab(t.name)));
+function tabDestination(e, i, count) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return null;
+  const targets = { ArrowLeft: (i + count - 1) % count, ArrowRight: (i + 1) % count,
+                    Home: 0, End: count - 1 };
+  if (!Number.isInteger(targets[e.key])) return null;
+  e.preventDefault();
+  return targets[e.key];
+}
+
+TABS.forEach((t, i) => {
+  t.tab().tabIndex = i === 0 ? 0 : -1;
+  t.tab().addEventListener('click', () => showTab(t.name));
+  t.tab().addEventListener('keydown', e => {
+    const j = tabDestination(e, i, TABS.length);
+    if (j === null) return;
+    showTab(TABS[j].name);
+    TABS[j].tab().focus();
+  });
+});
 
 // ────────────────────────────────────────────────────────────────────────────
 
@@ -1742,7 +1787,7 @@ document.addEventListener('keydown', e => {
   }
   if (elModalLayer.classList.contains('hidden')) return;
   if (e.key === 'Escape') return closeCustomModal();
-  if (e.key === 'Enter') { e.preventDefault(); return submitCustom(); }
+  if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); return submitCustom(); }
   if (/^[0-9]$/.test(e.key)) { e.preventDefault(); elCustomError.textContent = ''; applyKey(e.key); }
   else if (e.key === 'Backspace') { e.preventDefault(); customDraft = customDraft.slice(0, -1); renderCustomDisplay(); }
 });
@@ -1922,9 +1967,9 @@ function loadState() {
     s.armed.forEach(id => { if (SOUNDS.some(x => x.id === id)) armed.add(id); });
     // Saved ids that no longer exist (a renamed sound, an older schema) used to leave the
     // app with nothing armed and no hint why. Fall back to the first-run behaviour.
-    if (!armed.size && s.armed.length) armed.add((SOUNDS.find(x => x.id === 'cat') || SOUNDS[0]).id);
+    if (!armed.size) armed.add((SOUNDS.find(x => x.id === 'cat') || SOUNDS[0]).id);
     if (typeof s.intervalMs === 'number') selectedIntervalMs = s.intervalMs;
-    if (typeof s.customSeconds === 'number') customSeconds = s.customSeconds;
+    if (Number.isInteger(s.customSeconds) && s.customSeconds > 0 && s.customSeconds <= 21600) customSeconds = s.customSeconds;
     if (typeof s.randomize === 'boolean') randomize = s.randomize;
     if (typeof s.testMode === 'boolean') testMode = s.testMode;
     if (typeof s.startWithSound === 'boolean') startWithSound = s.startWithSound;
@@ -2134,6 +2179,12 @@ function installSteps() {
   ];
 }
 
+// Dialog layers sit outside main. Block background controls until dismissal.
+function setModalOpen(open) {
+  document.querySelector('main').inert = open;
+  document.body.classList.toggle('modal-open', open);
+}
+
 function openInstallModal() {
   elInstallSummary.textContent = isBrave
     ? 'Heads up: Brave only makes a shortcut, so Android gives the app no battery '
@@ -2155,13 +2206,15 @@ function openInstallModal() {
   // Offer the native dialog as the explicit second choice when one is available.
   elInstallProceedBtn.classList.toggle('hidden', !deferredPrompt);
   elInstallModalLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   requestAnimationFrame(() => elInstallModal.focus());
 }
 
 function closeInstallModal() {
+  if (elInstallModalLayer.classList.contains('hidden')) return;
   elInstallModalLayer.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  setModalOpen(false);
+  elInstallBtn.focus();
 }
 
 elInstallModalDismiss.addEventListener('click', closeInstallModal);
@@ -2468,7 +2521,7 @@ async function deleteApp() {
     + 'To remove the icon, delete it from your home screen like any other app. '
     + 'Opening this page again installs it fresh.';
   elDeletedLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   elDeletedReopen.focus();
 }
 

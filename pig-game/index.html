@@ -1565,7 +1565,7 @@
 
   <!-- Install instructions, shown when the browser gives us no native prompt -->
   <div class="sheet-layer" id="install-sheet" hidden>
-    <button class="sheet-backdrop" id="install-sheet-dismiss" aria-label="Close"></button>
+    <button class="sheet-backdrop" tabindex="-1" id="install-sheet-dismiss" aria-label="Close"></button>
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title">
       <h2 id="install-sheet-title">Add to your home screen</h2>
       <ol id="install-steps"></ol>
@@ -1603,7 +1603,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Persistent Music Player -->
-  <div id="music-player" class="music-player">
+  <div id="music-player" class="music-player" role="region" aria-label="Music player">
     <div class="player-inner">
       <div class="player-top">
         <div class="player-art" id="player-art" aria-hidden="true">🐖</div>
@@ -2445,7 +2445,7 @@
     }
 
     function setX(panel, x, animate) {
-      panel.style.transition = animate ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}` : 'none';
+      panel.style.transition = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}` : 'none';
       panel.style.transform = `translate3d(${Math.round(x)}px, 0, 0)`;
     }
 
@@ -2561,7 +2561,9 @@
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.target.closest && e.target.closest('input, textarea, select')) return;
         if (!installSheet.hidden || closing) return;
+        e.preventDefault();
         stepTab(e.key === 'ArrowRight' ? 1 : -1);
+        document.querySelector('.tab-item.active').focus();
       });
 
       enableSwipe();
@@ -2677,12 +2679,16 @@
     function updateTrackHighlight() {
       const currentAbs = activeMusicUrl ? new URL(activeMusicUrl, location.href).href : null;
       document.querySelectorAll('.btn.is-current').forEach(b => {
-        if (b.dataset.url !== currentAbs) b.classList.remove('is-current', 'is-playing');
+        if (b.dataset.url !== currentAbs) {
+          b.classList.remove('is-current', 'is-playing');
+          b.removeAttribute('aria-current');
+        }
       });
       if (!currentAbs) return;
       const playing = isPlaying();
       document.querySelectorAll(`.btn[data-url="${CSS.escape(currentAbs)}"]`).forEach(btn => {
         btn.classList.add('is-current');
+        btn.setAttribute('aria-current', 'true');
         btn.classList.toggle('is-playing', playing);
       });
     }
@@ -2740,6 +2746,7 @@
           seek.value = pct;
           setFill(pct);
           elCur.textContent = fmtTime(t);
+          seek.setAttribute('aria-valuetext', fmtTime(t) + ' of ' + fmtTime(d));
         }
         elDur.textContent = fmtTime(d);
       }
@@ -2769,7 +2776,10 @@
       seek.addEventListener('input', () => {
         setFill(seek.value);
         const d = duration();
-        if (d) elCur.textContent = fmtTime(d * seek.value / 100);
+        if (d) {
+          elCur.textContent = fmtTime(d * seek.value / 100);
+          seek.setAttribute('aria-valuetext', elCur.textContent + ' of ' + fmtTime(d));
+        }
       });
 
       seek.addEventListener('change', (e) => {
@@ -2826,6 +2836,9 @@
         musicVol = (1 - balance) * 2; // 0.5 -> 1.0, 1.0 -> 0
         sfxVol = 1.0;
       }
+
+      const mix = 'Music ' + Math.round(musicVol * 100) + '%, effects ' + Math.round(sfxVol * 100) + '%';
+      document.querySelectorAll('.volume-balance-sync').forEach(s => s.setAttribute('aria-valuetext', mix));
 
       // Apply music volume via HTML5 Audio element
       musicVolume = musicVol;
@@ -3050,6 +3063,9 @@
     let sheetScrollY = 0;
 
     function lockPageScroll(lock) {
+      document.querySelectorAll('body > header, main, nav.tab-bar, #music-player').forEach(el => {
+        el.inert = lock;
+      });
       if (lock) {
         sheetScrollY = window.scrollY;
         document.body.style.position = 'fixed';
@@ -3077,12 +3093,14 @@
       // position:fixed on <body>, not overflow:hidden — the latter does not hold on iOS
       // Safari, so dragging the dimmed backdrop scrolled the 42-button list behind it.
       lockPageScroll(true);
+      document.getElementById('install-sheet-close').focus();
     }
 
     function closeInstallSheet() {
       if (installSheet.hidden) return;
       installSheet.hidden = true;
       lockPageScroll(false);
+      document.getElementById('btn-install').focus();
     }
 
     document.getElementById('install-sheet-dismiss').addEventListener('click', closeInstallSheet);
@@ -3805,6 +3823,7 @@
       userPaused = false;
       document.getElementById('closed-layer').hidden = true;
       lockPageScroll(false);
+      document.getElementById('btn-close').focus();
       setupMediaSession();
       setNowPlaying(null);
       updatePlayerIcon();

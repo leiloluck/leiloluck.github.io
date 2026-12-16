@@ -18,7 +18,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.11.22a';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
+const APP_VERSION = 'v26.12.17';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
 
 const PAUSE_FADE_OUT = 2;    // user-initiated stop/pause: each sounding bell fades over this
 
@@ -790,6 +790,12 @@ function startSession() {
 function pauseSession() {
   if (state !== 'playing' && state !== 'finishing') return;
 
+  // During the closing chime, a pause ends the completed session. Resuming a
+  // zero-length timer would replay all five bells and race the pending UI reset.
+  if (state === 'finishing') {
+    stopSession();
+    return;
+  }
   elapsedMs += (performance.now() - startTimestamp);
   cancelAnimationFrame(rafId);
   clearTimeout(bgFadeTimeout);
@@ -851,6 +857,7 @@ function stopSession() {
   navigator.mediaSession && (navigator.mediaSession.playbackState = 'none');
 
   resetUI();
+  setStatus('');
   quietAt = performance.now() + PAUSE_FADE_OUT * 1000 + 600;
   applyUpdateIfSafe();               // waits for quietAt: the stop fade finishes first
 }
@@ -865,7 +872,7 @@ function onSessionEnd() {
   // session start, so they ring on time — even if the screen was locked when the
   // timer ran out. Here we only tidy up the UI and stop the silent playback once
   // the page is visible again.
-  if (audioCtx) audioCtx.resume();
+  if (audioCtx && !audioReleased) audioCtx.resume().catch(() => {});
 
   // The end bells ring from the nominal end for endBellTail(); an update must not reload
   // over them. Computed from the session clock, so a late onSessionEnd (screen was off)
@@ -978,7 +985,7 @@ function shutdownApp() {
       ? 'Swipe the app away to finish.'
       : 'Close this tab to finish.';
     elClosedLayer.classList.remove('hidden');
-    document.body.classList.add('modal-open');
+    setModalOpen(true);
     elReopenBtn.focus();
   }, 250);
 }
@@ -987,7 +994,7 @@ function shutdownApp() {
 function reopenApp() {
   closing = false;
   elClosedLayer.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  setModalOpen(false);
   resetUI();
   setStatus('');
   ensureAudio();
@@ -1015,7 +1022,7 @@ function setMediaSession() {
     // Pausing tears down every pre-scheduled source, end bells included. From the lock
     // screen that is invisible, so make it obvious the moment the screen comes back.
     pauseSession();
-    setStatus('paused from the lock screen');
+    if (state === 'paused') setStatus('paused from the lock screen');
   });
   // The notification's stop/close control shuts the app down entirely, the same as the
   // in-app X, so it can be closed from the lock screen without opening it first.
@@ -1430,6 +1437,12 @@ function renderModes() {
     btn.setAttribute('aria-checked', m.id === bellMode ? 'true' : 'false');
     btn.textContent = m.label;
     btn.addEventListener('click', () => setBellMode(m.id));
+    btn.tabIndex = m.id === bellMode ? 0 : -1;
+    btn.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+      e.preventDefault();
+      setBellMode(BELL_MODES.find(mode => mode.id !== m.id).id);
+    });
     elModeGroup.appendChild(btn);
   });
 }
@@ -1439,6 +1452,7 @@ function setBellMode(id) {
   bellMode = id;
   try { localStorage.setItem(MODE_KEY, id); } catch {}
   renderModes();
+  elModeGroup.querySelector('[aria-checked=true]').focus();
   renderLevels();
   renderLevelTable();
   if (state === 'playing' || state === 'paused') resampleRunningPlan();
@@ -1449,6 +1463,7 @@ function setBellMode(id) {
 const PRESETS = [5, 10, 15, 20, 25];
 
 function renderDurations() {
+  const restoreFocus = elDurationGroup.contains(document.activeElement);
   elDurationGroup.innerHTML = '';
 
   PRESETS.forEach(min => {
@@ -1461,6 +1476,12 @@ function renderDurations() {
   });
 
   appendCustomBtn();
+  for (const btn of elDurationGroup.children) {
+    if (!btn.dataset.custom || btn.dataset.custom === 'saved') {
+      btn.setAttribute('aria-pressed', String(btn.classList.contains('selected')));
+    }
+  }
+  if (restoreFocus) elDurationGroup.querySelector('.selected')?.focus();
 }
 
 function appendCustomBtn() {
@@ -1518,13 +1539,15 @@ function openCustomTimeModal(currentMin) {
   elCustomDurationError.textContent = '';
   renderCustomDurationDisplay();
   elCustomModalLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   requestAnimationFrame(() => elCustomModal.focus());
 }
 
 function closeCustomTimeModal() {
+  if (elCustomModalLayer.classList.contains('hidden')) return;
   elCustomModalLayer.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  setModalOpen(false);
+  elDurationGroup.querySelector('[data-custom=edit]').focus();
   elCustomDurationError.textContent = '';
 }
 
@@ -1610,7 +1633,7 @@ document.addEventListener('keydown', event => {
     return;
   }
 
-  if (event.key === 'Enter') {
+  if (event.key === 'Enter' && !event.target.closest('button')) {
     event.preventDefault();
     submitCustomTime();
     return;
@@ -1748,12 +1771,13 @@ TABS.forEach((t, i) => {
 
 elPlayBtn.addEventListener('click', () => {
   if (state === 'idle')          startSession();
-  else if (state === 'playing')  pauseSession();
+  else if (state === 'playing' || state === 'finishing') pauseSession();
   else if (state === 'paused')   resumeSession();
 });
 
 elResetBtn.addEventListener('click', () => {
   stopSession();
+  elPlayBtn.focus();
 });
 
 elCloseBtn.addEventListener('click', shutdownApp);
@@ -1978,6 +2002,12 @@ function installSteps() {
   ];
 }
 
+// Dialog layers sit outside main. Block background controls until dismissal.
+function setModalOpen(open) {
+  document.querySelector('main').inert = open;
+  document.body.classList.toggle('modal-open', open);
+}
+
 function openInstallModal() {
   elInstallSteps.innerHTML = '';
   installSteps().forEach(step => {
@@ -1988,13 +2018,15 @@ function openInstallModal() {
   // Offer the native dialog as the explicit second choice when one is available.
   elInstallProceedBtn.classList.toggle('hidden', !deferredInstallPrompt);
   elInstallModalLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   requestAnimationFrame(() => elInstallModal.focus());
 }
 
 function closeInstallModal() {
+  if (elInstallModalLayer.classList.contains('hidden')) return;
   elInstallModalLayer.classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  setModalOpen(false);
+  elInstallBtn.focus();
 }
 
 elInstallModalDismiss.addEventListener('click', closeInstallModal);
@@ -2329,7 +2361,7 @@ async function deleteApp() {
   elDeletedSub.textContent = (freed > 100000 ? `${mb} freed. ` : '')
     + 'Remove the icon from your home screen too.';
   elDeletedLayer.classList.remove('hidden');
-  document.body.classList.add('modal-open');
+  setModalOpen(true);
   elDeletedReopen.focus();
 }
 
@@ -2384,7 +2416,7 @@ ensureAudio();
 // Page Lifecycle: if Android froze the page while locked (e.g. audio focus was
 // lost), get the audio clock running again the moment the page is thawed.
 document.addEventListener('resume', () => {
-  if ((state === 'playing' || state === 'finishing') && audioCtx) audioCtx.resume();
+  if ((state === 'playing' || state === 'finishing') && audioCtx && !audioReleased) audioCtx.resume().catch(() => {});
 });
 
 // Coming back to the foreground is the other moment the context may need reviving — and
@@ -2393,7 +2425,8 @@ document.addEventListener('resume', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if ((state === 'playing' || state === 'finishing') && audioCtx) {
-    audioCtx.resume().catch(() => {});
+    if (!audioReleased) audioCtx.resume().catch(() => {});
+    if (state === 'finishing') return; // the completion timeout is already running
     cancelAnimationFrame(rafId);            // a freeze can leave the loop dead
     rafId = requestAnimationFrame(tick);
   }

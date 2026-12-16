@@ -18,7 +18,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.12.17';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
+const APP_VERSION = 'v26.12.17a';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
 
 const PAUSE_FADE_OUT = 2;    // user-initiated stop/pause: each sounding bell fades over this
 
@@ -412,6 +412,13 @@ function cacheAudioCopy(url, resp) {
     .catch(() => {});
 }
 
+const BELL_ERROR = 'Bells unavailable. Connect once to save them.';
+window.addEventListener('online', () => {
+  if (closing || randomBuffers || !audioCtx) return;
+  if (state === 'playing') setStatus('loading bells?');
+  loadRandomBells();
+});
+
 function loadRandomBells(attempt = 0) {
   if (randomBuffers || randomLoading || !audioCtx) return;
   randomLoading = true;
@@ -426,8 +433,10 @@ function loadRandomBells(attempt = 0) {
     .then(first => first && Promise.all(
       [first, ...RANDOM_BELLS.slice(1).map(b => loadRandomBell(ctx, b, stale))]))
     .then(buffers => {
+      if (stale()) return;
       randomLoading = false;
-      if (!buffers || stale() || buffers.some(x => !x)) return;
+      if (!buffers || buffers.some(x => !x)) return;
+      if (elStatus.textContent === BELL_ERROR) setStatus('');
       randomBuffers = buffers;
       // The decode landed after the session began: nothing has rung yet and there is no
       // end chime either, so re-sample the remainder — translated by the elapsed time so a
@@ -446,8 +455,8 @@ function loadRandomBells(attempt = 0) {
       }
     })
     .catch(() => {
-      randomLoading = false;
       if (stale()) return;
+      randomLoading = false;
       // Retry quietly first (1 s, 2 s, 4 s): a first visit races the worker's own precache
       // of the same files, and one dropped fetch should not put a message on screen.
       if (attempt < 3) {
@@ -456,7 +465,7 @@ function loadRandomBells(attempt = 0) {
       }
       // Said in every state: during a session the status line would otherwise keep
       // promising "loading bells…". The next Begin tries again.
-      setStatus('Bells unavailable. Connect once to save them.');
+      setStatus(BELL_ERROR);
     });
 }
 
@@ -835,7 +844,8 @@ function resumeSession() {
   updateMediaPosition();
 
   setPlayBtn('pause');
-  setStatus('');
+  if (!randomBuffers) loadRandomBells();
+  setStatus(randomBuffers ? '' : 'loading bells?');
   rafId = requestAnimationFrame(tick);
 }
 
@@ -1046,8 +1056,10 @@ function updateMediaPosition() {
 // ── Custom time (localStorage) ───────────────────────────────────────────────
 
 const CUSTOM_KEY = 'meditation-custom-min';
+let unsavedCustomTime = null; // retain the button if storage is blocked or full
 
 function loadCustomTime() {
+  if (unsavedCustomTime !== null) return unsavedCustomTime;
   let raw = null;
   try { raw = localStorage.getItem(CUSTOM_KEY); } catch { return null; }
   const savedMin = parseInt(raw, 10);
@@ -1056,7 +1068,12 @@ function loadCustomTime() {
 }
 
 function saveCustomTime(min) {
-  try { localStorage.setItem(CUSTOM_KEY, String(min)); } catch {}
+  try {
+    localStorage.setItem(CUSTOM_KEY, String(min));
+    unsavedCustomTime = null;
+  } catch {
+    unsavedCustomTime = min;
+  }
 }
 
 function isPresetDuration(min) {
@@ -1271,12 +1288,12 @@ function buildLevelSlider() {
   };
   let moved = false, x0 = 0, pos = 0;
   elLevelSlider.addEventListener('pointerdown', e => {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || e.button !== 0) return;
     levelDrag = true; moved = false; x0 = e.clientX; pos = bellLevel;
     try { elLevelSlider.setPointerCapture(e.pointerId); } catch {}
   });
   elLevelSlider.addEventListener('pointermove', e => {
-    if (!levelDrag) return;
+    if (!levelDrag || !e.isPrimary) return;
     if (!moved && Math.abs(e.clientX - x0) < 4) return;
     moved = true;
     pos = toPos(e.clientX);
@@ -1284,7 +1301,7 @@ function buildLevelSlider() {
     showLevel(Math.round(pos));
   });
   const release = (e, commit) => {
-    if (!levelDrag) return;
+    if (!levelDrag || !e.isPrimary) return;
     levelDrag = false;
     // A tap jumps to the nearest point, a drag glides to where it was let go; a cancelled
     // gesture (the OS took the pointer) goes back to the committed level.
@@ -1639,9 +1656,14 @@ document.addEventListener('keydown', event => {
     return;
   }
 
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (/^[0-9]$/.test(event.key) || event.key === 'Backspace' || event.key === 'Delete') {
+    // Typing after a keypad click returns Enter to its submit action.
+    elCustomModal.focus({ preventScroll: true });
+    elCustomDurationError.textContent = '';
+  }
   if (/^[0-9]$/.test(event.key)) {
     event.preventDefault();
-    elCustomDurationError.textContent = '';
     applyCustomKey(event.key);
     return;
   }
@@ -1684,6 +1706,7 @@ function showTab(name) {
   TABS.forEach((t, i) => {
     const on = i === idx;
     t.tab().setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tab().tabIndex = on ? 0 : -1;
     t.panel().inert = !on;
     if (on && changed) t.panel().scrollTop = 0;   // arrive at the top of the page
   });
@@ -1691,11 +1714,13 @@ function showTab(name) {
 }
 
 TABS.forEach((t, i) => {
+  t.tab().tabIndex = i === currentTab ? 0 : -1;
   t.tab().addEventListener('click', () => showTab(t.name));
   // Arrow keys move between tabs, like any tablist.
   t.tab().addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    const j = Math.max(0, Math.min(TABS.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : 1 - i;
     showTab(TABS[j].name);
     TABS[j].tab().focus();
     e.preventDefault();

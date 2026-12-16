@@ -2092,9 +2092,7 @@
     function resumeBackground() {
       if (closing) return;
       if (!musicAudio || !activeMusicUrl) {
-        // Nothing loaded (e.g. a headset button before any track): start the first one.
-        const first = musicPlaylist.find(t => t.displayName.toLowerCase() === 'funny') || musicPlaylist[0];
-        if (first) playBackground(first.path);
+        playPlaylistTrack(1);
         return;
       }
       userPaused = false;
@@ -2211,10 +2209,32 @@
       }
     }
 
+    // Skip unavailable tracks in a partial offline library. Only playBackground
+    // commits the index, so a rejected request never moves the playlist cursor.
+    function playPlaylistTrack(direction) {
+      const count = musicPlaylist.length;
+      if (!count) return;
+      if (isOffline()) checkNetwork();
+      let index = currentTrackIndex < 0 && direction < 0 ? 0 : currentTrackIndex;
+      for (let i = 0; i < count; i++) {
+        index = (index + direction + count) % count;
+        const track = musicPlaylist[index];
+        if (isOffline()) {
+          const tile = document.querySelector(`.tile[data-url="${CSS.escape(absUrl(track.path))}"]`);
+          if (tile?.classList.contains('not-offline')) continue;
+          if (index === currentTrackIndex) {
+            toast('Only this track is saved offline.');
+            return;
+          }
+        }
+        playBackground(track.path);
+        return;
+      }
+      toast('No music saved offline. Connect once and download tracks in Settings.');
+    }
+
     function playNextTrack() {
-      if (musicPlaylist.length === 0) return;
-      currentTrackIndex = (currentTrackIndex + 1) % musicPlaylist.length;
-      playBackground(musicPlaylist[currentTrackIndex].path);
+      playPlaylistTrack(1);
     }
 
     function playPreviousTrack() {
@@ -2225,8 +2245,7 @@
         updateMediaSessionState();
         return;
       }
-      currentTrackIndex = (currentTrackIndex - 1 + musicPlaylist.length) % musicPlaylist.length;
-      playBackground(musicPlaylist[currentTrackIndex].path);
+      playPlaylistTrack(-1);
     }
 
     // ---------- Dynamic UI Generation ----------
@@ -2695,12 +2714,7 @@
 
     btnPlayPause.addEventListener('click', () => {
       if (isPlaying()) { pauseBackground(); return; }
-      if (activeMusicUrl) { resumeBackground(); return; }
-      // Nothing loaded yet: start "funny", the first track of the app (pinned first in
-      // tools/generate_audio_index.py), whichever tab is on screen.
-      const funny = musicPlaylist.find(t => t.displayName.toLowerCase() === 'funny');
-      const path = (funny || musicPlaylist[0] || {}).path;
-      if (path) playBackground(path);
+      resumeBackground();
     });
     btnPrev.addEventListener('click', () => playPreviousTrack());
     btnNext.addEventListener('click', () => playNextTrack());
@@ -3484,11 +3498,17 @@
     async function holdWakeLock(on) {
       try {
         if (on && 'wakeLock' in navigator && !wakeLock) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeLock.addEventListener('release', () => { wakeLock = null; });
+          const lock = await navigator.wakeLock.request('screen');
+          if (!downloadAbort || downloadAbort.signal.aborted || wakeLock) {
+            await lock.release();
+            return;
+          }
+          wakeLock = lock;
+          lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
         } else if (!on && wakeLock) {
-          await wakeLock.release();
+          const lock = wakeLock;
           wakeLock = null;
+          await lock.release();
         }
       } catch { /* not granted (battery saver, iOS < 16.4): download still runs */ }
     }
@@ -3520,13 +3540,15 @@
       }
     }
 
-    async function downloadLibrary() {
+    async function downloadLibrary(signal) {
       const oldFailList = document.getElementById('failed-files-list');
       if (oldFailList) oldFailList.remove();
 
       // A real probe, not navigator.onLine: starting a 940 MB download on a wifi that
       // leads nowhere produced a list of every file that failed and nothing else.
-      if (!await checkNetwork({ maxAge: 5000 })) {
+      const online = await checkNetwork({ maxAge: 5000 });
+      if (signal.aborted) return;
+      if (!online) {
         toast('No connection. Connect to the internet, then tap this again.');
         return;
       }
@@ -3534,10 +3556,11 @@
         try { await navigator.storage.persist(); } catch {}
       }
 
+      if (signal.aborted) return;
       const cache = await caches.open(AUDIO_CACHE_NAME);
       const todo = [];
       for (const f of libraryFiles) if (!await isCached(cache, f)) todo.push(f);
-      if (!todo.length) { refreshOfflineState(); return; }
+      if (signal.aborted || !todo.length) return;
 
       // Smallest first: the sound effects and short tunes become usable within seconds.
       todo.sort((a, b) => a.bytes - b.bytes);
@@ -3554,9 +3577,7 @@
         } catch {}
       }
 
-      downloadAbort = new AbortController();
-      const { signal } = downloadAbort;
-      setDownloadButton('stop');
+      if (signal.aborted) return;
       downloadProgressContainer.style.display = 'block';
       downloadProgressBar.classList.remove('progress-success');
       holdWakeLock(true);
@@ -3611,9 +3632,6 @@
       }
 
       const stopped = signal.aborted;
-      downloadAbort = null;
-      holdWakeLock(false);
-
       if (closing) return;
       if (stopped) {
         downloadStatus.textContent = `Stopped. ${mb(doneBytes)} saved; tap to continue where it left off.`;
@@ -3634,19 +3652,29 @@
         downloadStatus.textContent = `✅ Done: ${mb(totalBytes)} saved. All tracks work offline.`;
         toast('✅ Download complete. The library works offline now.', 5000);
       }
-      refreshOfflineState();
     }
 
     btnDownloadAll.addEventListener('click', () => {
       if (downloadAbort) { downloadAbort.abort(); return; }   // the button is "Stop" while running
-      downloadRun = downloadLibrary().catch(err => {
+      // Reserve the run before the first network/storage await. A quick
+      // second tap must cancel preparation, never launch another copy.
+      if (closing) return;
+      downloadAbort = new AbortController();
+      setDownloadButton('stop');
+      downloadRun = downloadLibrary(downloadAbort.signal).catch(err => {
+        if (downloadAbort.signal.aborted) return;
         console.error('Download failed:', err);
-        downloadAbort = null;
-        holdWakeLock(false);
         downloadStatus.textContent = '❌ Download failed. Check the connection and tap again.';
         toast('Download failed. Check the connection and tap again.', 5000);
-        refreshOfflineState();
-      }).finally(() => { downloadRun = null; });
+      }).finally(() => {
+        downloadAbort = null;
+        downloadRun = null;
+        holdWakeLock(false);
+        if (!closing) {
+          setDownloadButton('start');
+          refreshOfflineState();
+        }
+      });
     });
 
     // ---------- Delete offline files ----------

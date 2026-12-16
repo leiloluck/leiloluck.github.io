@@ -53,7 +53,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.12.17a';
+const APP_VERSION = 'v26.12.17b';
 
 // ── Sound catalogue ──────────────────────────────────────────────────────────
 // Drop real files into resources/ (see resources/README.md). Until a matching file
@@ -243,6 +243,10 @@ function ensureAudio() {
     try { audioCtx = opts ? new Ctx(opts) : new Ctx(); break; } catch (e) { /* try simpler */ }
   }
 
+  if (!audioCtx) {
+    elHeroStatus.textContent = Ctx ? 'audio unavailable, tap Activate to retry' : 'use a browser with Web Audio';
+    return;
+  }
   applyAudioSessionType();
 
   // If the OS suspends the context (audio focus lost to a call/notification while
@@ -679,6 +683,7 @@ function clearScheduled() {
 function startAnnoying() {
   if (running) return;
   ensureAudio();
+  if (!audioCtx) return;
   audioCtx.resume();
 
   const list = getArmedSounds();
@@ -884,6 +889,7 @@ let previewStopTimer = null;
 // keep-alive path as a real hit, so what you hear is what people will hear.
 function previewSound(sound, btn) {
   ensureAudio();
+  if (!audioCtx) return;
   audioCtx.resume();
   startKeepAlive();
   const lead  = immediateLead();
@@ -1208,6 +1214,7 @@ function flashStatus(msg) {
 }
 
 function idleStatus() {
+  if (!window.AudioContext && !window.webkitAudioContext) return 'use a browser with Web Audio';
   if (testMode) return 'test mode, tap a sound to hear it';
   return getArmedSoundsCount() === 0 ? 'select at least one sound' : 'active noise confuser';
 }

@@ -244,11 +244,6 @@ body.viewing #stage{box-shadow:0 0 0 8px #000}
 /* chrome */
 .chrome{transition:opacity .35s ease}
 body:not(.reading) #stage .chrome{opacity:0!important;visibility:hidden;pointer-events:none}
-/* the way into full screen on the clean photograph comes and goes like the title: it shows on a new photograph or
-   a mouse move and then fades. Settings waits for the description */
-body:not(.reading) #stage #topRight{opacity:0!important;visibility:visible;pointer-events:none;transition:opacity .7s ease}
-body:not(.reading) #stage #topRight.show,body:not(.reading) #stage #topRight:focus-within{opacity:1!important;pointer-events:auto;transition-duration:.15s}
-body:not(.reading) #topRight #chevBtn{display:none}
 #stage .chrome{z-index:16;transition:opacity .35s ease,visibility .35s ease}
 #crumb{
   position:absolute;top:14px;left:16px;z-index:13;display:flex;align-items:center;gap:0;max-width:min(70vw,1000px);
@@ -264,17 +259,12 @@ body:not(.reading) #topRight #chevBtn{display:none}
 #crumb .ti{overflow:hidden;text-overflow:ellipsis;color:var(--c-muted)}
 #crumb .back svg{width:11px;height:11px;margin-right:6px;vertical-align:-1px}
 #topRight{
-  position:absolute;top:0;right:0;z-index:13;display:flex;align-items:stretch;gap:0;
+  position:absolute;top:14px;right:16px;z-index:13;display:flex;align-items:center;gap:20px;padding:6px 0;
 }
-#topRight button{padding:0 16px;font:500 13px/1 var(--sans);letter-spacing:.01em;
-  color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s,background-color .15s;
+#topRight button{padding:0;font:500 13px/1 var(--sans);letter-spacing:.01em;
+  color:var(--c-muted);text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .15s;
 }
 #topRight button:hover,#chevBtn[aria-expanded=true]{color:#fff}
-/* the box mirrors the entry title in the top left corner: same size, same glass, opposite corner */
-#topRight #fsBtn{padding:2px 10px 3px;border-radius:0 0 0 6px;background:rgba(0,0,0,.36);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);text-shadow:0 0 3px rgba(0,0,0,.7);
-  font:500 clamp(13px,.95vw,17px)/1.35 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.62)}
-#topRight #fsBtn:hover{color:#fff;background:rgba(0,0,0,.45)}
 body.fs #topRight,body.fs #esc,body.fs #thint{display:none}
 #fsHint{position:absolute;left:50%;bottom:max(30px,env(safe-area-inset-bottom));z-index:18;transform:translate(-50%,6px);
   padding:8px 14px 9px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;
@@ -300,19 +290,12 @@ body.fs #topRight,body.fs #esc,body.fs #thint{display:none}
 .ts-text p:last-child{margin-bottom:0}
 body.story-open #reader.open{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease}
 
-/* the entry's title, top left corner of the screen: shown while browsing, gone 1.5 s after the last move */
-#tcard{position:absolute;left:0;top:0;z-index:11;max-width:min(720px,60vw);margin:0;padding:2px 7px 3px;border-radius:0 0 6px 0;
-  background:rgba(0,0,0,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);text-shadow:0 0 3px rgba(0,0,0,.7);
-  font:500 clamp(13px,.95vw,17px)/1.35 var(--sans);letter-spacing:.01em;color:rgba(255,255,255,.93);
-  pointer-events:none;opacity:0;transition:opacity .7s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tcard.show{opacity:1;transition-duration:.15s}
 #esc{display:none;position:absolute;right:58px;top:11px;z-index:17;padding:6px 11px 7px;border-radius:8px;background:rgba(0,0,0,.58);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:500 12px/1.2 var(--sans);letter-spacing:.02em;color:rgba(255,255,255,.8);
   opacity:0;pointer-events:none;transition:opacity .7s ease,color .2s}
 #esc.show,body.reading #esc{opacity:1;pointer-events:auto;transition-duration:.15s}
 #esc:hover{color:#fff}
 #stage.zoomed #esc:not(:hover){opacity:0}
-body.reading #tcard,#stage.zoomed #tcard{opacity:0}
 
 /* bottom */
 #hud{
@@ -333,9 +316,6 @@ body.reading #tcard,#stage.zoomed #tcard{opacity:0}
 body.reading #segs,#stage.zoomed #segs{opacity:0}
 #zoomv{opacity:0;transition:opacity .2s;color:var(--c-muted)}
 #zoomv.show{opacity:1}
-#progress{position:absolute;left:0;right:0;bottom:0;height:1.5px;z-index:13;pointer-events:none}
-#progress i{display:block;height:100%;background:var(--accent);opacity:.55;transform-origin:left;transform:scaleX(0);transition:transform .3s ease}
-
 #toast{
   position:fixed;left:50%;top:22px;z-index:96;transform:translate(-50%,-6px);padding:8px 15px;border-radius:999px;
   background:rgba(14,14,13,.78);backdrop-filter:blur(10px);color:#f0eee9;font-size:12px;letter-spacing:.02em;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
@@ -461,14 +441,12 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   #stage{touch-action:none}
   #esc{left:max(10px,env(safe-area-inset-left));right:auto;top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:5px;padding:8px 13px 9px 9px;font-size:13px;color:#fff}
   #esc svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #tcard{left:calc(max(10px,env(safe-area-inset-left)) + 96px);top:max(9px,env(safe-area-inset-top));padding:3px 8px 4px;border-radius:6px;font-size:13px;max-width:calc(100vw - 96px - 150px - env(safe-area-inset-left) - env(safe-area-inset-right))}
   #crumb{left:calc(max(10px,env(safe-area-inset-left)) + 100px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 170px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow:hidden}
   #crumb .ti{min-width:0;flex:1 1 auto}
   /* the year is enough on a phone; the description already shows the title */
   #crumb .ti,#crumb .sep{display:none}
-  #topRight{top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));gap:0}
+  #topRight{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));gap:16px}
   #topRight button{font-size:13px}
-  #topRight #fsBtn{padding:3px 9px 4px;font-size:13px;font-family:var(--sans);line-height:1.35}
   #chevBtn{padding:0 10px}
   #thint{position:absolute;left:50%;bottom:calc(max(11px,env(safe-area-inset-bottom)) + 34px);z-index:17;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);
     padding:9px 15px 10px;border-radius:10px;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
@@ -541,14 +519,11 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     <p class="ts-date" id="ts-date"></p>
     <div class="ts-text" id="ts-text"></div>
   </div></section>
-  <h2 id="tcard"></h2>
-
   <div id="crumb" class="chrome"></div>
   <button id="esc" type="button" title="Back to the gallery">Esc to exit</button>
   <p id="thint" aria-hidden="true">Swipe to browse · tap for the description<br>pinch to zoom · ‹ Gallery to go back</p>
   <div id="topRight" class="chrome">
     <button id="chevBtn" type="button" title="Settings and keys (?)" aria-haspopup="true" aria-expanded="false">Settings</button>
-    <button id="fsBtn" type="button" title="Full screen (F)">Full screen</button>
   </div>
   <p id="fsHint" aria-live="polite">Press Esc to leave full screen</p>
 
@@ -557,7 +532,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     <span></span>
     <span><span id="zoomv"></span> <span id="counter"></span></span>
   </footer>
-  <div id="progress" class="chrome"><i id="progress-i"></i></div>
 
   <div id="scrim"></div>
   <div id="reader" aria-hidden="true">
@@ -1011,7 +985,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       '<span class="im" data-t="wait"><img decoding="async" alt=""></span>' +
       '<span class="aw">' + (prizeFirst ? '<b>' + esc(line) + '</b>' : esc(line)) + '</span>' +
       '<span class="ti">' + esc(titleOf(s)) + '</span>' +
-      '<span class="by">' + (s.title ? esc(s.author) : '') + '</span>';
+      '<span class="by">' + esc((s.photos[0] && s.photos[0].place) || '') + '</span>';
     // the card you stopped at shows the photograph you last looked at
     // the picture is not requested here: the thumbnail queue below does that, in reading order
     b.querySelector('img').dataset.src = thumb(s.id === cur && flat[state.idx] ? flat[state.idx].src : s.photos[0].src);
@@ -1339,6 +1313,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       [['PgUp', 'PgDn'], 'Previous / next entry'],
       [['Y'], 'Change year'],
       [['L'], 'Gallery'],
+      [['M'], 'Gallery, again: main page'],
+      [['H'], 'Main page (all years)'],
       [['F'], 'Full screen'],
       [['D'], 'Light / dark'],
       [['Scroll'], 'Zoom at pointer, drag to move, 0 to reset'],
@@ -1634,7 +1610,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     lastStoryId = s.id;
     swapReader(it, s);
     updateChrome();
-    flashCard();
+    flashEsc();
     paint(it, s, my);
     setHash();
   }
@@ -1706,27 +1682,16 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     $('tstory').classList.toggle('show', storyOpen);
   }
 
-  let topTimer = 0;
-  function flashTop() {
-    const t = $('topRight');
-    t.classList.add('show');
-    clearTimeout(topTimer);
-    // stays while the pointer rests on it
-    topTimer = setTimeout(() => { if (t.querySelector('button:hover')) flashTop(); else t.classList.remove('show'); }, 3000);
-  }
-  function flashCard() {
-    flashTop();
-    $('tcard').classList.add('show');
+  function flashEsc() {
     $('esc').classList.add('show');
     clearTimeout(cardTimer);
-    cardTimer = setTimeout(() => { $('tcard').classList.remove('show'); $('esc').classList.remove('show'); }, 3000);
+    cardTimer = setTimeout(() => $('esc').classList.remove('show'), 3000);
   }
   function updateChrome() {
     const it = flat[state.idx];
     if (!it) return;
     const s = view[it.si];
     const n = s.photos.length;
-    $('tcard').textContent = titleOf(s);
 
     const cr = $('crumb');
     cr.replaceChildren();
@@ -1744,7 +1709,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const segs = $('segs');
     segs.replaceChildren();
     if (n > 1) for (let k = 0; k < n; k++) segs.appendChild(el('i', k === it.pi ? 'on' : ''));
-    $('progress-i').style.transform = 'scaleX(' + (flat.length ? (state.idx + 1) / flat.length : 0) + ')';
   }
 
   /* ------------------------------------------------------------ navigation */
@@ -1981,7 +1945,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     started = false;
     mayRest();
     body.classList.remove('viewing', 'idle', 'reading');
-    clearTimeout(cardTimer); $('tcard').classList.remove('show');
+    clearTimeout(cardTimer); $('esc').classList.remove('show');
     clearTimeout(toastTimer); $('toast').classList.remove('show');
     stage.setAttribute('aria-hidden', 'true');
     resetZoom(false);
@@ -2088,7 +2052,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (at === mouseAt) return;
     mouseAt = at;
     poke();
-    if (started) flashTop();
   }
 
   /* ------------------------------------------------------------ events */
@@ -2104,9 +2067,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   if (TOUCH) { $('esc').innerHTML = '<svg viewBox="0 0 12 12"><path d="M8 1.5 3.5 6 8 10.5"/></svg>Gallery'; $('thint').style.display = 'block'; }
   $('r-story').addEventListener('click', (e) => { e.stopPropagation(); setStory(true); });
   $('chevBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('chevBtn')); });
-  $('fsBtn').addEventListener('click', (e) => { e.stopPropagation(); requestFs(); });
   $('fsTop').addEventListener('click', (e) => { e.stopPropagation(); playFromStart(); });
-  if (!fsOk) $('fsBtn').hidden = true;
   if (!fsOk) $('fsTop').hidden = true;
   $('crumb').addEventListener('click', (e) => e.stopPropagation());
   document.addEventListener('click', (e) => {
@@ -2349,18 +2310,23 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }, { passive: true });
   stage.addEventListener('touchcancel', () => { pinch = null; gReset(); }, { passive: true });
 
-  // library grid arrow-key navigation
-  $('main').addEventListener('keydown', (e) => {
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
+  // library grid: arrow keys walk the cards, Enter opens the focused one
+  function stepCard(key) {
     const cards = [...$('mainIn').querySelectorAll('.card')];
+    if (!cards.length) return;
     const i = cards.indexOf(document.activeElement);
-    if (i < 0) { if (cards[0]) { cards[0].focus(); e.preventDefault(); } return; }
+    if (i < 0) {
+      const start = cards.find(c => c.classList.contains('cur')) || cards[0];
+      start.focus({ preventScroll: true });
+      start.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     const r0 = cards[i].getBoundingClientRect();
     let n = -1;
-    if (e.key === 'ArrowLeft') n = i - 1;
-    else if (e.key === 'ArrowRight') n = i + 1;
+    if (key === 'ArrowLeft') n = i - 1;
+    else if (key === 'ArrowRight') n = i + 1;
     else {
-      const down = e.key === 'ArrowDown';
+      const down = key === 'ArrowDown';
       let best = Infinity;
       cards.forEach((c, j) => {
         const r = c.getBoundingClientRect();
@@ -2370,8 +2336,11 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
         if (score < best) { best = score; n = j; }
       });
     }
-    if (n >= 0 && n < cards.length) { cards[n].focus(); cards[n].scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
-  });
+    if (n >= 0 && n < cards.length) {
+      cards[n].focus({ preventScroll: true });
+      cards[n].scrollIntoView({ block: 'nearest' });
+    }
+  }
 
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -2390,10 +2359,14 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (lk === 'd') { e.preventDefault(); toggleTheme(); return; }
     if (lk === 'f') { e.preventDefault(); toggleFs(); return; }
     if (lk === 'y') { e.preventDefault(); openYearPop(started ? $('crumb').querySelector('.yr') : $('curBtn')); return; }
+    if (lk === 'h') { e.preventDefault(); if (!body.classList.contains('landing')) showLanding(); return; }
     if (k === '?') { e.preventDefault(); openPanel(started ? $('chevBtn') : $('setBtn')); return; }
 
     if (!started) {
       if (body.classList.contains('landing')) return;   // the chooser: a tile takes Enter itself
+      if (anyPop()) return;
+      if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { e.preventDefault(); stepCard(k); return; }
+      if (lk === 'm') { e.preventDefault(); showLanding(); return; }
       if (k === 'Enter') {
         e.preventDefault();
         playAll();

@@ -55,7 +55,7 @@
   --muted:        #404040;
   --text-dis:     #808080;   /* COLOR_GRAYTEXT — always with a white emboss */
   --sel-bg:       #000080;
-  --danger:       #a80000;
+  --danger:       #a00000;
   --warn:         #808000;
 
   /* ── The four bevels. Order matters: outer edge first, then inner. ────── */
@@ -962,7 +962,7 @@ body.test-mode .sound-btn  { background-color: #d8d4bf; }
   align-items: center;
   padding: 4px 9px;
   font-weight: bold;
-  color: var(--text-dis);
+  color: #484848;
   text-shadow: 1px 1px 0 var(--btn-hilite);
 }
 .unit-opt.on {

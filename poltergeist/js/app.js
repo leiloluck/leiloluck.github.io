@@ -53,7 +53,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.12.17';
+const APP_VERSION = 'v26.12.17a';
 
 // ── Sound catalogue ──────────────────────────────────────────────────────────
 // Drop real files into resources/ (see resources/README.md). Until a matching file
@@ -1600,11 +1600,14 @@ function formatMinutes(sec) {
 // ── UI: custom interval modal ────────────────────────────────────────────────
 
 let customDraft = '';
+// Keep exact seconds across a round trip through the rounded minutes display.
+let originalSeconds = null;
 let customUnit  = 'min'; // 'min' (default) or 'sec'
 
 const elCustomUnitBtn = document.getElementById('custom-unit-btn');
 
 function openCustomModal() {
+  originalSeconds = null;
   // Convert stored seconds to display unit
   if (customSeconds) {
     if ((customUnit === 'min' || customSeconds > 3600) && customSeconds % 60 === 0) {
@@ -1655,8 +1658,9 @@ function toggleCustomUnit() {
       return;
     }
     customUnit = 'sec';
-    customDraft = (val && val > 0) ? String(val * 60) : '';
+    customDraft = originalSeconds ?? (val > 0 ? String(val * 60) : '');
   } else {
+    originalSeconds = customDraft;
     customUnit = 'min';
     // sec -> min used to blank the field for anything that wasn't a whole number of
     // minutes, so typing 90 and tapping MIN silently threw the number away. Round to the
@@ -1670,6 +1674,7 @@ function toggleCustomUnit() {
 function applyKey(key) {
   const max = customUnit === 'min' ? 3 : 4; // max digits
   if (customDraft.length >= max) return;
+  originalSeconds = null;
   customDraft = customDraft === '0' ? key : customDraft + key;
   renderCustomDisplay();
 }
@@ -1696,7 +1701,10 @@ function submitCustom() {
   closeCustomModal();
 }
 
-elCustomUnitBtn.addEventListener('click', toggleCustomUnit);
+elCustomUnitBtn.addEventListener('click', e => {
+  if (e.target.closest('.unit-opt.on')) return;
+  toggleCustomUnit();
+});
 
 // ── UI: help modal ───────────────────────────────────────────────────────────
 
@@ -1718,6 +1726,7 @@ elHelpModalDismiss.addEventListener('click', closeHelpModal);
 elHelpCloseBtn.addEventListener('click', closeHelpModal);
 elHelpDetailsBtn.addEventListener('click', () => {
   const nowHidden = elHelpDetails.classList.toggle('hidden');
+  elHelpDetailsBtn.setAttribute('aria-expanded', String(!nowHidden));
   elHelpDetailsBtn.textContent = nowHidden ? '+ more details' : '- less';
 });
 
@@ -1770,6 +1779,7 @@ elKeypad.addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (!btn) return;
   elCustomError.textContent = '';
+  originalSeconds = null;
   if (btn.dataset.key) applyKey(btn.dataset.key);
   else if (btn.dataset.action === 'clear') { customDraft = ''; renderCustomDisplay(); }
   else if (btn.dataset.action === 'backspace') { customDraft = customDraft.slice(0, -1); renderCustomDisplay(); }
@@ -1788,8 +1798,17 @@ document.addEventListener('keydown', e => {
   if (elModalLayer.classList.contains('hidden')) return;
   if (e.key === 'Escape') return closeCustomModal();
   if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); return submitCustom(); }
-  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); elCustomError.textContent = ''; applyKey(e.key); }
-  else if (e.key === 'Backspace') { e.preventDefault(); customDraft = customDraft.slice(0, -1); renderCustomDisplay(); }
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (/^[0-9]$/.test(e.key) || e.key === 'Backspace') {
+    e.preventDefault();
+    elModal.focus({ preventScroll: true }); // Enter submits after typing, even after a unit click
+    elCustomError.textContent = '';
+    if (e.key === 'Backspace') {
+      originalSeconds = null;
+      customDraft = customDraft.slice(0, -1);
+      renderCustomDisplay();
+    } else applyKey(e.key);
+  }
 });
 
 // ── UI: randomize toggle ─────────────────────────────────────────────────────

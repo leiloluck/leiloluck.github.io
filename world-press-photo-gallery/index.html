@@ -33,14 +33,18 @@
     var m = location.hash.match(/^#(?:(\d{4})|winners|9999)/);
     var y = m ? (m[1] ? pick(m[1]) : 9999) : 0;
     if (!y) return;
-    var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'data/' + (y === 9999 ? 'winners' : y) + '.js';
-    document.head.appendChild(l);
+    ['data/places/', 'data/'].forEach(function (dir) {
+      var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = dir + (y === 9999 ? 'winners' : y) + '.js';
+      document.head.appendChild(l);
+    });
   } catch (e) {}
 })();
 </script>
 <link rel="preconnect" href="https://www.worldpressphoto.org">
 <link rel="preconnect" href="https://fonts.bunny.net">
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=newsreader:300,400,500|schibsted-grotesk:400,500,600&display=swap">
+<!-- the fonts must not hold up the page: as media=print they load in the background, then apply -->
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=newsreader:300,400,500|schibsted-grotesk:400,500,600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=newsreader:300,400,500|schibsted-grotesk:400,500,600&display=swap"></noscript>
 <script>
 try {
   var t = localStorage.getItem('wpp-theme') || localStorage.getItem('wpp26-theme');
@@ -181,7 +185,7 @@ body.landing #landing{display:block}
 @media (max-width:480px){.pyears .pdec{grid-template-columns:repeat(5,1fr)}}
 .ytile{display:flex;flex-direction:column;text-align:left}
 .ytile .im{display:block;aspect-ratio:3/2;background:var(--bg2);overflow:hidden}
-.ytile .im.grid9{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;background:var(--line)}
+.ytile .im.grid9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
 .ytile .im.grid9 img{width:100%;height:100%;object-fit:cover;opacity:.9}
 .ytile img{display:block;width:100%;height:100%;object-fit:cover;opacity:.78;transition:opacity .2s}
 .ytile:hover img,.ytile.on img{opacity:1}
@@ -443,6 +447,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   #yearPop .cap{position:sticky;top:-20px;z-index:2;margin:-20px -20px 6px;padding:20px 20px 10px;background:var(--panel)}
   .pclose{display:block;margin:-8px -8px -8px 0;padding:8px 10px;font:500 13px/1 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--fg)}
   #stage{touch-action:none}
+  /* up and down scrolls a long description; a sideways swipe on it must not become the browser's Back */
+  #reader{touch-action:pan-y}
   #esc{left:max(10px,env(safe-area-inset-left));right:auto;top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:5px;padding:8px 13px 9px 9px;font-size:13px;color:#fff}
   #esc svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   #crumb{left:calc(max(10px,env(safe-area-inset-left)) + 100px);top:max(14px,env(safe-area-inset-top));max-width:calc(100vw - 170px - env(safe-area-inset-left) - env(safe-area-inset-right));overflow:hidden}
@@ -704,8 +710,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   const IMG = 'https://www.worldpressphoto.org/getmedia/', SIZE = '?maxsidesize=2560&resizemode=force';
   // the site's privacy notice and its reading list sit inside some story texts and captions
   const NOTICE = /^(More information$|Imaging Famine project|"Imaging Famine"|Through a Glass Darkly|How should vulnerable children|What.s the Point of Conflict|Why take and distribute|Too Young to Wed|Cry, the Pitiless Land|Photographer as Witness|Photographer Sara Naomi|In an assignment for TIME)/;
-  // the site appends a fundraising paragraph to some story texts; it is not part of the story
-  const APPEAL = /(?:make a donation to world press photo|donate to world press photo|strengthen photojournalism|support world press photo|donations? from people like you)/i;
+  // the site appends a fundraising or newsletter paragraph to some story texts; it is not part of the story
+  const APPEAL = /(?:make a donation to world press photo|donate to world press photo|strengthen photojournalism|support world press photo|donations? from people like you|sign up for our newsletter)/i;
   function tidy(t) {
     if (!t) return '';
     // the scraper kept the archive's own note in front of the original caption
@@ -719,7 +725,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   // photograph. A sentence that most captions of the entry share is that repeated part: it is moved to
   // its own paragraph, so the description of the photograph reads alone.
   const ABBR = /(?:^|[\s(])(?:mr|mrs|ms|dr|prof|st|no|vs|jr|sr|e\.g|i\.e|u\.s|u\.k|u\.n|a\.m|p\.m)$/i;
+  const cut = new Map();   // caption -> its sentences, only while a year is being unpacked
   function sentences(t) {
+    if (cut.has(t)) return cut.get(t);
     const out = [];
     let buf = '';
     for (let i = 0; i < t.length; i++) {
@@ -737,6 +745,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       i = j - 1;
     }
     if (buf.trim()) out.push(buf.trim());
+    cut.set(t, out);
     return out;
   }
   const flatCap = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -794,6 +803,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
         y: st.y || 0, photos: photos, story: st.story === 0 ? (photos[0] ? photos[0].caption : '') : tidy(st.story)
       };
     }).filter(st => st.photos.length);
+    cut.clear();
     return { year: y, regional: !!c.regional, groups: c.groups || [], stories: stories };
   }
   window.WPP_LOAD = (y, c) => { (window.WPP_RAW = window.WPP_RAW || {})[y] = c; window.WPP[y] = expandYear(y, c); };
@@ -1023,7 +1033,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     };
     im.onload = () => { tEnd(im); tFails = 0; tHeard = Date.now(); im.classList.add('ok'); tMark(im, ''); pumpThumbs(); };
     im.onerror = failed;
-    im.tTimer = setTimeout(failed, T_STALL);
+    // a picture whose size is known is arriving on a slow connection: let it finish instead of starting over
+    let waits = 0;
+    const check = () => { if (im.naturalWidth && waits++ < 4) im.tTimer = setTimeout(check, T_STALL); else failed(); };
+    im.tTimer = setTimeout(check, T_STALL);
     // the second try asks for another size: a few files answer one size with nothing
     const url = im.tTries ? im.dataset.src.replace(/maxsidesize=\d+/, 'maxsidesize=1024') : im.dataset.src;
     // after a cancelled request the browser could join the stuck one; a new address makes it ask again
@@ -1347,7 +1360,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function applyTheme(v) {
     state.theme = v === 'light' ? 'light' : 'dark';
     root.dataset.theme = state.theme;
-    store('theme', state.theme);
     paintTheme();
     document.querySelector('meta[name=theme-color]').content = state.theme === 'dark' ? '#0f0f0e' : '#f4f2ec';
     refit();
@@ -1358,7 +1370,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (readerOpen) layoutReader();
     if (storyOpen) fitStory();
   }
-  const toggleTheme = () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); renderPanel(); };
+  // only a choice is remembered; until then the page follows the system setting
+  const toggleTheme = () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); store('theme', state.theme); renderPanel(); };
   function applyMotion() { body.classList.toggle('no-motion', state.motion === 'instant'); }
   function setQuality(q) {
     if (state.quality === q) return;
@@ -1435,7 +1448,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     };
     im.onerror = failed;
     // a request that stalls reports neither success nor failure: give up on it and ask again
-    r.stall = setTimeout(() => { im.onload = im.onerror = null; failed(); im.src = ''; }, STALL);
+    // (one whose size is known already is arriving on a slow connection: starting over would never finish)
+    let waits = 0;
+    const check = () => {
+      if (im.naturalWidth && waits++ < 4) { r.stall = setTimeout(check, STALL); return; }
+      im.onload = im.onerror = null; failed(); im.src = '';
+    };
+    r.stall = setTimeout(check, STALL);
     im.fetchPriority = wanted[0] === r.url ? 'high' : 'low';
     im.src = nextSource(r);
   }
@@ -1602,13 +1621,14 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     whenLoaded(url, (ok, img) => {
       clearTimeout(slow);
       if (my === token) loadingDone();
+      if (ok && my === token && zoom <= 1) upgraded = '';   // zoomed out meanwhile: the next zoom shows it
       if (!ok || my !== token || zoom <= 1) return;
       img.dataset.href = it.href;
       img.classList.add('on');
       frame.appendChild(img);
       const old = front;
       front = img;
-      if (old && old !== img) setTimeout(() => old.remove(), 220);
+      if (old && old !== img) setTimeout(() => { if (front !== old) old.remove(); }, 220);
     });
   }
   function show(i, dir) {
@@ -1760,13 +1780,14 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   // ms for each half of the fade when the photograph changes under an open description. 0 = swap at once, no fade.
   const TEXT_FADE = 160;
   root.style.setProperty('--text-fade', TEXT_FADE + 'ms');
-  let textTimer = 0, textOf = '', textSeq = 0;
+  let textTimer = 0, textOf = '', textSeq = 0, swapping = false;
   // within one entry only the date and caption fade, so the title stands still; a new entry fades as a whole
   function swapReader(it, s) {
     const card = document.querySelector('.reader-card');
     const seq = ++textSeq;                  // a swap that is overtaken by a newer one never applies
     const apply = () => {
       if (seq !== textSeq) return;
+      swapping = false;
       // the text is replaced while the card is still at opacity 0, and only after the layout has been
       // fitted; the class is dropped in the next frame, so the first painted frame is already the new text
       renderReader(it, s);       // sized for the whole entry
@@ -1781,6 +1802,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     card.classList.toggle('swap-all', all);
     card.classList.toggle('swap', !all);
     // a little longer than the fade itself, so the swap never lands on a half-faded card
+    swapping = true;
     textTimer = setTimeout(apply, TEXT_FADE + 40);
   }
   function renderCaption(it) {
@@ -1853,7 +1875,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   function layoutReader() {
     if (!readerOpen || !flat[state.idx]) return;
     stage.classList.add('veil');
-    fitReader();
+    // the old text is still fading out: fitting now would resize it and measure the new entry with the old title
+    if (!swapping) fitReader();
     $('reader').classList.add('open');
   }
   function setReader(open) {
@@ -1979,7 +2002,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     const c = $('mainIn').querySelector('.card.cur');
     if (c) { c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); }
     // Keep the photograph address intact for Forward. The popstate handler updates the gallery.
-    if (fromBack !== true && history.state && history.state.wpp) { popping = true; history.back(); }
+    if (fromBack !== true && history.state && history.state.wpp) { if (!popping) { popping = true; history.back(); } }
     else setHash();
   }
   // history entries are marked: lib = the gallery, wpp = a photograph; an unmarked one is a newly typed link
@@ -2056,13 +2079,17 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }
 
   /* ------------------------------------------------------------ keep the screen awake while viewing */
-  let wake = null;
+  let wake = null, waking = false;
   async function stayAwake() {
-    if (!navigator.wakeLock || wake || !body.classList.contains('viewing') || document.hidden) return;
+    if (!navigator.wakeLock || wake || waking || !body.classList.contains('viewing') || document.hidden) return;
+    waking = true;
     try {
-      wake = await navigator.wakeLock.request('screen');
-      wake.addEventListener('release', () => { wake = null; });
+      const lock = await navigator.wakeLock.request('screen');
+      lock.addEventListener('release', () => { if (wake === lock) wake = null; });
+      // the viewer may have been left while the browser was still answering
+      if (body.classList.contains('viewing')) wake = lock; else lock.release().catch(() => {});
     } catch (e) {}
+    waking = false;
   }
   function mayRest() { if (wake) wake.release().catch(() => {}); }
   document.addEventListener('visibilitychange', stayAwake);
@@ -2261,7 +2288,18 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (g.axis === 'y') { gClear(rdr(), ['transition', 'opacity']); gClear(scrim(), ['transition', 'opacity']); gClear(rcard(), ['transform', 'transition']); if (g.mode === 'open') setReader(false); }
     g = null;
   }
+  // A finger stays tied to the element it landed on. When that element is replaced meanwhile (the sharp
+  // photograph over its preview, the caption of the next one), its events no longer reach the stage, and the
+  // photograph stayed shifted or the description half faded: such an element passes them on by itself.
+  const relayed = new WeakSet();
+  function relayTouches(el) {
+    if (relayed.has(el)) return;
+    relayed.add(el);
+    [['touchmove', touchMove], ['touchend', touchEnd], ['touchcancel', touchCancel]].forEach(([type, fn]) =>
+      el.addEventListener(type, (e) => { if (!stage.contains(el)) fn(e); }, { passive: type !== 'touchmove' }));
+  }
   stage.addEventListener('touchstart', (e) => {
+    relayTouches(e.target);
     if (e.touches.length === 1) {
       const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); pinched = false;
       g = (zoom > 1 || storyOpen || (readerOpen && rdr().scrollHeight > rdr().clientHeight) || e.target.closest('button, a, .pop')) ? null : { axis: null, last: t.clientX, lt: st, v: 0 };
@@ -2272,7 +2310,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       pinch = { d: tdist(a, b) }; pinched = true; drag = null; stage.classList.remove('dragging', 'smooth-zoom');
     }
   }, { passive: true });
-  stage.addEventListener('touchmove', (e) => {
+  function touchMove(e) {
     if (pinch && e.touches.length === 2) {
       // two fingers: every move scales the photograph around the midpoint between them
       e.preventDefault();
@@ -2313,9 +2351,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       rdr().style.opacity = o; scrim().style.opacity = o;
       rcard().style.transform = 'translateY(' + Math.round((1 - o) * (g.mode === 'open' ? 40 : 40)) + 'px)';
     }
-  }, { passive: false });
+  }
+  stage.addEventListener('touchmove', touchMove, { passive: false });
   ['gesturestart', 'gesturechange'].forEach(t => stage.addEventListener(t, (e) => e.preventDefault()));
-  stage.addEventListener('touchend', (e) => {
+  function touchEnd(e) {
     if (e.touches.length < 2) pinch = null;
     if (pinched) { if (!e.touches.length) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 350); } return; }
     if (!g || !g.axis || e.touches.length) { if (!e.touches.length) g = null; return; }
@@ -2348,8 +2387,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       gClear(rdr(), ['transition', 'opacity']); gClear(scrim(), ['transition', 'opacity']);
       if (mode === 'close') setReader(false);
     }
-  }, { passive: true });
-  stage.addEventListener('touchcancel', () => { pinch = null; gReset(); }, { passive: true });
+  }
+  stage.addEventListener('touchend', touchEnd, { passive: true });
+  function touchCancel() { pinch = null; gReset(); }
+  stage.addEventListener('touchcancel', touchCancel, { passive: true });
 
   // library grid: arrow keys walk the cards, Enter opens the focused one
   function stepCard(key) {
@@ -2449,7 +2490,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
 
   /* ------------------------------------------------------------ back online */
   window.addEventListener('online', () => {
-    if (!DATA) { location.reload(); return; }
+    // the year chooser has everything but its pictures, which are asked for again below
+    if (!DATA && !body.classList.contains('landing')) { location.reload(); return; }
     if (started && $('error').classList.contains('show')) show(state.idx);
     document.querySelectorAll('.ytile img').forEach(im => { if (!im.naturalWidth && im.getAttribute('src')) im.src = im.getAttribute('src'); });
     retryThumbs();
@@ -2506,7 +2548,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
         // fonts arriving late move things a little; correct it unless the reader has already acted
         let acted = false;
         ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { acted = true; }, { once: true, passive: true }));
-        if (document.fonts) document.fonts.ready.then(() => { if (!acted && !started) revealCard(); });
+        const settleCard = () => { if (!acted && !started) revealCard(); };
+        if (document.fonts) { document.fonts.ready.then(settleCard); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', settleCard, { once: true }); }
       }
       if (flat[state.idx]) want([imgUrl(flat[state.idx].src)]);
     }).finally(finishBoot);

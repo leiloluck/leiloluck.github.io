@@ -806,7 +806,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     cut.clear();
     return { year: y, regional: !!c.regional, groups: c.groups || [], stories: stories };
   }
-  window.WPP_LOAD = (y, c) => { (window.WPP_RAW = window.WPP_RAW || {})[y] = c; window.WPP[y] = expandYear(y, c); };
+  window.WPP_LOAD = (y, c) => { window.WPP[y] = expandYear(y, c); };
   // places: one file per contest year, data/places/<year>.js, loaded just before the year itself
   window.PLACES = window.PLACES || {};
   window.WPP_PLACES = (y, table) => { Object.assign(window.PLACES, table); };
@@ -872,25 +872,6 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (started) { show(0); toast(yearName(y) + ' · ' + plural(stories.length, 'entry')); }
     setHash(true);
     return true;
-  }
-  // the place tables arrive after the year: rebuild the open year in place, keeping the place
-  function reexpand() {
-    const raw = (window.WPP_RAW || {})[state.year];
-    if (!raw) return;
-    const keep = flat[state.idx] ? flat[state.idx].href : null;
-    const d = expandYear(state.year, raw);
-    window.WPP[state.year] = d;
-    DATA = d;
-    stories = d.stories;
-    rebuild('reset');
-    renderHeader();
-    renderMain();
-    if (keep && started) {
-      const i = flat.findIndex(x => x.href === keep);
-      if (i >= 0) show(i);
-      else if (flat.length) show(Math.min(state.idx, flat.length - 1));
-    }
-    renderPanel();
   }
 
   /* ------------------------------------------------------------ views */
@@ -2162,10 +2143,18 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   }, true);
   ['yearPop', 'panel'].forEach(id => $(id).addEventListener('click', (e) => e.stopPropagation()));
   // arrow keys walk the year grid; without them a keyboard user had to tab through seventy tiles
-  $('yearPop').addEventListener('keydown', (e) => {
-    const tiles = [...$('yearPop').querySelectorAll('.ytile')];
+  $('yearPop').addEventListener('keydown', (e) => stepTile($('yearPop'), e));
+  function stepTile(box, e) {
+    const tiles = [...box.querySelectorAll('.ytile')];
     const i = tiles.indexOf(document.activeElement);
-    if (i < 0) return;
+    if (i < 0) {
+      // the chooser with nothing focused yet: begin at the first year in view
+      if (box !== $('landing') || !/^Arrow/.test(e.key)) return;
+      const top = box.getBoundingClientRect().top;
+      const first = tiles.find(t => t.getBoundingClientRect().top >= top) || tiles[0];
+      if (first) { e.preventDefault(); first.focus(); }
+      return;
+    }
     // The winners tile occupies its own row. Decade headings also break the grid.
     const vertical = dir => {
       const here = tiles[i];
@@ -2188,7 +2177,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     else return;
     e.preventDefault();
     if (j >= 0 && j < tiles.length) tiles[j].focus();
-  });
+  }
   window.addEventListener('mousemove', mouseMoved, { passive: true });
   window.addEventListener('mousedown', poke, { passive: true });
   let seenW = innerWidth;
@@ -2321,7 +2310,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     relayTouches(e.target);
     if (e.touches.length === 1) {
       const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); pinched = false;
-      g = (zoom > 1 || storyOpen || (readerOpen && rdr().scrollHeight > rdr().clientHeight) || e.target.closest('button, a, .pop')) ? null : { axis: null, last: t.clientX, lt: st, v: 0 };
+      g = (zoom > 1 || storyOpen || e.target.closest('button, a, .pop')) ? null : { axis: null, scrolls: readerOpen && rdr().scrollHeight > rdr().clientHeight, last: t.clientX, lt: st, v: 0 };
     }
     if (e.touches.length === 2 && !readerOpen) {
       gReset();
@@ -2349,6 +2338,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (!g.axis) {
       if (Math.hypot(dx, dy) < 10) return;
       if (Math.abs(dx) > Math.abs(dy)) g.axis = 'x';
+      else if (g.scrolls) { g = null; return; }      // a long description: up / down scrolls it
       else if (!readerOpen && dy < 0) { g.axis = 'y'; g.mode = 'open'; setReader(true); }
       else if (readerOpen && dy > 0) { g.axis = 'y'; g.mode = 'close'; }
       else { g = null; return; }
@@ -2473,7 +2463,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (k === '?') { e.preventDefault(); openPanel(started ? $('chevBtn') : $('setBtn')); return; }
 
     if (!started) {
-      if (body.classList.contains('landing')) return;   // the chooser: a tile takes Enter itself
+      // the chooser: arrow keys walk the years, a tile takes Enter itself
+      if (body.classList.contains('landing')) { if (!anyPop()) stepTile($('landing'), e); return; }
       if (anyPop()) return;
       if (/^Arrow(Left|Right|Up|Down)$/.test(k)) { e.preventDefault(); stepCard(k); return; }
       if (lk === 'm') { e.preventDefault(); showLanding(); return; }

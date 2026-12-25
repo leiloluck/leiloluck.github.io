@@ -870,7 +870,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     renderMain();
     renderPanel();
     if (started) { show(0); toast(yearName(y) + ' · ' + plural(stories.length, 'entry')); }
-    setHash();
+    setHash(true);
     return true;
   }
   // the place tables arrive after the year: rebuild the open year in place, keeping the place
@@ -1149,7 +1149,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     });
     grid.appendChild(frag);
   }
-  function showLanding() {
+  let landTop = 0;   // where the chooser was left, for the browser's Back
+  function showLanding(back) {
     closePops();
     if (started) leave();
     ++yearAsked;
@@ -1160,12 +1161,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     body.classList.add('landing');
     $('landing').setAttribute('aria-hidden', 'false');
     $('library').setAttribute('aria-hidden', 'true');
-    $('landing').scrollTop = 0;
+    $('landing').scrollTop = back === true ? landTop : 0;
     renderHeader();
     if (!popping) setHash();
   }
   function hideLanding() {
     if (!body.classList.contains('landing')) return;
+    landTop = $('landing').scrollTop;
     body.classList.remove('landing');
     $('library').inert = false;
     if ($('landing').contains(document.activeElement)) document.activeElement.blur();
@@ -2005,7 +2007,8 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     if (fromBack !== true && history.state && history.state.wpp) { if (!popping) { popping = true; history.back(); } }
     else setHash();
   }
-  // history entries are marked: lib = the gallery, wpp = a photograph; an unmarked one is a newly typed link
+  // history entries are marked: lib = the gallery, wpp = a photograph; an unmarked one is a newly typed link.
+  // home = the year chooser, over = a gallery opened from it, so Back returns to the chooser
   let hashTaken = location.hash;
   function followLink(asked, link) {
     closePops();
@@ -2027,8 +2030,18 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
         followLink(asked, link);
         return;
       }
+    } else if (e.state.home) {
+      leave(true);
+      showLanding(true);
+      return;
     } else if (started && !e.state.wpp) leave(true);
-    else if (e.state.wpp && !started) {
+    else if (!e.state.wpp) {
+      // Back or Forward into a gallery
+      const link = hashMatch(location.hash);
+      const asked = link ? Number(link[1]) : NaN;
+      if (known(asked) && asked !== state.year) { setYear(asked).then(ok => { if (!ok) setHash(); }); return; }
+      if (known(asked)) { ++yearAsked; hideLanding(); pumpThumbs(); }
+    } else if (!started) {
       // Forward into a photograph that Back had left: open it again, as its address says
       const link = hashMatch(location.hash);
       const asked = link ? Number(link[1]) : NaN;
@@ -2038,7 +2051,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
       else { hideLanding(); openIt(); }
       return;
     }
-    setHash();
+    setHash(true);
   });
   // a link pasted or typed into the address bar of the open page changes only the fragment, and that fires
   // no popstate: without this the viewer ignored the link and quietly rewrote the address back
@@ -2062,17 +2075,23 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     start(0);
     requestFs();
   }
-  function setHash() {
+  // push: a year opened from the chooser gets its own history entry on top of it
+  function setHash(push) {
     if (body.classList.contains('landing')) {
-      try { history.replaceState({ lib: 1 }, '', location.pathname + location.search); } catch (e) {}
-      hashTaken = '';
       store('last', '');
+      // the chooser is already the entry below this gallery: step back to it instead of keeping two
+      if (history.state && history.state.over) { if (!popping) { popping = true; history.back(); } return; }
+      try { history.replaceState({ lib: 1, home: 1 }, '', location.pathname + location.search); } catch (e) {}
+      hashTaken = '';
       return;
     }
     if (!DATA) return;
     let h = '#' + (state.year === ALL ? 'winners' : state.year);
     if (started && flat[state.idx]) { const it = flat[state.idx]; h += '/' + view[it.si].id + '/' + (it.pi + 1); }
-    try { history.replaceState(history.state, '', h); } catch (e) {}
+    try {
+      if (push === true && !popping && !started && history.state && history.state.home) history.pushState({ lib: 1, over: 1 }, '', h);
+      else history.replaceState(history.state, '', h);
+    } catch (e) {}
     hashTaken = h;               // the same link pasted again must still be handled
     store('last', h);            // reopening the page with this link returns to this year
     if (started) store('spot', h);   // ... and to the last photograph looked at
@@ -2117,7 +2136,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
     e.stopPropagation();
     if (!body.classList.contains('landing')) openYearPop($('curBtn'));
   });
-  $('homeBtn').addEventListener('click', showLanding);
+  $('homeBtn').addEventListener('click', () => showLanding());
   $('infoBtn').addEventListener('click', (e) => { e.stopPropagation(); openInfo($('infoBtn')); });
   $('themeBtn').addEventListener('click', toggleTheme);
   $('setBtn').addEventListener('click', (e) => { e.stopPropagation(); openPanel($('setBtn')); });
@@ -2509,7 +2528,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{transition-del
   // a year link with no entry continues at the last photograph looked at in that year
   const spot = hashMatch(saved('spot'));
   const at = H && H[2] ? H : (H && spot && spot[2] ? spot : null);
-  try { history.scrollRestoration = 'manual'; history.replaceState({ lib: 1 }, ''); } catch (e) {}
+  try { history.scrollRestoration = 'manual'; history.replaceState(!wantedYear ? { lib: 1, home: 1 } : history.state && history.state.over ? { lib: 1, over: 1 } : { lib: 1 }, ''); } catch (e) {}
   function revealCard() {
     const c = $('mainIn').querySelector('.card.cur');
     if (!c) return;

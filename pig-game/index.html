@@ -2569,6 +2569,10 @@
     let settleTimer = null;
 
     function markTabs(name) {
+      // In Settings the X leads back to the tracks (see the click handler).
+      const x = document.getElementById('btn-close');
+      x.title = name === 'settings' ? 'Back to all tracks' : 'Close app';
+      x.setAttribute('aria-label', x.title);
       document.querySelectorAll('.tab-item').forEach(t => {
         const on = t.dataset.tab === name;
         t.classList.toggle('active', on);
@@ -3983,7 +3987,13 @@
       refreshOfflineState();
     }
 
-    document.getElementById('btn-close').addEventListener('click', shutdownApp);
+    // In Settings an X reads as "close this page", so there it goes back to All instead of
+    // stopping the music and closing the app. A hasty second tap right after must not either.
+    let leftSettingsAt = -Infinity;
+    document.getElementById('btn-close').addEventListener('click', () => {
+      if (currentTab === 'settings') { leftSettingsAt = performance.now(); showTab('all'); }
+      else if (performance.now() - leftSettingsAt > 800) shutdownApp();
+    });
     document.getElementById('btn-reopen').addEventListener('click', reopenApp);
 
     // ---------- Delete app ----------

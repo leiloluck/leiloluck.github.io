@@ -75,7 +75,8 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   (Android: only Chrome with Google services and Samsung Internet on Samsung phones mint a
   WebAPK; others add a browser shortcut. iOS 16.4+: Safari, Chrome, Edge and Firefox can all
   Add to Home Screen.) Same logic as poltergeist.exe and the meditation timer.
-- **X** → `shutdownApp()`: stops music and effects, releases the media elements, the seek
+- **X** in Settings only goes back to All (26.12.26d; it was tapped to leave the page).
+  Everywhere else **X** → `shutdownApp()`: stops music and effects, releases the media elements, the seek
   timer, the lock-screen controls, any running download and the wake lock, then
   `window.close()`. In a plain tab (where close is refused) a "Closed" screen offers
   **Open again**.
@@ -108,7 +109,7 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
 - **Rich** is one live performance (Boccherini's minuet). Its sections come back, but played
   anew each time, so one repetition is the whole piece, 229.896 s. The join is musical: the
   pickup enters one beat after the last bass note. Source: `Rich.mp3` of commit a221619. The
-  previous app file is kept, unlisted, in `audio/long versions/` (that folder is not scanned).
+  owner confirmed by ear that it loops perfectly. The earlier app file is in git (fe878ab).
 - **Changed files reach the phone on update**: while a new version installs, the worker
   compares every saved track with `audio-files.json` (size; for loops also `sha256`) and
   replaces outdated ones up to 8 MB. Larger ones show as not saved and are fetched by

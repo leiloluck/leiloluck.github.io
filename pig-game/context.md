@@ -123,16 +123,19 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
 - **Self-healing playback** (26.12.02a; the music went silent a few minutes into the
   hour-long `shop` track on Android + a Bluetooth speaker while the notification still said
   "playing"). A watchdog (`watchPlayback()`, 1 s) checks that `currentTime` advances while
-  the user wants music. A stall (6 s without progress, 15 s for a fresh load), an `error`
+  the user wants music. A stall (6 s without progress, 15 s for a fresh load) or an `error`
   (a network error does not set `paused`, which is why everything still claimed "playing")
-  or an OS pause starts a bounded recovery: `play()` where the data is there, otherwise
-  `loadSource(lastPos)` reloads the track at the last good position. Stalls and errors
-  retry for ~5 minutes (`RETRY_DELAYS`), with "Reconnecting…" on the player; OS pauses
-  (calls, another app) get 3 tries (`INTERRUPT_DELAYS`) instead of the old endless
-  400 ms ping-pong, then stay paused until a play. Giving up pauses for real, so the
+  starts a bounded recovery: `loadSource(lastPos)` reloads the track at the last good
+  position, retried for ~5 minutes (`RETRY_DELAYS`), with "Reconnecting…" on the player.
+  Giving up pauses for real, so the
   player and the lock screen never show "playing" over silence. `online`, a return to
   the foreground and `resume` (unfrozen) retry at once. Media Session position is sent on
   media events only, and each action handler is set separately.
+- **Another app always wins** (26.12.26a). When the OS pauses the music (Spotify starts, a
+  call, headphones unplugged), `yieldToOS()` keeps it paused and drops any queued recovery.
+  Never answer an OS pause with `play()`: that takes the audio focus back and stops the
+  other app, which is what the earlier retries did. After a call Chrome resumes the element
+  by itself, and `onMusicPlay()` follows it.
 - **Sound effects** play from a pool of at most 4 reused elements (`sfxPool`); the old
   `new Audio()` per tap left every player alive until garbage collection.
 - The Music / SFX balance is remembered (`piggame-balance`, removed by Delete app).

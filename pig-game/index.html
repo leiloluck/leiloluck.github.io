@@ -1708,7 +1708,7 @@
     // One persistent <audio> element plays the music. Found on an Android phone playing
     // into a Bluetooth speaker (v26.12.02a): mid-party the music went silent while the
     // lock-screen notification still said it was playing, and nothing ever restarted it.
-    // Three ways that happens, and the old build had an answer for none of them:
+    // Two ways that happens, and the old build had an answer for neither:
     //
     //  * A STALL. A track that is not saved offline is streamed, and most are an hour long.
     //    When the connection drops (party wifi, one bar), Chrome either fires `error`
@@ -1716,18 +1716,18 @@
     //    Either way the element still counts as playing, so the notification says so too.
     //  * A PIPELINE ERROR, e.g. the audio output changing under it: `error` again, the same
     //    silent "playing". The old error handler showed a toast and gave up.
-    //  * AN INTERRUPTION. The OS pauses the element when a call or another app takes the
-    //    audio focus. The old fix called play() 400 ms after EVERY such pause, so while the
-    //    focus stayed taken it was a pause/play ping-pong every 400 ms.
-    //
     // So a watchdog compares `currentTime` against the clock while the user wants music.
-    // No progress for STALL_MS, an error, or an OS pause starts a recovery: a plain play()
-    // where that is enough, otherwise a full reload of the source at the last good
-    // position. Both ladders are bounded: an interruption is retried a few times and then
-    // left alone (Chrome resumes on its own after a short one); a stall or an error keeps
-    // trying for about five minutes, then gives up and pauses FOR REAL, so the player and
-    // the notification never claim "playing" over silence. A clean stretch of playback
-    // resets the ladders.
+    // No progress for STALL_MS or an error starts a recovery: a full reload of the source
+    // at the last good position. It keeps trying for about five minutes, then gives up and
+    // pauses FOR REAL, so the player and the notification never claim "playing" over
+    // silence. A clean stretch of playback resets the ladder.
+    //
+    // AN INTERRUPTION IS NOT A FAULT (v26.12.26a). When another app starts playing
+    // (Spotify), a call comes in or the headphones are unplugged, the OS pauses the element.
+    // Never answer that with play(): play() takes the audio focus back, which stops the
+    // other app. Older builds retried here, so Spotify started and died again within a
+    // second. Now the app yields and stays paused until the user presses play. After a
+    // short interruption (a call) Chrome resumes the element by itself; see onMusicPlay().
     //
     // Timing: Chrome exempts a page that plays audible sound from background timer
     // throttling and keeps the exemption a few seconds after the sound stops, and Android
@@ -1737,22 +1737,22 @@
     const WATCH_MS = 1000;              // watchdog tick
     const STALL_MS = 6000;              // no progress for this long while playing = stalled
     const FIRST_LOAD_MS = 15000;        // a fresh source gets longer to start (slow network)
-    const HEALTHY_MS = 20000;           // this much clean playback resets the ladders
+    const HEALTHY_MS = 20000;           // this much clean playback resets the ladder
     const RETRY_DELAYS = [0, 1500, 3000, 5000, 8000, 12000, 20000, 30000, 30000, 30000, 30000, 30000, 30000, 30000];
-    const INTERRUPT_DELAYS = [700, 2500, 6000];
 
     let watchTimer = null;
     let lastPos = 0;              // last currentTime seen advancing (the reload position)
     let lastProgressAt = 0;       // performance.now() when it last advanced
+    let moved = false;            // has timeupdate seen it advance since the last watchdog tick?
     let healthySince = 0;         // start of the current clean stretch
     let everPlayed = false;       // has the current source produced any sound yet?
-    let retryStep = 0, interruptStep = 0;
+    let retryStep = 0;
     let recoverTimer = null;      // the next queued attempt
     let recovering = false;       // between the first attempt and either progress or giving up
-    let recoveryKind = null;      // 'interrupt' | 'stall' | 'error'
+    let recoveryKind = null;      // 'stall' | 'error'
     let loadToken = 0;            // bumped per load; a promise from an older load is ignored
     let currentTrack = null;      // the playlist entry on the player
-    let osPaused = false;         // an interruption we stopped fighting; only a play resumes it
+    let osPaused = false;         // paused by the OS (another app, a call); only a play resumes it
 
     const paintSeekNow = () => { if (window.paintSeek) window.paintSeek(); };
     const startSeek = () => { if (window.startSeekUpdates) window.startSeekUpdates(); };
@@ -1814,7 +1814,7 @@
       userPaused = false;
       osPaused = false;
       cancelRecovery();
-      retryStep = interruptStep = 0;
+      retryStep = 0;
       activeMusicUrl = url;
       loadSource(0);
     }
@@ -1825,7 +1825,7 @@
       const a = ensureMusicElement();
       const token = ++loadToken;
       isSwitchingTrack = true;            // the pause this causes is ours, not the OS's
-      everPlayed = false;
+      everPlayed = moved = false;
       lastPos = pos;
       lastProgressAt = performance.now();
       healthySince = 0;
@@ -1855,7 +1855,10 @@
       }).catch(err => {
         if (token !== loadToken) return;
         isSwitchingTrack = false;
-        // AbortError: superseded by a newer load. A media error arrives as its own event.
+        // Paused while still loading, and not by us: the pause event was taken for our own
+        // (isSwitchingTrack was set), so the rejected play() is where it shows.
+        if (err && err.name === 'AbortError' && a.paused && !a.error) { yieldToOS(); return; }
+        // A media error arrives as its own event.
         if (err && err.name === 'NotAllowedError') {
           // The browser wants a tap first (autoplay policy). On a fresh tap that is final;
           // mid-recovery (a reload in the background) it is just a failed rung, and the
@@ -1874,7 +1877,12 @@
     function onMusicPlay() {
       // A play we did not start (Chrome resuming after a short interruption, a headset
       // button handled by the browser) counts as the user wanting music again.
-      if (!closing && activeMusicUrl) { userPaused = false; osPaused = false; }
+      // Events arrive late: after a quick play and pause the element is paused again by
+      // now, and the user's pause must stand.
+      if (!closing && activeMusicUrl && musicAudio && !musicAudio.paused) {
+        userPaused = false;
+        osPaused = false;
+      }
       updatePlayerIcon();
       startSeek();
       startWatchdog();
@@ -1886,7 +1894,7 @@
       if (!a || a.paused) return;
       if (a.currentTime !== lastPos) {
         markProgress();
-        if (!everPlayed) everPlayed = true;
+        everPlayed = moved = true;
       }
     }
 
@@ -1894,10 +1902,25 @@
       if (!isSwitchingTrack) updatePlayerIcon();
       updateMediaSessionState();
       if (closing || isSwitchingTrack || userPaused || osPaused || !activeMusicUrl || !musicAudio) return;
-      if (musicAudio.error || recoverTimer) return;      // the error path owns this one
-      // An OS-initiated pause: a call, a notification, another app taking the audio
-      // focus. Take playback back, a few times with growing gaps, then leave it.
-      scheduleRecovery('interrupt');
+      if (musicAudio.error) return;                      // the error path owns this one
+      if (!musicAudio.paused) return;                    // already playing again: a late event
+      yieldToOS();
+    }
+
+    // The OS paused the music: another app is playing, a call, unplugged headphones. Let it
+    // have the sound. This also drops any queued recovery, whose reload would take the
+    // audio focus back. NOT marked as a user pause, so Chrome's own resume after a call
+    // still counts (see onMusicPlay).
+    function yieldToOS() {
+      if (closing || userPaused || !activeMusicUrl) return;
+      osPaused = true;
+      cancelRecovery();
+      retryStep = 0;
+      stopWatchdog();
+      stopSeek();
+      setLoading(false);
+      updatePlayerIcon();
+      updateMediaSessionState();
     }
 
     function onMusicError() {
@@ -1916,8 +1939,10 @@
           // Not in the cache, so the bytes had to come off the network and did not.
           // Re-probe (which also dims the other unsaved tracks); with no network there
           // is nothing to retry into, so say so straight away.
+          const token = loadToken;
           checkNetwork({ maxAge: 0 }).then(up => {
-            if (closing || userPaused || !activeMusicUrl) return;
+            // Another track may have been picked while the probe ran.
+            if (token !== loadToken || closing || userPaused || osPaused || !activeMusicUrl) return;
             if (!up) giveUp('offline');
             else scheduleRecovery('error');
           });
@@ -1938,75 +1963,55 @@
 
     function watchPlayback() {
       const a = musicAudio;
-      if (closing || !a || !activeMusicUrl || userPaused) { stopWatchdog(); return; }
+      if (closing || !a || !activeMusicUrl || userPaused || osPaused) { stopWatchdog(); return; }
       const now = performance.now();
       const t = a.currentTime;
 
-      if (!a.paused && !a.error && t !== lastPos) {          // healthy: time moves
+      // `moved` matters: timeupdate also writes lastPos, and a tick right after it would
+      // otherwise read equal times as "no progress".
+      const advanced = moved || t !== lastPos;
+      moved = false;
+      if (!a.paused && !a.error && advanced) {               // healthy: time moves
         lastPos = t;
         lastProgressAt = now;
         everPlayed = true;
         if (!healthySince) healthySince = now;
         if (recovering) recoveryDone();
-        else if ((retryStep || interruptStep) && now - healthySince > HEALTHY_MS) {
-          retryStep = interruptStep = 0;
-        }
+        else if (retryStep && now - healthySince > HEALTHY_MS) retryStep = 0;
         return;
       }
       healthySince = 0;
       if (recoverTimer) return;                               // next attempt already queued
 
       if (a.error) { scheduleRecovery('error'); return; }
-      if (a.paused) {
-        // Paused without the user. Mid-load (isSwitchingTrack) that is our own pause;
-        // a load that never gets going is caught by the stall clock below instead.
-        if (!isSwitchingTrack) {
-          if (osPaused) { stopWatchdog(); return; }
-          scheduleRecovery('interrupt');
-          return;
-        }
-      }
+      // Paused without the user or us: not a fault, leave it. (Mid-load it is our own pause,
+      // and a load that never gets going is caught by the stall clock below. Mid-recovery
+      // it is a reload the browser refused, which the ladder handles.)
+      if (a.paused && !isSwitchingTrack && !recovering) { yieldToOS(); return; }
       const limit = everPlayed ? STALL_MS : FIRST_LOAD_MS;
       if (now - lastProgressAt > limit) scheduleRecovery('stall');
     }
 
     function scheduleRecovery(kind) {
-      if (closing || userPaused || !activeMusicUrl) return;
-      const interrupt = kind === 'interrupt';
-      const ladder = interrupt ? INTERRUPT_DELAYS : RETRY_DELAYS;
-      const step = interrupt ? interruptStep : retryStep;
-      if (step >= ladder.length) { giveUp(kind); return; }
-      if (interrupt) interruptStep++; else retryStep++;
+      if (closing || userPaused || osPaused || !activeMusicUrl) return;
+      if (retryStep >= RETRY_DELAYS.length) { giveUp(kind); return; }
+      const delay = RETRY_DELAYS[retryStep++];
 
       if (!recovering) console.warn('Playback recovery started:', kind);
       recovering = true;
       recoveryKind = kind;
-      if (!interrupt) {
-        setLoading(true);
-        setPlayerNote(activeIsUnsaved() && isOffline() ? 'Connection lost, retrying…' : 'Reconnecting…');
-      }
+      setLoading(true);
+      setPlayerNote(activeIsUnsaved() && isOffline() ? 'Connection lost, retrying…' : 'Reconnecting…');
       clearTimeout(recoverTimer);
-      recoverTimer = setTimeout(() => attemptRecovery(kind), ladder[step]);
+      recoverTimer = setTimeout(attemptRecovery, delay);
       startWatchdog();
     }
 
-    function attemptRecovery(kind) {
+    function attemptRecovery() {
       recoverTimer = null;
-      const a = musicAudio;
-      if (closing || userPaused || !a || !activeMusicUrl) { recoveryDone(); return; }
-      lastProgressAt = performance.now();                     // a full window for this try
-      if (kind === 'interrupt' && !a.error && a.readyState >= 2) {
-        // The data is there; it only needs play(). If the focus is still taken the
-        // promise rejects or the OS pauses again, and the next rung takes over.
-        a.play().catch(() => {
-          if (!closing && !userPaused && !recoverTimer && musicAudio === a && a.paused) {
-            scheduleRecovery('interrupt');
-          }
-        });
-        return;
-      }
-      // Anything else: start the source over at the last good position. A stalled
-      // request, a dead connection or a broken pipeline all clear on a fresh load.
+      if (closing || userPaused || osPaused || !musicAudio || !activeMusicUrl) { recoveryDone(); return; }
+      // Start the source over at the last good position. A stalled request, a dead
+      // connection or a broken pipeline all clear on a fresh load.
       loadSource(lastPos);
     }
 
@@ -2030,17 +2035,8 @@
       console.warn('Playback recovery gave up:', kind);
       const unsaved = activeIsUnsaved();
       cancelRecovery();
-      retryStep = interruptStep = 0;
+      retryStep = 0;
       setLoading(false);
-      if (kind === 'interrupt') {
-        // Already paused by the OS. Leave it that way WITHOUT marking it a user pause,
-        // so Chrome's own resume after the interruption still counts (see onMusicPlay).
-        osPaused = true;
-        stopWatchdog();
-        updatePlayerIcon();
-        updateMediaSessionState();
-        return;
-      }
       userPaused = true;                                      // a real pause from here on
       if (musicAudio) { try { musicAudio.pause(); } catch {} }
       stopWatchdog();
@@ -2061,16 +2057,18 @@
     // Try again now rather than at the next rung: the network came back, the page was
     // unfrozen, or the user is looking at it again.
     function kickPlayback() {
-      if (closing || userPaused || !activeMusicUrl || !musicAudio) return;
+      if (closing || userPaused || osPaused || !activeMusicUrl || !musicAudio) return;
       const a = musicAudio;
-      const stuck = a.error || a.paused
+      // Paused while we were not looking (frozen): another app has the sound, leave it.
+      if (a.paused && !a.error && !isSwitchingTrack && !recovering) { yieldToOS(); return; }
+      const stuck = a.error || (a.paused && !isSwitchingTrack)
         || performance.now() - lastProgressAt > (everPlayed ? STALL_MS : FIRST_LOAD_MS);
-      if (!stuck || osPaused) return;
+      if (!stuck) return;
       clearTimeout(recoverTimer);
       recoverTimer = null;
       recovering = true;
       recoveryKind = recoveryKind || 'stall';
-      attemptRecovery(a.error || !a.paused ? 'stall' : 'interrupt');
+      attemptRecovery();
       startWatchdog();
     }
 
@@ -2078,7 +2076,7 @@
       userPaused = true;            // deliberate: the recovery must not undo it
       osPaused = false;
       cancelRecovery();
-      retryStep = interruptStep = 0;
+      retryStep = 0;
       stopWatchdog();
       if (musicAudio && !musicAudio.paused) {
         musicAudio.pause();
@@ -2098,7 +2096,7 @@
       userPaused = false;
       osPaused = false;
       cancelRecovery();
-      retryStep = interruptStep = 0;
+      retryStep = 0;
       const a = musicAudio;
       // An element that errored, or never got going, needs a fresh load; play() alone
       // would just sit there.
@@ -2902,7 +2900,8 @@
         // A new version took over, possibly from ANOTHER window (the browser tab updated
         // while the installed app plays). Reloading now would cut the music mid-party, so
         // while music is meant to be playing the reload waits: the Update pill applies it.
-        if (activeMusicUrl && !userPaused) {
+        // A tap on Update in this window is that decision already, so then it does reload.
+        if (musicWanted() && !updateRequested) {
           reloadPending = true;
           setUpdateReady(null);
           return;
@@ -3143,6 +3142,8 @@
     const settingsVersion = document.getElementById('settings-version');
     let updateReady = null;       // null, or { version } once a newer build is known
     let reloadPending = false;    // a new worker took over while music played; reload on Update
+    let updateRequested = false;  // the user tapped Update here: reload even while music plays
+    const musicWanted = () => !!activeMusicUrl && !userPaused && !osPaused;
 
     function rememberedInstalled() {
       try { return localStorage.getItem(INSTALLED_KEY) === '1'; } catch { return false; }
@@ -3279,6 +3280,8 @@
         return;
       }
 
+      // "Check for updates" only looks; "Update now" applies, music or not.
+      const apply = !!updateReady || !musicWanted();
       statusSpan.textContent = 'Checking…';
       btnUpdate.disabled = btnSettingsInstall.disabled = true;
 
@@ -3296,18 +3299,27 @@
         // controllerchange reloads us. Nothing is deleted, so a connection that drops
         // mid-check leaves the installed app completely intact.
         if (reg) {
+          if (!reg.waiting) await reg.update();
+          // update() resolves while the new worker is still installing. Wait for it: the
+          // old code returned here with both buttons disabled, so the Update pill that
+          // then appeared could not be tapped.
+          if (!reg.waiting && reg.installing) {
+            statusSpan.textContent = 'Downloading…';
+            const worker = reg.installing;
+            await new Promise(done => {
+              const look = () => { if (worker.state !== 'installing') done(); };
+              worker.addEventListener('statechange', look);
+              look();
+            });
+            if (worker.state === 'redundant') throw new Error('the new version did not install');
+          }
           if (reg.waiting) {
+            if (!apply) { setUpdateReady(null); restore('Update ready'); return; }
             statusSpan.textContent = 'Updating…';
+            updateRequested = true;
             reg.waiting.postMessage('SKIP_WAITING');
             return;
           }
-          await reg.update();
-          if (reg.waiting) {
-            statusSpan.textContent = 'Updating…';
-            reg.waiting.postMessage('SKIP_WAITING');
-            return;
-          }
-          if (reg.installing) { statusSpan.textContent = 'Downloading…'; return; }
         }
 
         // Nothing newer. Only now consider the destructive repair, and only if the
@@ -3849,6 +3861,9 @@
     function reopenApp() {
       closing = false;
       userPaused = false;
+      osPaused = false;
+      currentTrack = null;
+      currentTrackIndex = -1;                     // nothing loaded: Play starts at the first track
       document.getElementById('closed-layer').hidden = true;
       lockPageScroll(false);
       document.getElementById('btn-close').focus();

@@ -261,14 +261,14 @@ request to refill it. When that request fails or hangs, the element either fires
 notification and the old code all still considered it playing, and nothing retried.
 
 - **Watchdog** (`watchPlayback()`, every second while the user wants music): progress is
-  `currentTime` advancing. No progress for 6 s (15 s on a fresh load), an `error`, or a
-  pause the user did not ask for starts a recovery.
-- **Recovery ladder**: a plain `play()` when the data is there, otherwise
-  `loadSource(lastPos)`, a fresh load at the last good position (the same element, so
+  `currentTime` advancing. No progress for 6 s (15 s on a fresh load) or an `error` starts
+  a recovery.
+- **Recovery ladder**: `loadSource(lastPos)`, a fresh load at the last good position (the same element, so
   Android's gesture unlock is kept). Stalls and errors: `RETRY_DELAYS`, about five minutes.
-  OS pauses: `INTERRUPT_DELAYS`, three tries; the old code re-played 400 ms after every
-  OS pause, a ping-pong for as long as a call held the audio focus. 20 s of clean
-  playback resets both ladders.
+  20 s of clean playback resets the ladder.
+- **OS pauses are obeyed** (26.12.26a, `yieldToOS()`): another app, a call or unplugged
+  headphones pause the music and it stays paused. Earlier builds answered with `play()`,
+  which took the audio focus back and stopped Spotify right after it had started.
 - **Giving up is honest**: a real pause, `playbackState = 'paused'`, the play icon, and a
   toast saying why. After an interruption it stays paused WITHOUT counting as a user pause
   (`osPaused`), so Chrome's own resume still works and opening the app does not grab the

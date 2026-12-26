@@ -116,6 +116,10 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   compares every saved track with `audio-files.json` (size; for loops also `sha256`) and
   replaces outdated ones up to 8 MB. Larger ones show as not saved and are fetched by
   "Download for offline".
+- **Space used** (26.12.26f, `paintSpaceUsed()`): Settings shows what this app's own caches
+  take, not `navigator.storage.estimate()`, which covers every app on the origin. While a
+  version installs, the worker notes the audio size before and after (`update-space.json` in
+  the shell cache); Settings says what the update freed if that was over 1 MB.
 - **System bars**: `theme_color`, `background_color`, the `theme-color` meta, the header and
   the tab bar are all `#10061a`, so Android's status bar and gesture bar blend in (they were
   pink from the old manifest). An installed app picks up manifest colour changes when

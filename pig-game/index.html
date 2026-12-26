@@ -1369,6 +1369,30 @@
       color: var(--subtext);
     }
 
+    /* What the app takes on this device: the number people look for after an update. */
+    .space-used {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: baseline;
+      gap: 2px 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .space-used[hidden] { display: none; }
+    .space-used strong { font-size: 20px; white-space: nowrap; }
+    .space-used small {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--subtext);
+    }
+    .space-used small:empty { display: none; }
+    .space-used .space-freed { color: #86efac; }
+
     .settings-label {
       display: flex;
       align-items: center;
@@ -1467,6 +1491,11 @@
       <!-- Offline library -->
       <div class="download-section" id="download-section">
         <div class="settings-label">Offline library</div>
+        <div class="space-used" id="space-used" hidden>
+          <span>Space used on this device</span><strong id="space-total"></strong>
+          <small id="space-parts"></small>
+          <small class="space-freed" id="space-freed"></small>
+        </div>
         <div class="offline-summary" id="offline-summary">Checking what is saved…</div>
         <div class="offline-storage" id="offline-storage"></div>
         <p class="download-warning">⚠️ Large download. Use Wi-Fi; it resumes if interrupted.</p>
@@ -2585,6 +2614,7 @@
         t.classList.toggle('active', on);
         t.setAttribute('aria-current', on ? 'page' : 'false');
       });
+      if (name === 'settings') paintSpaceUsed();
     }
 
     function setX(panel, x, animate) {
@@ -3561,8 +3591,46 @@
       try { return (await hit.blob()).size === f.bytes; } catch { return false; }
     }
 
+    // ---------- Space used ----------
+    //
+    // Counted from this app's own caches: navigator.storage.estimate() covers every app on
+    // this origin and lags behind deletions. Everything saved counts, outdated copies too.
+    let spaceRun = 0;
+    async function paintSpaceUsed() {
+      if (closing || !('caches' in window)) return;
+      const run = ++spaceRun;
+      let audio = 0, app = 0, freed = 0, before = 0;
+      try {
+        for (const key of await caches.keys()) {        // never open() one that is not there
+          if (!key.startsWith(CACHE_PREFIX) || closing || !await caches.has(key)) continue;
+          const cache = await caches.open(key);
+          for (const req of await cache.keys()) {
+            const res = await cache.match(req);
+            if (!res) continue;
+            // An mp3's header is its size, and spares reading 60 MB; the page's own files
+            // travel compressed, so there the header is too small.
+            const isAudio = new URL(req.url).pathname.toLowerCase().endsWith('.mp3');
+            const len = isAudio ? parseInt(res.headers.get('content-length') || '0', 10) : 0;
+            const size = len || (await res.blob()).size;
+            if (isAudio) audio += size; else app += size;
+          }
+          if (key === `${CACHE_PREFIX}shell-v${APP_VER}`) {
+            const note = await cache.match('./update-space.json');
+            if (note) { const n = await note.json(); before = n.before; freed = n.before - n.after; }
+          }
+        }
+      } catch (err) { console.warn('Space used could not be counted:', err); return; }
+      if (run !== spaceRun || closing) return;          // a newer count is on its way
+      document.getElementById('space-total').textContent = mb(audio + app);
+      document.getElementById('space-parts').textContent = `Music and sounds ${mb(audio)} · app ${mb(app)}`;
+      document.getElementById('space-freed').textContent =
+        freed > 1e6 ? `The last update freed ${mb(freed)} (music and sounds took ${mb(before)} before)` : '';
+      document.getElementById('space-used').hidden = false;
+    }
+
     async function refreshOfflineState() {
       if (closing) return;   // the app was closed or deleted: never recreate a deleted cache
+      paintSpaceUsed();
       document.body.classList.toggle('is-offline', isOffline());
       if (!('caches' in window) || !libraryFiles.length) return;
       let cache;
@@ -3743,6 +3811,7 @@
           doneBytes += f.bytes;
           doneFiles++;
           backToBackFails = 0;
+          paintSpaceUsed();
           document.querySelectorAll(`.btn[data-url="${CSS.escape(f.url)}"]`)
             .forEach(b => b.classList.remove('not-offline'));
         } catch (err) {

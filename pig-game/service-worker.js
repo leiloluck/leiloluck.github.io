@@ -76,7 +76,27 @@ self.addEventListener('install', (e) => {
 // cache outlives updates and would serve the old recording forever. The old copy is only
 // overwritten once the new one has arrived completely.
 const LOOP_PRECACHE_MAX = 600 * 1024;
+// What the saved audio took before and after this update, for Settings ("The last update
+// freed ..."). Kept in the versioned shell cache, so it goes with the version.
+const SPACE_NOTE = './update-space.json';
+async function savedAudioBytes() {
+  let sum = 0;
+  const audio = await caches.open(AUDIO_CACHE);
+  for (const req of await audio.keys()) {
+    const res = await audio.match(req);
+    if (res) sum += parseInt(res.headers.get('content-length') || '0', 10);
+  }
+  return sum;
+}
 async function precacheSounds() {
+  const before = await savedAudioBytes();
+  await refreshSavedAudio();
+  const shell = await caches.open(SHELL_CACHE);
+  const note = JSON.stringify({ before, after: await savedAudioBytes() });
+  await shell.put(SPACE_NOTE, new Response(note, { headers: { 'Content-Type': 'application/json' } }));
+}
+
+async function refreshSavedAudio() {
   const shell = await caches.open(SHELL_CACHE);
   const idx = await shell.match('./audio/audio-files.json');
   if (!idx) return;

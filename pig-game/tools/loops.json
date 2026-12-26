@@ -1,0 +1,82 @@
+{
+ "start game/funny.mp3": {
+  "openingFrames": 0,
+  "loopFrames": 1462,
+  "join": 52.63
+ },
+ "start game/Rich.mp3": {
+  "openingFrames": 0,
+  "loopFrames": 6386,
+  "join": 229.9
+ },
+ "end game/Millionaire 2.mp3": {
+  "openingFrames": 181,
+  "loopFrames": 3333,
+  "join": 126.2
+ },
+ "end game/Millionaire 3.mp3": {
+  "openingFrames": 126,
+  "loopFrames": 3333,
+  "join": 124.22
+ },
+ "mid game/Millionaire 1.mp3": {
+  "openingFrames": 39,
+  "loopFrames": 3865,
+  "join": 140.24
+ },
+ "mid game/baba box.mp3": {
+  "openingFrames": 50,
+  "loopFrames": 3708,
+  "join": 134.99
+ },
+ "mid game/baba wall.mp3": {
+  "openingFrames": 33,
+  "loopFrames": 3200,
+  "join": 116.09
+ },
+ "start game/Jeopardy.mp3": {
+  "openingFrames": 11,
+  "loopFrames": 808,
+  "join": 28.93
+ },
+ "start game/Spanish Flea.mp3": {
+  "openingFrames": 746,
+  "loopFrames": 2578,
+  "join": 119.36
+ },
+ "start game/elevator.mp3": {
+  "openingFrames": 345,
+  "loopFrames": 4228,
+  "join": 164.33
+ },
+ "start game/game_show.mp3": {
+  "openingFrames": 60,
+  "loopFrames": 3478,
+  "join": 127.07
+ },
+ "start game/kahoot.mp3": {
+  "openingFrames": 101,
+  "loopFrames": 1778,
+  "join": 67.34
+ },
+ "victory/Family_Feud.mp3": {
+  "openingFrames": 22,
+  "loopFrames": 899,
+  "join": 32.86
+ },
+ "victory/Price is right.mp3": {
+  "openingFrames": 23,
+  "loopFrames": 1723,
+  "join": 62.56
+ },
+ "victory/credits.mp3": {
+  "openingFrames": 23,
+  "loopFrames": 1442,
+  "join": 52.44
+ },
+ "victory/shop.mp3": {
+  "openingFrames": 155,
+  "loopFrames": 1439,
+  "join": 57.08
+ }
+}

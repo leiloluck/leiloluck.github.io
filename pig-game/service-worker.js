@@ -67,14 +67,15 @@ self.addEventListener('install', (e) => {
   );
 });
 
-// Every file in the "sound" categories of audio-files.json, plus the seamless loops (the
-// app needs the whole file to build one), into the persistent audio cache, skipping any
-// already there. Small, so it is fine on mobile data.
+// Every file in the "sound" categories of audio-files.json, plus the smaller seamless loops
+// (the app needs the whole file to build one), into the persistent audio cache, skipping any
+// already there. Some 4 MB, fine on mobile data; the page fetches the other loops on a tap.
 //
 // A saved copy of ANY track that changed on the server is replaced as well (up to
 // CACHE_ON_THE_WAY_MAX; the page offers bigger ones under "Download for offline"): the
 // cache outlives updates and would serve the old recording forever. The old copy is only
 // overwritten once the new one has arrived completely.
+const LOOP_PRECACHE_MAX = 600 * 1024;
 async function precacheSounds() {
   const shell = await caches.open(SHELL_CACHE);
   const idx = await shell.match('./audio/audio-files.json');
@@ -87,7 +88,7 @@ async function precacheSounds() {
       try {
         const have = await audio.match(url, { ignoreSearch: true, ignoreVary: true });
         if (have ? f.bytes > CACHE_ON_THE_WAY_MAX || await isCurrent(have, f)
-          : cat.type !== 'sound' && !f.loopSeconds) continue;
+          : cat.type !== 'sound' && !(f.loopSeconds && f.bytes <= LOOP_PRECACHE_MAX)) continue;
         const res = await fetch(url, { cache: 'reload' });
         if (!res.ok || res.type !== 'basic') continue;
         const body = await res.blob();
@@ -105,7 +106,8 @@ async function precacheSounds() {
 // change without changing size, by content.
 async function isCurrent(res, f) {
   const len = parseInt(res.headers.get('content-length') || '0', 10);
-  if (len && !f.sha256) return !f.bytes || len === f.bytes;    // without reading the file
+  if (len && f.bytes && len !== f.bytes) return false;         // without reading the file
+  if (len && !f.sha256) return true;
   const buf = await res.arrayBuffer();
   if (f.bytes && buf.byteLength !== f.bytes) return false;
   return !f.sha256 || await sha256(buf) === f.sha256;

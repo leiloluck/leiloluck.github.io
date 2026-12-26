@@ -46,12 +46,11 @@ PINNED_FIRST = {
     "start game": ["funny.mp3"],
 }
 
-# Tracks made by make_seamless_loop.py, with the exact length of one repetition in seconds.
-# The app plays these as one endless recording instead of looping the file.
-SEAMLESS_LOOPS = {
-    "start game/funny.mp3": 1462 * 1152 / 32000,
-    "start game/Rich.mp3": 6386 * 1152 / 32000,
-}
+# Tracks made by build_loops.py / make_seamless_loop.py: MP3 frames (1152 samples at 32 kHz,
+# 288 bytes) of the opening, heard once, and of the part that repeats. The app plays these as
+# one endless recording instead of looping the file.
+SEAMLESS_LOOPS = json.loads((Path(__file__).parent / "loops.json").read_text())
+FRAME_SECONDS, FRAME_BYTES = 1152 / 32000, 288
 
 def rgb_to_hex(r, g, b):
     """Convert RGB values (0-255) to hex color string."""
@@ -258,7 +257,11 @@ def scan_audio_directory():
             })
             loop = SEAMLESS_LOOPS.get(f"{category_folder}/{filename}")
             if loop:
-                files[-1]["loopSeconds"] = loop
+                files[-1]["loopSeconds"] = round(loop["loopFrames"] * FRAME_SECONDS, 3)
+                if loop["openingFrames"]:
+                    files[-1]["loopStart"] = round(loop["openingFrames"] * FRAME_SECONDS, 3)
+                files[-1]["loopBytes"] = loop["loopFrames"] * FRAME_BYTES
+                files[-1]["loopJoin"] = loop["join"]           # for dev/loops.html
                 # A new cut of the same length has the same size, so the app needs this to
                 # notice that a copy saved on the phone is outdated.
                 files[-1]["sha256"] = hashlib.sha256((category_path / filename).read_bytes()).hexdigest()

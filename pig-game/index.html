@@ -1777,11 +1777,15 @@
     // Seconds per repetition while a seamless loop is on the player, else 0.
     const loopLen = () => (musicAudio && activeMusicUrl && currentTrack && currentTrack.loopSeconds
       && musicAudio.src === loopUrls.get(currentTrack.path) ? currentTrack.loopSeconds : 0);
+    // A file may open with a part that is heard once (loopStart seconds); the rest repeats.
+    const loopFrom = () => (currentTrack && currentTrack.loopStart) || 0;
+    const loopRound = (t) => Math.max(0, Math.floor((t - loopFrom()) / currentTrack.loopSeconds));
+    const inLoop = (t) => t - loopRound(t) * currentTrack.loopSeconds;
     const trackPos = () => {
       const t = musicAudio && activeMusicUrl ? musicAudio.currentTime || 0 : 0;
-      return loopLen() ? t % loopLen() : t;
+      return loopLen() ? inLoop(t) : t;
     };
-    const trackLen = () => loopLen()
+    const trackLen = () => (loopLen() && loopFrom() + loopLen())
       || (musicAudio && isFinite(musicAudio.duration) ? musicAudio.duration : 0);
     function seekTrack(to) {
       const d = trackLen();
@@ -1824,15 +1828,18 @@
           piece = await (await fetch(f.url, { headers: { 'X-Pig-Download': '1' } })).arrayBuffer();
         }
         if (!piece || piece.byteLength !== f.bytes || closing) return;
-        const one = new Blob([piece], { type: 'audio/mpeg' });
         const times = Math.ceil(LOOP_SPAN / track.loopSeconds);
-        loopUrls.set(track.path, URL.createObjectURL(new Blob(Array(times).fill(one), { type: 'audio/mpeg' })));
+        const from = piece.byteLength - (track.loopBytes || piece.byteLength);
+        const once = new Blob([piece.slice(0, from)]), again = new Blob([piece.slice(from)]);
+        loopUrls.set(track.path, URL.createObjectURL(
+          new Blob([once, ...Array(times).fill(again)], { type: 'audio/mpeg' })));
       })().catch(err => console.warn('Seamless loop not available:', err))
         .finally(() => loopJobs.delete(track.path));
       loopJobs.set(track.path, job);
       return job;
     }
-    const prepareCachedLoops = () => musicPlaylist.forEach(t => { if (t.loopSeconds) prepareLoop(t); });
+    // One after the other: together they are some 20 MB.
+    const prepareCachedLoops = async () => { for (const t of musicPlaylist) await prepareLoop(t); };
 
     const paintSeekNow = () => { if (window.paintSeek) window.paintSeek(); };
     const startSeek = () => { if (window.startSeekUpdates) window.startSeekUpdates(); };
@@ -1993,8 +2000,7 @@
       const a = musicAudio;
       if (!a || a.paused) return;
       if (a.currentTime !== lastPos) {
-        const L = loopLen();
-        const again = L && Math.floor(a.currentTime / L) !== Math.floor(lastPos / L);
+        const again = loopLen() && loopRound(a.currentTime) !== loopRound(lastPos);
         markProgress();
         everPlayed = moved = true;
         if (again) updateMediaSessionState();          // the lock screen starts over too
@@ -2040,7 +2046,7 @@
       if (loopUrl && a.src === loopUrl) {
         // The browser cannot play the long recording: fall back to the plain file for good.
         console.warn('Seamless loop failed, using the plain file');
-        const at = lastPos % currentTrack.loopSeconds;
+        const at = inLoop(lastPos);
         loopUrls.set(currentTrack.path, '');
         URL.revokeObjectURL(loopUrl);
         loadSource(at);
@@ -2372,7 +2378,8 @@
           if (cat.type === 'music') {
             cat.files.forEach(f => musicPlaylist.push({
               path: f.path, displayName: f.displayName, icon: f.icon,
-              color: f.color, category: cat.title, loopSeconds: f.loopSeconds || 0
+              color: f.color, category: cat.title, loopSeconds: f.loopSeconds || 0,
+              loopStart: f.loopStart || 0, loopBytes: f.loopBytes || 0
             }));
           }
         });
@@ -3511,12 +3518,12 @@
 
     // ---------- Offline library ----------
     //
-    // The library is ~940 MB, so this has to survive a phone going to sleep, a dropped
+    // The library is ~137 MB, so this has to survive a phone going to sleep, a dropped
     // connection and a full disk. What changed from the old "Download All", and why:
     //
     //  * RESUMES. Files already in the audio cache (at their full size) are skipped. The
     //    old loop re-fetched every file with cache:'reload' on every retry, so one dropped
-    //    connection anywhere in 940 MB meant starting again from zero.
+    //    connection anywhere in 137 MB meant starting again from zero.
     //  * ONE FILE AT A TIME, STREAMED. The body is piped straight into cache.put() through
     //    a byte counter. The old code ran three 40-90 MB files in parallel, and the service
     //    worker ALSO cached each one from a tee of the same stream, so the slower copy
@@ -3670,7 +3677,7 @@
       const oldFailList = document.getElementById('failed-files-list');
       if (oldFailList) oldFailList.remove();
 
-      // A real probe, not navigator.onLine: starting a 940 MB download on a wifi that
+      // A real probe, not navigator.onLine: starting a 137 MB download on a wifi that
       // leads nowhere produced a list of every file that failed and nothing else.
       const online = await checkNetwork({ maxAge: 5000 });
       if (signal.aborted) return;
@@ -3805,7 +3812,7 @@
 
     // ---------- Delete offline files ----------
     //
-    // The audio cache is the only big thing this app writes (~940 MB), and until now the
+    // The audio cache is the only big thing this app writes (~137 MB), and until now the
     // only way to reclaim it was Chrome's site settings or wiping the browser profile.
     // This empties `pig-game-audio` (music, effects, any partial leftovers) and nothing
     // else: the shell cache stays, so the app still launches offline. The tracks remain
@@ -3999,7 +4006,7 @@
     // ---------- Delete app ----------
     //
     // Removes everything this app put on the device: its service-worker registration,
-    // its Cache Storage entries (the shell AND the ~940 MB audio library), its
+    // its Cache Storage entries (the shell AND the ~137 MB audio library), its
     // localStorage keys and, best-effort, any IndexedDB it created.
     //
     // Two rules, both load-bearing:

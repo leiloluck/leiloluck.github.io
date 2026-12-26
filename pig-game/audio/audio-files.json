@@ -13,6 +13,8 @@
           "color": "#f04f3d",
           "bytes": 421056,
           "loopSeconds": 52.632,
+          "loopBytes": 421056,
+          "loopJoin": 52.63,
           "sha256": "751138ec214ee4e43017dc8ac17104950730e43832eed0e8e68daff074d7df89"
         },
         {
@@ -29,7 +31,12 @@
           "displayName": "Jeopardy",
           "icon": "🧠",
           "color": "#be8400",
-          "bytes": 21858044
+          "bytes": 235872,
+          "loopSeconds": 29.088,
+          "loopStart": 0.396,
+          "loopBytes": 232704,
+          "loopJoin": 28.93,
+          "sha256": "55fdb49e9f6c2bd2a6460ee63e6cc72f1a5299fc0f47c7062d2a2663f3a2b370"
         },
         {
           "filename": "Rich.mp3",
@@ -39,6 +46,8 @@
           "color": "#819e00",
           "bytes": 1839168,
           "loopSeconds": 229.896,
+          "loopBytes": 1839168,
+          "loopJoin": 229.9,
           "sha256": "684b7860fbb74cd822b7e77f0804cd0d13bc5ceced2b629cb654246f30f2b9e4"
         },
         {
@@ -55,7 +64,12 @@
           "displayName": "Spanish Flea",
           "icon": "🎺",
           "color": "#00b393",
-          "bytes": 22075029
+          "bytes": 957312,
+          "loopSeconds": 92.808,
+          "loopStart": 26.856,
+          "loopBytes": 742464,
+          "loopJoin": 119.36,
+          "sha256": "2a4c915cb40bafceb27d07914e9b2333f75ca4521dc244c19a94729760bc2581"
         },
         {
           "filename": "Spinning Monkeys.mp3",
@@ -71,7 +85,12 @@
           "displayName": "elevator",
           "icon": "⏹",
           "color": "#0098fa",
-          "bytes": 21737815
+          "bytes": 1317024,
+          "loopSeconds": 152.208,
+          "loopStart": 12.42,
+          "loopBytes": 1217664,
+          "loopJoin": 164.33,
+          "sha256": "110e60933a5f7781f03b045fff4db248dedab73c3d4b250911c69335857bb71b"
         },
         {
           "filename": "game_show.mp3",
@@ -79,7 +98,12 @@
           "displayName": "game show",
           "icon": "🎤",
           "color": "#6181ff",
-          "bytes": 22400678
+          "bytes": 1018944,
+          "loopSeconds": 125.208,
+          "loopStart": 2.16,
+          "loopBytes": 1001664,
+          "loopJoin": 127.07,
+          "sha256": "0a3c0249fb7966bdfb956e2eca1288e907331d2ff2d4c3cae24b55020b9bf270"
         },
         {
           "filename": "kahoot.mp3",
@@ -87,7 +111,12 @@
           "displayName": "kahoot",
           "icon": "🎓",
           "color": "#a36af4",
-          "bytes": 24206639
+          "bytes": 541152,
+          "loopSeconds": 64.008,
+          "loopStart": 3.636,
+          "loopBytes": 512064,
+          "loopJoin": 67.34,
+          "sha256": "f153a7fff7b22d1b3a82a294d95a87c5b59b76467bf0233ba2accc2498349ef4"
         }
       ]
     },
@@ -102,7 +131,12 @@
           "displayName": "Millionaire 1",
           "icon": "💰",
           "color": "#f04f3d",
-          "bytes": 22035933
+          "bytes": 1124352,
+          "loopSeconds": 139.14,
+          "loopStart": 1.404,
+          "loopBytes": 1113120,
+          "loopJoin": 140.24,
+          "sha256": "787eed5dfd7d054ffb7ccf96f453489b2a3a82d01cb2029ac89af8ba5a741669"
         },
         {
           "filename": "baba box.mp3",
@@ -110,7 +144,12 @@
           "displayName": "baba box",
           "icon": "📦",
           "color": "#da6f00",
-          "bytes": 21771218
+          "bytes": 1082304,
+          "loopSeconds": 133.488,
+          "loopStart": 1.8,
+          "loopBytes": 1067904,
+          "loopJoin": 134.99,
+          "sha256": "e096b8ac3514ce0e9505b31ea78f8da0aa62720e4e04c367b4d18e38dd03e1d9"
         },
         {
           "filename": "baba wall.mp3",
@@ -118,7 +157,12 @@
           "displayName": "baba wall",
           "icon": "🎵",
           "color": "#9f9300",
-          "bytes": 22298544
+          "bytes": 931104,
+          "loopSeconds": 115.2,
+          "loopStart": 1.188,
+          "loopBytes": 921600,
+          "loopJoin": 116.09,
+          "sha256": "c345571c9a58d9776a8645ec920eacc989339ee80a534a3dbd5db2e4f4ef1e75"
         },
         {
           "filename": "casino.mp3",
@@ -173,7 +217,12 @@
           "displayName": "Millionaire 2",
           "icon": "💰",
           "color": "#f04f3d",
-          "bytes": 22069845
+          "bytes": 1012032,
+          "loopSeconds": 119.988,
+          "loopStart": 6.516,
+          "loopBytes": 959904,
+          "loopJoin": 126.2,
+          "sha256": "89c054777d14afb9a09812afadd6fdeb4f44c0c1859319f782ec0ef320ced725"
         },
         {
           "filename": "Millionaire 3.mp3",
@@ -181,7 +230,12 @@
           "displayName": "Millionaire 3",
           "icon": "💰",
           "color": "#819e00",
-          "bytes": 23033853
+          "bytes": 996192,
+          "loopSeconds": 119.988,
+          "loopStart": 4.536,
+          "loopBytes": 959904,
+          "loopJoin": 124.22,
+          "sha256": "c44f7a1558f8110c01788bfc493d4fcb622bc1884f65fdf02759e826713262b6"
         },
         {
           "filename": "O Fortuna 2.mp3",
@@ -212,7 +266,12 @@
           "displayName": "Family Feud",
           "icon": "👪",
           "color": "#f04f3d",
-          "bytes": 22205370
+          "bytes": 265248,
+          "loopSeconds": 32.364,
+          "loopStart": 0.792,
+          "loopBytes": 258912,
+          "loopJoin": 32.86,
+          "sha256": "fdff9b2a75afa096614bd66a8e10a7cb5d6c1fa3b57df38f83ac7649ba5d2c1a"
         },
         {
           "filename": "Millionaire Win.mp3",
@@ -228,7 +287,12 @@
           "displayName": "Price is right",
           "icon": "🎉",
           "color": "#45a902",
-          "bytes": 22029822
+          "bytes": 502848,
+          "loopSeconds": 62.028,
+          "loopStart": 0.828,
+          "loopBytes": 496224,
+          "loopJoin": 62.56,
+          "sha256": "f6d40168ee91cfcf2c0f4931ff157532e7f67ff12732a679776c95ad8e3b589d"
         },
         {
           "filename": "credits.mp3",
@@ -236,7 +300,12 @@
           "displayName": "credits",
           "icon": "🎓",
           "color": "#00b1ae",
-          "bytes": 444846
+          "bytes": 421920,
+          "loopSeconds": 51.912,
+          "loopStart": 0.828,
+          "loopBytes": 415296,
+          "loopJoin": 52.44,
+          "sha256": "74a342aadb55b7a67210f18630d511445581dc3e1fb1366719027f95515c6472"
         },
         {
           "filename": "shop.mp3",
@@ -244,7 +313,12 @@
           "displayName": "shop",
           "icon": "🛍️",
           "color": "#0094ff",
-          "bytes": 21786453
+          "bytes": 459072,
+          "loopSeconds": 51.804,
+          "loopStart": 5.58,
+          "loopBytes": 414432,
+          "loopJoin": 57.08,
+          "sha256": "eceb66dcae26334aa22e0abec093033b2d0612515e0d1cb30f57796010584383"
         },
         {
           "filename": "violin.mp3",

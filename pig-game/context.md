@@ -37,7 +37,7 @@ everything else is in a folder.
 | `js/version.js` | `APP_VERSION` (`YY.MM.DD`), read by the page and `importScripts`'d by the worker. **Bump on every change.** |
 | `icons/` | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon-180.png` |
 | `audio/` | ~940 MB of mp3s in `start game/`, `mid game/`, `end game/`, `victory/`, `sounds/`, plus `audio-files.json`, the track index (each file's `bytes` included). The worker routes by `.mp3`, so the index is still served as shell, not cached as audio. |
-| `tools/` | `generate_audio_index.py` (rebuilds `audio/audio-files.json`; run after adding or renaming tracks), `create_icons.py` (writes `icons/`), `convert_mp3_128.cmd` (re-encodes mp3s in the folder it is run in) |
+| `tools/` | `generate_audio_index.py` (rebuilds `audio/audio-files.json`; run after adding or renaming tracks), `make_seamless_loop.py` (cuts a track into a gapless loop), `create_icons.py` (writes `icons/`), `convert_mp3_128.cmd` (re-encodes mp3s in the folder it is run in) |
 | `docs/` | Older write-ups: `README.md` (technical history) and the original guides (quick start, deploy, PWA install, colour notes). Not loaded by the app. |
 
 The version lives in `js/version.js` only, so `tools/check_versions.py` at the repo root
@@ -52,7 +52,7 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   leads nowhere, which is this app's normal habitat. `checkNetwork()` / `isOffline()` in
   `index.html` keep a cached verdict from a real `manifest.webmanifest?probe=` request, and
   the cloud markers, the dimming, the playback messages and the download guard all read it.
-- Sound effects (~1.6 MB) are precached on install.
+- Sound effects (~1.6 MB) and the seamless loops (0.4 MB) are precached on install.
 - Music (~940 MB, mostly one-hour tracks) is fetched by **Download for offline**: resumable,
   one file at a time streamed into `pig-game-audio`, size-verified, with a storage check
   and a screen wake lock. Tracks not yet saved show a ☁ and are dimmed offline.
@@ -97,6 +97,15 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   A track appears in All and in its phase tab, so per-track updates use `querySelectorAll`.
 - **funny** is pinned first in Start (`PINNED_FIRST` in `tools/generate_audio_index.py`),
   so it is the first track of the app, and Play with nothing loaded starts it on any tab.
+- **funny repeats without a gap** (26.12.26b). `<audio loop>` was 49.5 ms late at every
+  repeat. `tools/make_seamless_loop.py` cuts exactly one repetition (25 bars at 114 bpm,
+  1462 MP3 frames) whose bytes can be appended to themselves; the app does that for two hours
+  as a Blob ("Seamless loops" in `index.html`), so the player never jumps. The entry's
+  `loopSeconds` in `audio-files.json` switches this on (`SEAMLESS_LOOPS` in the index
+  generator). Always use `trackPos()` / `trackLen()` / `seekTrack()`, never the element's own
+  time, for anything shown to the user. **Never re-encode or tag `funny.mp3`**: that breaks
+  the join (re-run the tool on a clean source instead). The worker saves loop files on
+  install and replaces a saved copy whose size changed.
 - **System bars**: `theme_color`, `background_color`, the `theme-color` meta, the header and
   the tab bar are all `#10061a`, so Android's status bar and gesture bar blend in (they were
   pink from the old manifest). An installed app picks up manifest colour changes when

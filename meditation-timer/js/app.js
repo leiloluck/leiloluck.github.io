@@ -18,7 +18,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.12.17b';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
+const APP_VERSION = 'v26.12.26a';   // format vYY.MM.DD — keep in lockstep with sw.js + index.html
 
 const PAUSE_FADE_OUT = 2;    // user-initiated stop/pause: each sounding bell fades over this
 
@@ -421,7 +421,7 @@ function cacheAudioCopy(url, resp) {
 const BELL_ERROR = 'Bells unavailable. Connect once to save them.';
 window.addEventListener('online', () => {
   if (closing || randomBuffers || !audioCtx) return;
-  if (state === 'playing') setStatus('loading bells?');
+  if (state === 'playing') setStatus('loading bells…');
   loadRandomBells();
 });
 
@@ -581,17 +581,13 @@ function ensureSilentEl() {
   silentEl.loop = true;
   // Played directly (not through the AudioContext): its job is to keep the
   // platform audio session active so the context's scheduled bells keep firing.
-  // If the OS pauses it (transient audio-focus loss: a notification, the lock
-  // event itself), take playback back — otherwise the session dies while locked.
-  silentEl.addEventListener('pause', () => {
-    if (audioReleased) return;
-    if (state !== 'playing' && state !== 'finishing') return;
-    setTimeout(() => {
-      if ((state === 'playing' || state === 'finishing') && silentEl && silentEl.paused) {
-        silentEl.play().catch(() => {});
-      }
-    }, 400);
-  });
+  //
+  // Deliberately no `pause` listener. When the OS pauses this element, another app has
+  // started playing or a call came in, and play() would take the audio focus back and stop
+  // it (until v26.12.17b it retried after 400 ms, so Spotify died a moment after it
+  // started). The session simply runs on: the bells and the tone of startKeepAlive() are
+  // Web Audio, which claims no focus and mixes over the other app. After a short
+  // interruption (a call) Chrome resumes the element by itself.
 }
 
 function startSilentKeepAlive() {
@@ -715,13 +711,12 @@ function scheduleEndSentinel(when) {
 // Let go of everything that holds the platform audio session open. Idempotent: reached
 // from the audio clock (sentinel above) when the screen is off, and from onSessionEnd()
 // when the user is looking at the screen.
-let audioReleased = false;   // set by releaseAudioHold; the pause guards must respect it
+let audioReleased = false;   // set by releaseAudioHold; the resume guards must respect it
 
 function releaseAudioHold() {
-  // Must come FIRST: the two `pause` listeners below restart playback 400 ms after any
-  // pause while state is 'playing'/'finishing' — and with the screen off, rAF is frozen,
-  // so state is still 'playing' here. Without this flag they immediately undid everything
-  // this function does, and the phone kept the audio device open indefinitely.
+  // Must come FIRST: with the screen off rAF is frozen, so state still reads 'playing' here,
+  // and the guards that resume a suspended context (onstatechange, `resume`,
+  // visibilitychange) would undo the suspend below and hold the audio device open.
   audioReleased = true;
   stopKeepAlive();
   stopSilentKeepAlive();
@@ -729,6 +724,18 @@ function releaseAudioHold() {
   // Let the CPU sleep. An open output stream holds a partial wakelock (roughly 12 mW ->
   // 70 mW on an idle device), and nothing else releases it until the page is closed.
   if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+}
+
+// Paused or reset, and the last fade has landed: close the output, which otherwise keeps
+// the phone awake for as long as the pause lasts. resumeSession()/startSession() reopen it.
+function restAudioAfterFade(expected) {
+  clearTimeout(bgFadeTimeout);
+  bgFadeTimeout = setTimeout(() => {
+    if (state !== expected || closing) return;
+    stopKeepAlive();
+    stopSilentKeepAlive();
+    if (audioCtx) audioCtx.suspend().catch(() => {});
+  }, PAUSE_FADE_OUT * 1000 + 50);
 }
 
 // ── Timer loop ───────────────────────────────────────────────────────────────
@@ -745,7 +752,9 @@ function elapsedNow() {
 function tick(now) {
   if (state !== 'playing' && state !== 'finishing') return;
 
-  const elapsed = elapsedMs + (now - startTimestamp);
+  // `now` is when the frame began, which can be just before the tap that started the
+  // session: unclamped, the first frame showed one second more than was picked (10:01).
+  const elapsed = elapsedMs + Math.max(0, now - startTimestamp);
   const remainingMs = Math.max(0, sessionDurationMs - elapsed);
 
   updateCountdown(remainingMs);
@@ -820,15 +829,9 @@ function pauseSession() {
   // chime if the lock screen pauses during it) fades over 2 s on its own gain. Resume
   // re-lays the rest of the plan; an interrupted bell is not struck again.
   releaseSources();
-  bgFadeTimeout = setTimeout(() => {
-    if (state === 'paused') {
-      stopKeepAlive();
-      stopSilentKeepAlive();
-    }
-  }, PAUSE_FADE_OUT * 1000 + 50);
-
   navigator.mediaSession && (navigator.mediaSession.playbackState = 'paused');
   state = 'paused';
+  restAudioAfterFade('paused');
   setPlayBtn('resume');
   setStatus('paused');
 }
@@ -852,7 +855,7 @@ function resumeSession() {
 
   setPlayBtn('pause');
   if (!randomBuffers) loadRandomBells();
-  setStatus(randomBuffers ? '' : 'loading bells?');
+  setStatus(randomBuffers ? '' : 'loading bells…');
   rafId = requestAnimationFrame(tick);
 }
 
@@ -874,6 +877,7 @@ function stopSession() {
   navigator.mediaSession && (navigator.mediaSession.playbackState = 'none');
 
   resetUI();
+  restAudioAfterFade('idle');
   setStatus('');
   quietAt = performance.now() + PAUSE_FADE_OUT * 1000 + 600;
   applyUpdateIfSafe();               // waits for quietAt: the stop fade finishes first
@@ -941,7 +945,7 @@ let deleting = false;   // set by deleteApp(): shutdownApp then skips the close(
 
 function shutdownApp() {
   closing = true;
-  audioReleased = true;           // first: stops the pause-guards restarting playback
+  audioReleased = true;           // first: stops the resume guards restarting playback
 
   cancelAnimationFrame(rafId);
   clearTimeout(bgFadeTimeout);
@@ -2136,7 +2140,8 @@ function handOverToWaitingWorker(reg) {
   elUpdateBtn.textContent = 'Updating…';
   reg.waiting.postMessage({ type: 'SKIP_WAITING' });
   setTimeout(() => {
-    if (document.visibilityState !== 'hidden') flashUpdateMsg('Update stalled, retry');
+    if (pendingReload) flashUpdateMsg('Ready after this session');   // a session began meanwhile
+    else if (document.visibilityState !== 'hidden') flashUpdateMsg('Update stalled, retry');
   }, 8000);
 }
 
@@ -2145,7 +2150,8 @@ function awaitInstallThenHandOver(reg) {
   const sw = reg.installing;
   elUpdateBtn.textContent = 'Downloading…';
   sw.addEventListener('statechange', () => {
-    if (sw.state === 'installed' && reg.waiting && state === 'idle') handOverToWaitingWorker(reg);
+    if (sw.state === 'installed' && state !== 'idle') flashUpdateMsg('Ready after this session');
+    else if (sw.state === 'installed' && reg.waiting) handOverToWaitingWorker(reg);
     else if (sw.state === 'redundant') flashUpdateMsg('Update failed, retry');
   });
   setTimeout(() => {

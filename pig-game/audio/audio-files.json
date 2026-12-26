@@ -11,7 +11,8 @@
           "displayName": "funny",
           "icon": "😂",
           "color": "#f04f3d",
-          "bytes": 316485
+          "bytes": 421056,
+          "loopSeconds": 52.632
         },
         {
           "filename": "Happy Music.mp3",

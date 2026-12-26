@@ -35,7 +35,7 @@ silence between bells); the end bell is selectable (Long / Warm / Bright, always
 strikes) with a Test button; every strike audible for under 18 s is dropped from sessions
 (`MIN_RING`).
 
-**Version:** v26.12.17b (format `vYY.MM.DD` — year.month.day; bump on every change, in
+**Version:** v26.12.26a (format `vYY.MM.DD` — year.month.day; bump on every change, in
 lockstep across `index.html`, `sw.js` `VERSION`, `js/app.js` `APP_VERSION` and this file).
 
 ---
@@ -194,7 +194,15 @@ part of why the end bell went missing):
   audio focus. The 10 s clip length is therefore load-bearing. It is the app's only media
   element.
 
-Both keep-alives are torn down on pause, stop and end.
+Both keep-alives are torn down on pause, stop and end, and the AudioContext is suspended
+once the 2 s fade has landed (`restAudioAfterFade()`), so a long pause does not hold the
+phone awake.
+
+**Another app always wins** (v26.12.26a). When another app starts playing or a call comes in,
+the OS pauses the silent element. Never answer with `play()`: it takes the audio focus back
+and stops the other app (older builds did so after 400 ms). The session runs on and the
+bells mix over the other app through Web Audio, which claims no focus. Chrome resumes the
+element by itself after a call.
 
 **Recovering a suspended context.** `audioCtx.onstatechange` resumes the context if the
 OS suspends it (audio focus lost to a call or a notification), and a `visibilitychange`

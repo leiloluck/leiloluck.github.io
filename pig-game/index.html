@@ -1754,6 +1754,77 @@
     let currentTrack = null;      // the playlist entry on the player
     let osPaused = false;         // paused by the OS (another app, a call); only a play resumes it
 
+    // ---------- Seamless loops ----------
+    //
+    // <audio loop> jumps back at the end of the file, and on a phone that jump is heard: the
+    // MP3 has silence at both ends and the player seeks and refills its buffer. For a tune
+    // that is meant to go round for ever ("funny", 52 s) that was a hiccup every minute.
+    // Web Audio could loop it exactly, but it earns no media notification on Android, so it
+    // would die on the lock screen and not follow the audio focus.
+    //
+    // So the file is never looped. tools/make_seamless_loop.py cuts it such that its bytes
+    // can be appended to themselves, and here that is done LOOP_SPAN seconds long, as a Blob
+    // of references to one small piece (no extra memory). To the player it is one long
+    // recording: no jump, no gap, and everything else (lock screen, pausing for other apps,
+    // the watchdog) works as for any track. The seek bar and the lock screen show the
+    // position inside one repetition; trackPos(), trackLen() and seekTrack() translate.
+    const LOOP_SPAN = 2 * 3600;
+    const LOOP_WAIT_MS = 6000;          // longest a tap waits for the piece to download
+    const loopUrls = new Map();         // path -> blob: URL of the long recording
+    const loopJobs = new Map();         // path -> running prepareLoop()
+
+    const activeLoopUrl = () => (currentTrack && loopUrls.get(currentTrack.path)) || null;
+    // Seconds per repetition while a seamless loop is on the player, else 0.
+    const loopLen = () => (musicAudio && activeMusicUrl && currentTrack && currentTrack.loopSeconds
+      && musicAudio.src === loopUrls.get(currentTrack.path) ? currentTrack.loopSeconds : 0);
+    const trackPos = () => {
+      const t = musicAudio && activeMusicUrl ? musicAudio.currentTime || 0 : 0;
+      return loopLen() ? t % loopLen() : t;
+    };
+    const trackLen = () => loopLen()
+      || (musicAudio && isFinite(musicAudio.duration) ? musicAudio.duration : 0);
+    function seekTrack(to) {
+      const d = trackLen();
+      if (!d) return;
+      // In a loop this lands in the first repetition, so the full span is ahead again.
+      try { musicAudio.currentTime = Math.max(0, Math.min(d - (loopLen() ? 0.05 : 0.5), to)); } catch {}
+      markProgress();
+      updateMediaSessionState();
+    }
+
+    // Build the long recording of a loop track. From the cache only, unless `download`.
+    function prepareLoop(track, download) {
+      if (!track.loopSeconds || loopUrls.has(track.path)) return Promise.resolve();
+      const running = loopJobs.get(track.path);
+      if (running) return download ? running.then(() => prepareLoop(track, true)) : running;
+      const job = (async () => {
+        const f = libraryFiles.find(x => x.path === track.path);
+        if (!f || closing) return;
+        let piece = null;
+        try {
+          const cache = await caches.open(AUDIO_CACHE_NAME);
+          let hit = await isCached(cache, f);
+          if (!hit && download && !closing) {
+            await downloadOne(cache, f, undefined, () => {});
+            hit = true;
+            refreshOfflineState();
+          }
+          if (hit) piece = await (await cache.match(f.url, { ignoreSearch: true, ignoreVary: true })).arrayBuffer();
+        } catch (err) { console.warn('Seamless loop from the cache failed:', err); }
+        if (!piece && download && !closing) {          // no cache storage (private window)
+          piece = await (await fetch(f.url, { headers: { 'X-Pig-Download': '1' } })).arrayBuffer();
+        }
+        if (!piece || piece.byteLength !== f.bytes || closing) return;
+        const one = new Blob([piece], { type: 'audio/mpeg' });
+        const times = Math.ceil(LOOP_SPAN / track.loopSeconds);
+        loopUrls.set(track.path, URL.createObjectURL(new Blob(Array(times).fill(one), { type: 'audio/mpeg' })));
+      })().catch(err => console.warn('Seamless loop not available:', err))
+        .finally(() => loopJobs.delete(track.path));
+      loopJobs.set(track.path, job);
+      return job;
+    }
+    const prepareCachedLoops = () => musicPlaylist.forEach(t => { if (t.loopSeconds) prepareLoop(t); });
+
     const paintSeekNow = () => { if (window.paintSeek) window.paintSeek(); };
     const startSeek = () => { if (window.startSeekUpdates) window.startSeekUpdates(); };
     const stopSeek = () => { if (window.stopSeekUpdates) window.stopSeekUpdates(); };
@@ -1816,7 +1887,27 @@
       cancelRecovery();
       retryStep = 0;
       activeMusicUrl = url;
+      if (currentTrack.loopSeconds && !activeLoopUrl()) { loadLoopWhenReady(currentTrack); return; }
       loadSource(0);
+    }
+
+    // The first play of a loop that is not on the phone yet. Fetching the small file takes a
+    // moment; if it does not arrive, the plain file plays and loops the ordinary way.
+    function loadLoopWhenReady(track) {
+      const a = ensureMusicElement();
+      const token = ++loadToken;
+      isSwitchingTrack = true;
+      stopWatchdog();
+      // Empty the element: pausing now and pressing play must not bring the old track back.
+      try { a.pause(); a.removeAttribute('src'); a.load(); } catch {}
+      lastPos = 0;
+      setLoading(true);
+      updatePlayerIcon();
+      paintSeekNow();
+      Promise.race([prepareLoop(track, true), new Promise(r => setTimeout(r, LOOP_WAIT_MS))]).then(() => {
+        if (token !== loadToken || closing || userPaused || osPaused) return;
+        loadSource(0);
+      });
     }
 
     // Load the active source into the element and play it from `pos` seconds. Used for a
@@ -1832,7 +1923,7 @@
       setLoading(true);
 
       try { a.pause(); } catch {}
-      a.src = activeMusicUrl;
+      a.src = activeLoopUrl() || activeMusicUrl;
       a.volume = musicVolume;
       if (pos > 0) {
         // Chrome takes this as the start position even before the metadata is in; the
@@ -1893,8 +1984,11 @@
       const a = musicAudio;
       if (!a || a.paused) return;
       if (a.currentTime !== lastPos) {
+        const L = loopLen();
+        const again = L && Math.floor(a.currentTime / L) !== Math.floor(lastPos / L);
         markProgress();
         everPlayed = moved = true;
+        if (again) updateMediaSessionState();          // the lock screen starts over too
       }
     }
 
@@ -1933,6 +2027,16 @@
         return;
       }
       if (recoverTimer) return;                          // an attempt is already queued
+      const loopUrl = activeLoopUrl();
+      if (loopUrl && a.src === loopUrl) {
+        // The browser cannot play the long recording: fall back to the plain file for good.
+        console.warn('Seamless loop failed, using the plain file');
+        const at = lastPos % currentTrack.loopSeconds;
+        loopUrls.set(currentTrack.path, '');
+        URL.revokeObjectURL(loopUrl);
+        loadSource(at);
+        return;
+      }
       // A track that never started is a different case from one that broke mid-play.
       if (!everPlayed && !recovering) {
         if (activeIsUnsaved()) {
@@ -2100,7 +2204,12 @@
       const a = musicAudio;
       // An element that errored, or never got going, needs a fresh load; play() alone
       // would just sit there.
-      if (a.error || a.readyState < 2) { loadSource(lastPos || a.currentTime || 0); return; }
+      if (a.error || a.readyState < 2) {
+        // Still fetching a loop: keep waiting for it instead of starting the plain file.
+        if (currentTrack && currentTrack.loopSeconds && !loopUrls.has(currentTrack.path)) loadLoopWhenReady(currentTrack);
+        else loadSource(lastPos || a.currentTime || 0);
+        return;
+      }
       lastProgressAt = performance.now();
       a.play().then(() => {
         updatePlayerIcon();
@@ -2165,15 +2274,9 @@
       set('stop', () => shutdownApp());
       set('previoustrack', () => playPreviousTrack());
       set('nexttrack', () => playNextTrack());
-      const seek = (to) => {
-        if (!musicAudio || !isFinite(musicAudio.duration)) return;
-        try { musicAudio.currentTime = Math.max(0, Math.min(musicAudio.duration - 0.5, to)); } catch {}
-        markProgress();
-        updateMediaSessionState();
-      };
-      set('seekto', (d) => seek(d.seekTime));
-      set('seekbackward', (d) => musicAudio && seek(musicAudio.currentTime - (d.seekOffset || 10)));
-      set('seekforward', (d) => musicAudio && seek(musicAudio.currentTime + (d.seekOffset || 10)));
+      set('seekto', (d) => seekTrack(d.seekTime));
+      set('seekbackward', (d) => seekTrack(trackPos() - (d.seekOffset || 10)));
+      set('seekforward', (d) => seekTrack(trackPos() + (d.seekOffset || 10)));
     }
 
     function updateMediaSessionMetadata(trackName, trackIcon) {
@@ -2196,12 +2299,13 @@
       if (!('mediaSession' in navigator)) return;
       if (!activeMusicUrl) { navigator.mediaSession.playbackState = 'none'; return; }
       navigator.mediaSession.playbackState = isPlaying() ? 'playing' : 'paused';
-      if (musicAudio && isFinite(musicAudio.duration) && musicAudio.duration > 0) {
+      const len = trackLen();
+      if (len > 0) {
         try {
           navigator.mediaSession.setPositionState({
-            duration: musicAudio.duration,
+            duration: len,
             playbackRate: musicAudio.playbackRate || 1,
-            position: Math.min(musicAudio.currentTime, musicAudio.duration)
+            position: Math.min(trackPos(), len)
           });
         } catch (e) { /* ignore */ }
       }
@@ -2238,9 +2342,8 @@
     function playPreviousTrack() {
       if (musicPlaylist.length === 0) return;
       // If >3s into song, restart it; otherwise go to previous
-      if (musicAudio && musicAudio.currentTime > 3) {
-        musicAudio.currentTime = 0;
-        updateMediaSessionState();
+      if (trackPos() > 3) {
+        seekTrack(0);
         return;
       }
       playPlaylistTrack(-1);
@@ -2260,7 +2363,7 @@
           if (cat.type === 'music') {
             cat.files.forEach(f => musicPlaylist.push({
               path: f.path, displayName: f.displayName, icon: f.icon,
-              color: f.color, category: cat.title
+              color: f.color, category: cat.title, loopSeconds: f.loopSeconds || 0
             }));
           }
         });
@@ -2272,6 +2375,9 @@
 
         renderAudioUI(data);
         refreshOfflineState();
+        prepareCachedLoops();
+        // First visit: the worker saves the loops while it installs.
+        if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(prepareCachedLoops).catch(() => {});
         initializeTabLogic(); // Initialize tabs AFTER sections are created
         initializeVolumeSlider(); // Initialize slider after UI is rendered
         initializeMusicSeek(); // Initialize seek bar
@@ -2733,7 +2839,7 @@
       const seek = document.getElementById('music-seek');
       const elCur = document.getElementById('time-cur');
       const elDur = document.getElementById('time-dur');
-      const duration = () => (musicAudio && isFinite(musicAudio.duration) ? musicAudio.duration : 0);
+      const duration = trackLen;
       const setFill = (pct) => seek.style.setProperty('--p', pct + '%');
 
       // `:active` is not reliably set on a range input during a TOUCH drag, so the
@@ -2752,7 +2858,7 @@
       function paintSeek() {
         if (document.hidden) return;   // nobody is looking; visibilitychange repaints
         const d = duration();
-        const t = (musicAudio && activeMusicUrl) ? (musicAudio.currentTime || 0) : 0;
+        const t = trackPos();
         if (!dragging) {
           const pct = d ? Math.min(100, (t / d) * 100) : 0;
           seek.value = pct;
@@ -2796,14 +2902,9 @@
 
       seek.addEventListener('change', (e) => {
         const percent = e.target.value / 100;
-        const d = duration();
-        if (d) {
-          try { musicAudio.currentTime = Math.min(d - 0.5, d * percent); } catch {}
-          markProgress();
-        }
+        seekTrack(duration() * percent);
         dragging = false;
         paintSeek();
-        updateMediaSessionState();
       });
 
       paintSeek();

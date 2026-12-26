@@ -222,6 +222,14 @@ This is the hard part and mirrors the proven approach in `../meditation-timer/`.
   (audio focus lost to a call or notification), and `visibilitychange` + the Page
   Lifecycle `resume` event top the schedule back up. Without this a single interruption
   silently ended the session.
+- **Another app always wins** (v26.12.26a). With Share the speaker off, the OS pauses the
+  keep-alive element when another app plays or a call comes in. Never answer with `play()`:
+  it takes the audio focus back and stops the other app (older builds did so after 400 ms).
+  The session carries on through Web Audio underneath, `outputYielded` is set and the
+  "running" card appears, because the other app's media card has replaced ours. Chrome
+  resumes the element by itself after a call.
+- **The context's clock stands still while suspended**, so "how long since the last sound"
+  (is the Bluetooth speaker still awake?) is measured with `Date.now()` (`lastSoundWall`).
 - **iOS.** `navigator.audioSession.type = 'playback'` is set when available. WebKit's
   `shouldOverrideBackgroundPlaybackRestriction()` returns true *only* for that session
   type, so it is the one lever that makes backgrounded playback possible on an iPhone.
@@ -545,7 +553,7 @@ delegates to `clearMediaSession()` and the app deliberately has no media shade e
 registering one is what takes the audio focus away from the music. The in-app X is still
 the way to close.
 
-### "Running" notification (Share the speaker on)
+### "Running" notification (Share the speaker on, or the sound yielded to another app)
 
 Without a media card a running prank was invisible outside the app, with no way to stop
 it from the shade. Since v26.10.23, while a session runs with Share the speaker **on**,

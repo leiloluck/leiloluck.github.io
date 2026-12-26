@@ -53,7 +53,7 @@
 
 'use strict';
 
-const APP_VERSION = 'v26.12.17b';
+const APP_VERSION = 'v26.12.26a';
 
 // ── Sound catalogue ──────────────────────────────────────────────────────────
 // Drop real files into resources/ (see resources/README.md). Until a matching file
@@ -212,6 +212,7 @@ let volumePct    = 80;      // app-only gain, 0-100. NOT the system volume.
 let primerGain   = null;
 let primerBuffer = null;
 let keepAliveSrc = null;
+let outputYielded = false;   // another app took the output from our media element
 let keepAliveEl  = null;   // looping <audio> carrying the faint keep-alive tone
 let keepAliveUrl = null;   // blob: URL for the generated keep-alive clip
 
@@ -220,6 +221,7 @@ let nextHitTime      = 0;    // ctx time of the next hit still to be scheduled
 let recentIds        = [];   // most-recent-first ids of scheduled hits (anti-repeat)
 let heartbeatId      = null;
 let lastSoundEnd     = -Infinity;   // ctx time the last sound finished (see immediateLead)
+let lastSoundWall    = -Infinity;   // the same moment on the wall clock
 let nudges           = [];   // { src, when } anti-auto-off wake tones (see planNudges)
 let lastWake         = 0;    // ctx time of the latest wake signal planned so far
 let runStartedAt     = 0;    // ctx time of UNLEASH: the speaker was awake then
@@ -295,9 +297,12 @@ function makePrimerBuffer() {
 // playing, or only just stopped, it is awake and a 2.6 s wait would make taps feel dead.
 function immediateLead() {
   const now = audioCtx.currentTime;
+  // Wall clock, not the context's: that one stands still while the app is stopped, so a
+  // start an hour later looked like seconds later and a sleeping speaker ate the sound.
+  const quietFor = Math.abs(Date.now() - lastSoundWall) / 1000;
   const busy = scheduled.some(e => e.when - PRIMER_LEAD <= now)
             || nudges.some(n => n.when <= now && now < n.when + PRIMER_LEAD + PRIMER_TAIL);
-  return busy || now - lastSoundEnd < AWAKE_HOLD ? AWAKE_LEAD : FIRST_LEAD;
+  return busy || quietFor < AWAKE_HOLD ? AWAKE_LEAD : FIRST_LEAD;
 }
 
 // Synthesize a stand-in for every sound immediately, then try to replace each with
@@ -406,6 +411,7 @@ function stopKeepAlive() {
     keepAliveSrc = null;
   }
   if (keepAliveEl) keepAliveEl.pause();
+  outputYielded = false;
 }
 
 function startKeepAliveEl() {
@@ -413,15 +419,21 @@ function startKeepAliveEl() {
     keepAliveUrl = URL.createObjectURL(makeKeepAliveWavBlob());
     keepAliveEl = new Audio(keepAliveUrl);
     keepAliveEl.loop = true;
-    // If the OS pauses it (transient audio-focus loss: a notification, the lock
-    // event itself), take playback back — while locked, losing this element lets
-    // Android freeze the page and the whole session goes quiet.
-    keepAliveEl.addEventListener('pause', () => {
-      if (!running) return;
-      setTimeout(() => {
-        if (running && keepAliveEl && keepAliveEl.paused) keepAliveEl.play().catch(() => {});
-      }, 400);
-    });
+    // Paused by the OS: another app started playing, or a call came in. Never answer that
+    // with play(): it takes the audio focus back and stops the other app's music (until
+    // v26.12.17b this retried after 400 ms, so Spotify died a moment after it started).
+    // The prank carries on underneath through Web Audio, which claims no focus and whose
+    // own tone keeps the page alive, exactly as with Share the speaker on. After a short
+    // interruption (a call) Chrome resumes this element by itself.
+    const el = keepAliveEl;
+    const sync = () => {            // events arrive late, so read the element as it is now
+      const now = running && el === keepAliveEl && el.paused;
+      if (now === outputYielded) return;
+      outputYielded = now;
+      syncRunNotification();        // the other app's card replaces ours: keep a Stop around
+    };
+    el.addEventListener('pause', sync);
+    el.addEventListener('play', sync);
   }
   keepAliveEl.currentTime = 0;
   keepAliveEl.play().catch(() => {});
@@ -550,7 +562,7 @@ function scheduleHit(sound, when) {
 
   const entry = { soundSrc, primerSrc, when, soundId: sound.id };
   soundSrc.onended = () => {
-    if (audioCtx) lastSoundEnd = audioCtx.currentTime;
+    if (audioCtx) { lastSoundEnd = audioCtx.currentTime; lastSoundWall = Date.now(); }
     scheduled = scheduled.filter(e => e !== entry);
     fillSchedule();   // top up as each one completes (foreground)
   };
@@ -751,7 +763,8 @@ function stopAnnoying() {
   // An open output stream holds a partial wakelock (roughly 12 mW -> 70 mW on an idle
   // device). Nothing released it before, so STOP left the phone awake indefinitely.
   // ensureAudio() / resume() bring it straight back on the next UNLEASH.
-  if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+  // Whatever the state reads: a stop right after a start finds resume() still pending.
+  if (audioCtx) audioCtx.suspend().catch(() => {});
 
   setLaunchBtn();
   setMediaSession();          // flip the shade to Resume
@@ -908,7 +921,11 @@ function previewSound(sound, btn) {
   // when the app isn't actually running.
   clearTimeout(previewStopTimer);
   const doneMs = (lead + (sound.buffer?.duration ?? 1)) * 1000 + 1000;
-  previewStopTimer = setTimeout(() => { if (!running) stopKeepAlive(); }, doneMs);
+  previewStopTimer = setTimeout(() => {
+    if (running) return;
+    stopKeepAlive();
+    if (audioCtx) audioCtx.suspend().catch(() => {});   // an open output keeps the phone awake
+  }, doneMs);
 }
 
 // ── Media Session ────────────────────────────────────────────────────────────
@@ -980,11 +997,14 @@ function updateMediaSessionState() {
 // Stop, handled in sw.js (notificationclick), which messages this page to stopAnnoying().
 // silent: the card must never ding or buzz and give the prank away.
 // With Share the speaker off the media card already shows state and Stop, so this one is
-// closed rather than doubling it.
+// closed rather than doubling it, unless another app took the output over: its card then
+// stands where ours was (outputYielded).
 const RUN_NOTE_TAG = 'poltergeist-running';
 
+const runNoteWanted = () => running && (mixWithMedia || outputYielded);
+
 function syncRunNotification() {
-  if (running && mixWithMedia) showRunNotification();
+  if (runNoteWanted()) showRunNotification();
   else closeRunNotification();
 }
 
@@ -992,10 +1012,10 @@ async function showRunNotification() {
   if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
   try {
     // Asked on the first UNLEASH, which is a user gesture, so the prompt is allowed.
-    if (Notification.permission === 'default') await Notification.requestPermission();
+    if (Notification.permission === 'default' && !outputYielded) await Notification.requestPermission();
     if (Notification.permission !== 'granted') return;
     const reg = await navigator.serviceWorker.ready;
-    if (!running || !mixWithMedia) return;   // stopped while the prompt was open
+    if (!runNoteWanted()) return;   // stopped while the prompt was open
     await reg.showNotification('poltergeist.exe is running', {
       body: 'Sounds at random intervals.',
       tag: RUN_NOTE_TAG,
@@ -1005,7 +1025,7 @@ async function showRunNotification() {
       actions: [{ action: 'stop', title: 'Stop' }],
     });
     // Stop was tapped during the await above: showNotification resolved after the close.
-    if (!running || !mixWithMedia) closeRunNotification();
+    if (!runNoteWanted()) closeRunNotification();
   } catch {}
 }
 
@@ -2326,7 +2346,8 @@ function handOverToWaitingWorker(reg) {
   elUpdateBtn.textContent = 'Updating…';
   reg.waiting.postMessage({ type: 'SKIP_WAITING' });
   setTimeout(() => {
-    if (document.visibilityState !== 'hidden') flashInstallStatus('Update stalled, retry', false);
+    if (pendingReload) flashInstallStatus('Update ready, press Stop', false);   // a session began
+    else if (document.visibilityState !== 'hidden') flashInstallStatus('Update stalled, retry', false);
   }, 8000);
 }
 
@@ -2335,7 +2356,8 @@ function awaitInstallThenHandOver(reg) {
   const sw = reg.installing;
   elUpdateBtn.textContent = 'Downloading…';
   sw.addEventListener('statechange', () => {
-    if (sw.state === 'installed' && reg.waiting && !running) handOverToWaitingWorker(reg);
+    if (sw.state === 'installed' && running) flashInstallStatus('Update ready, press Stop', false);
+    else if (sw.state === 'installed' && reg.waiting) handOverToWaitingWorker(reg);
     else if (sw.state === 'redundant') flashInstallStatus('Update failed, retry', false);
   });
   setTimeout(() => {

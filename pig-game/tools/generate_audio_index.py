@@ -45,6 +45,12 @@ PINNED_FIRST = {
     "start game": ["funny.mp3"],
 }
 
+# Tracks made by make_seamless_loop.py, with the exact length of one repetition in seconds.
+# The app plays these as one endless recording instead of looping the file.
+SEAMLESS_LOOPS = {
+    "start game/funny.mp3": 1462 * 1152 / 32000,
+}
+
 def rgb_to_hex(r, g, b):
     """Convert RGB values (0-255) to hex color string."""
     return f"#{int(r):02x}{int(g):02x}{int(b):02x}"
@@ -248,6 +254,9 @@ def scan_audio_directory():
                 # tell a complete cached copy from a truncated one.
                 "bytes": (category_path / filename).stat().st_size
             })
+            loop = SEAMLESS_LOOPS.get(f"{category_folder}/{filename}")
+            if loop:
+                files[-1]["loopSeconds"] = loop
         
         result["categories"].append({
             "id": category_folder,

@@ -67,8 +67,10 @@ self.addEventListener('install', (e) => {
   );
 });
 
-// Every file in the "sound" categories of audio-files.json, into the persistent audio
-// cache, skipping any already there. Small (short clips), so it is fine on mobile data.
+// Every file in the "sound" categories of audio-files.json, plus the seamless loops (the
+// app needs the whole file to build one), into the persistent audio cache, skipping any
+// already there. Small, so it is fine on mobile data. A loop whose size changed is replaced:
+// the cache outlives updates and would serve the old recording forever.
 async function precacheSounds() {
   const shell = await caches.open(SHELL_CACHE);
   const idx = await shell.match('./audio/audio-files.json');
@@ -76,10 +78,11 @@ async function precacheSounds() {
   const data = await idx.json();
   const audio = await caches.open(AUDIO_CACHE);
   for (const cat of data.categories || []) {
-    if (cat.type !== 'sound') continue;
     for (const f of cat.files || []) {
+      if (cat.type !== 'sound' && !f.loopSeconds) continue;
       const url = new URL(encodeURI('./' + f.path), self.location).href;
-      if (await audio.match(url, { ignoreSearch: true, ignoreVary: true })) continue;
+      const have = await audio.match(url, { ignoreSearch: true, ignoreVary: true });
+      if (have && (!f.loopSeconds || (await have.blob()).size === f.bytes)) continue;
       try {
         const res = await fetch(url, { cache: 'reload' });
         if (res.ok && res.type === 'basic') await audio.put(url, res);

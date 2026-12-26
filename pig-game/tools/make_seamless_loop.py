@@ -17,6 +17,10 @@ beyond the loop point (the ring of the last note) is mixed into the start, so no
 
 Usage:   python tools/make_seamless_loop.py <ffmpeg> <source> <out.mp3> <frames>
 funny:   114 bpm x 25 bars = 52.632 s = 1462 frames of 36 ms
+Rich:    a live performance, so nothing in it repeats exactly and one repetition is the whole
+         piece. The players slow down at the end (last beats 0.77 s, 0.93 s); the opening
+         comes in one more such beat later, as at their own section joins:
+         229.896 s = 6386 frames, with the final chord still ringing under it.
 Then set the loop length in SEAMLESS_LOOPS (generate_audio_index.py) and run that script.
 Needs numpy.
 """

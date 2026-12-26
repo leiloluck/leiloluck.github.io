@@ -6,6 +6,7 @@ Run this script whenever you add new audio files to automatically update the web
 Usage: python tools/generate_audio_index.py   (works from any folder)
 """
 
+import hashlib
 import os
 import json
 from pathlib import Path
@@ -49,6 +50,7 @@ PINNED_FIRST = {
 # The app plays these as one endless recording instead of looping the file.
 SEAMLESS_LOOPS = {
     "start game/funny.mp3": 1462 * 1152 / 32000,
+    "start game/Rich.mp3": 6386 * 1152 / 32000,
 }
 
 def rgb_to_hex(r, g, b):
@@ -257,6 +259,9 @@ def scan_audio_directory():
             loop = SEAMLESS_LOOPS.get(f"{category_folder}/{filename}")
             if loop:
                 files[-1]["loopSeconds"] = loop
+                # A new cut of the same length has the same size, so the app needs this to
+                # notice that a copy saved on the phone is outdated.
+                files[-1]["sha256"] = hashlib.sha256((category_path / filename).read_bytes()).hexdigest()
         
         result["categories"].append({
             "id": category_folder,
@@ -280,7 +285,7 @@ def main():
     with open(output_file, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
     
-    print(f"\n✓ Successfully generated {output_file}")
+    print(f"\nSuccessfully generated {output_file}")
     print(f"  Found {sum(len(cat['files']) for cat in data['categories'])} audio files")
     print(f"  across {len(data['categories'])} categories")
     

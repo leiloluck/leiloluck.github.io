@@ -1792,6 +1792,13 @@
       updateMediaSessionState();
     }
 
+    // Are these bytes the recording audio-files.json describes?
+    async function isRecording(buf, f) {
+      if (!f.sha256 || !window.crypto || !crypto.subtle) return true;
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+      return Array.from(h, b => b.toString(16).padStart(2, '0')).join('') === f.sha256;
+    }
+
     // Build the long recording of a loop track. From the cache only, unless `download`.
     function prepareLoop(track, download) {
       if (!track.loopSeconds || loopUrls.has(track.path)) return Promise.resolve();
@@ -1803,13 +1810,15 @@
         let piece = null;
         try {
           const cache = await caches.open(AUDIO_CACHE_NAME);
-          let hit = await isCached(cache, f);
-          if (!hit && download && !closing) {
+          const saved = async () => (await cache.match(f.url, { ignoreSearch: true, ignoreVary: true })).arrayBuffer();
+          if (await isCached(cache, f)) piece = await saved();
+          // A copy from before an update can have the right size and still be the old cut.
+          if (piece && !await isRecording(piece, f)) piece = null;
+          if (!piece && download && !closing) {
             await downloadOne(cache, f, undefined, () => {});
-            hit = true;
+            piece = await saved();
             refreshOfflineState();
           }
-          if (hit) piece = await (await cache.match(f.url, { ignoreSearch: true, ignoreVary: true })).arrayBuffer();
         } catch (err) { console.warn('Seamless loop from the cache failed:', err); }
         if (!piece && download && !closing) {          // no cache storage (private window)
           piece = await (await fetch(f.url, { headers: { 'X-Pig-Download': '1' } })).arrayBuffer();
@@ -2370,7 +2379,7 @@
 
         libraryFiles = [];
         data.categories.forEach(cat => cat.files.forEach(f => libraryFiles.push({
-          path: f.path, name: f.displayName, bytes: f.bytes || 0, url: absUrl(f.path)
+          path: f.path, name: f.displayName, bytes: f.bytes || 0, sha256: f.sha256, url: absUrl(f.path)
         })));
 
         renderAudioUI(data);
@@ -2997,7 +3006,7 @@
       let swReloading = false;
       const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || swReloading || closing) return;
+        if ((!hadController && !updateRequested) || swReloading || closing) return;
         // A new version took over, possibly from ANOTHER window (the browser tab updated
         // while the installed app plays). Reloading now would cut the music mid-party, so
         // while music is meant to be playing the reload waits: the Update pill applies it.

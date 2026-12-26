@@ -69,8 +69,12 @@ self.addEventListener('install', (e) => {
 
 // Every file in the "sound" categories of audio-files.json, plus the seamless loops (the
 // app needs the whole file to build one), into the persistent audio cache, skipping any
-// already there. Small, so it is fine on mobile data. A loop whose size changed is replaced:
-// the cache outlives updates and would serve the old recording forever.
+// already there. Small, so it is fine on mobile data.
+//
+// A saved copy of ANY track that changed on the server is replaced as well (up to
+// CACHE_ON_THE_WAY_MAX; the page offers bigger ones under "Download for offline"): the
+// cache outlives updates and would serve the old recording forever. The old copy is only
+// overwritten once the new one has arrived completely.
 async function precacheSounds() {
   const shell = await caches.open(SHELL_CACHE);
   const idx = await shell.match('./audio/audio-files.json');
@@ -79,16 +83,36 @@ async function precacheSounds() {
   const audio = await caches.open(AUDIO_CACHE);
   for (const cat of data.categories || []) {
     for (const f of cat.files || []) {
-      if (cat.type !== 'sound' && !f.loopSeconds) continue;
       const url = new URL(encodeURI('./' + f.path), self.location).href;
-      const have = await audio.match(url, { ignoreSearch: true, ignoreVary: true });
-      if (have && (!f.loopSeconds || (await have.blob()).size === f.bytes)) continue;
       try {
+        const have = await audio.match(url, { ignoreSearch: true, ignoreVary: true });
+        if (have ? f.bytes > CACHE_ON_THE_WAY_MAX || await isCurrent(have, f)
+          : cat.type !== 'sound' && !f.loopSeconds) continue;
         const res = await fetch(url, { cache: 'reload' });
-        if (res.ok && res.type === 'basic') await audio.put(url, res);
+        if (!res.ok || res.type !== 'basic') continue;
+        const body = await res.blob();
+        if (f.bytes && body.size !== f.bytes) continue;
+        const headers = new Headers(res.headers);
+        headers.delete('content-encoding');
+        headers.set('Content-Length', String(body.size));
+        await audio.put(url, new Response(body, { status: 200, headers }));
       } catch { /* offline or flaky: the next install, or the page, retries */ }
     }
   }
+}
+
+// Is a saved copy the recording the index describes? By size, and for the loops, which can
+// change without changing size, by content.
+async function isCurrent(res, f) {
+  const len = parseInt(res.headers.get('content-length') || '0', 10);
+  if (len && !f.sha256) return !f.bytes || len === f.bytes;    // without reading the file
+  const buf = await res.arrayBuffer();
+  if (f.bytes && buf.byteLength !== f.bytes) return false;
+  return !f.sha256 || await sha256(buf) === f.sha256;
+}
+async function sha256(buf) {
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 self.addEventListener('activate', (e) => {

@@ -12,7 +12,8 @@
           "icon": "😂",
           "color": "#f04f3d",
           "bytes": 421056,
-          "loopSeconds": 52.632
+          "loopSeconds": 52.632,
+          "sha256": "751138ec214ee4e43017dc8ac17104950730e43832eed0e8e68daff074d7df89"
         },
         {
           "filename": "Happy Music.mp3",
@@ -36,7 +37,9 @@
           "displayName": "Rich",
           "icon": "💰",
           "color": "#819e00",
-          "bytes": 1384605
+          "bytes": 1839168,
+          "loopSeconds": 229.896,
+          "sha256": "684b7860fbb74cd822b7e77f0804cd0d13bc5ceced2b629cb654246f30f2b9e4"
         },
         {
           "filename": "Root Beer Rag.mp3",

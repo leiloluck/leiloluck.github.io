@@ -52,7 +52,7 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   leads nowhere, which is this app's normal habitat. `checkNetwork()` / `isOffline()` in
   `index.html` keep a cached verdict from a real `manifest.webmanifest?probe=` request, and
   the cloud markers, the dimming, the playback messages and the download guard all read it.
-- Sound effects (~1.6 MB) and the seamless loops (0.4 MB) are precached on install.
+- Sound effects (~1.6 MB) and the seamless loops (2.3 MB) are precached on install.
 - Music (~940 MB, mostly one-hour tracks) is fetched by **Download for offline**: resumable,
   one file at a time streamed into `pig-game-audio`, size-verified, with a storage check
   and a screen wake lock. Tracks not yet saved show a ☁ and are dimmed offline.
@@ -97,15 +97,22 @@ The version lives in `js/version.js` only, so `tools/check_versions.py` at the r
   A track appears in All and in its phase tab, so per-track updates use `querySelectorAll`.
 - **funny** is pinned first in Start (`PINNED_FIRST` in `tools/generate_audio_index.py`),
   so it is the first track of the app, and Play with nothing loaded starts it on any tab.
-- **funny repeats without a gap** (26.12.26b). `<audio loop>` was 49.5 ms late at every
+- **funny and Rich repeat without a gap** (funny 26.12.26b, Rich 26.12.26c). `<audio loop>` was 49.5 ms late at every
   repeat. `tools/make_seamless_loop.py` cuts exactly one repetition (25 bars at 114 bpm,
   1462 MP3 frames) whose bytes can be appended to themselves; the app does that for two hours
   as a Blob ("Seamless loops" in `index.html`), so the player never jumps. The entry's
   `loopSeconds` in `audio-files.json` switches this on (`SEAMLESS_LOOPS` in the index
   generator). Always use `trackPos()` / `trackLen()` / `seekTrack()`, never the element's own
-  time, for anything shown to the user. **Never re-encode or tag `funny.mp3`**: that breaks
-  the join (re-run the tool on a clean source instead). The worker saves loop files on
-  install and replaces a saved copy whose size changed.
+  time, for anything shown to the user. **Never re-encode or tag a loop file**:
+  that breaks the join (re-run the tool on a clean source instead).
+- **Rich** is one live performance (Boccherini's minuet). Its sections come back, but played
+  anew each time, so one repetition is the whole piece, 229.896 s. The join is musical: the
+  pickup enters one beat after the last bass note. Source: `Rich.mp3` of commit a221619. The
+  previous app file is kept, unlisted, in `audio/long versions/` (that folder is not scanned).
+- **Changed files reach the phone on update**: while a new version installs, the worker
+  compares every saved track with `audio-files.json` (size; for loops also `sha256`) and
+  replaces outdated ones up to 8 MB. Larger ones show as not saved and are fetched by
+  "Download for offline".
 - **System bars**: `theme_color`, `background_color`, the `theme-color` meta, the header and
   the tab bar are all `#10061a`, so Android's status bar and gesture bar blend in (they were
   pink from the old manifest). An installed app picks up manifest colour changes when
